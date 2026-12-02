@@ -35,8 +35,10 @@ for (const p of products) {
   for (const w of norm(p.group + ' ' + p.main).split(/[^a-z0-9]+/)) if (w) catWords.add(w);
 }
 const isCategory = (t) => [...catWords].some((c) => c.startsWith(t) || (c.length >= 5 && t.startsWith(c)));
-// A rare name word (in at most 5 product names, e.g. "lizard" of Fat Lizard) names a product just as surely.
-export const brandTerms = (s) => [...new Set(words(s))].filter((t) => t.length >= 4 && !isCategory(t) && ((leads[t] || 0) / (inName[t] || 1) >= 0.3 || (inName[t] >= 1 && inName[t] <= 5)));
+export const brandTerms = (s) => [...new Set(words(s))].filter((t) => t.length >= 4 && (leads[t] || 0) / (inName[t] || 1) >= 0.3 && !isCategory(t));
+// A rare name word (in at most 3 product names, e.g. "lizard" of Fat Lizard) means a specific product was asked for, so the
+// planner's group alone must not stand in for it.
+export const rareTerms = (s) => [...new Set(words(s))].filter((t) => t.length >= 4 && inName[t] >= 1 && inName[t] <= 3 && !isCategory(t));
 // does this product carry the brand the person named?
 export const hasBrand = (p, brands) => !brands.length || brands.some((b) => p.nameWords.includes(b));
 

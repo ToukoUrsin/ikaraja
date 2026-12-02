@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { plan } from './llm.mjs';
 export { plan };
-import { search, byId as products, publicProduct, brandTerms, hasBrand } from './catalogue.mjs';
+import { search, byId as products, publicProduct, brandTerms, hasBrand, rareTerms } from './catalogue.mjs';
 import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { canProve, prove, signConsent, payX402, lockAccount, byId as personas, OPERATOR } from './wallet.mjs';
 import { consentMessage, orderHash } from './store.mjs';
@@ -36,6 +36,8 @@ async function naiveCardCheck(url) {
 // Plan -> catalogue lines. Shared by the agent and /api/plan (the planner check).
 const norm = (s) => String(s || '').toLowerCase().trim();
 const KINDS = [[/\bgins?\b/i, /\bgin/], [/\bvodkas?\b/i, /\bvodka|\bviina/], [/\brums?\b|\brommi/i, /\brum|rommi/], [/\bwhiske?ys?\b|\bviski/i, /whisk|visk|bourbon|scotch/], [/\btequilas?\b/i, /tequila|mezcal/], [/\bcognacs?\b|konjak/i, /cognac|konjak/]];
+// a capitalised rare name word after the first word ("Fat Lizard beer") names one product; "Japanese whisky" or "mulled wine" do not
+const specific = (label) => rareTerms(String(label).split(/\s+/).slice(1).filter((w) => /^\p{Lu}/u.test(w)).join(' ')).length > 0;
 const kindOk = (label, p) => { const hay = norm(p.name + ' ' + p.group); return KINDS.every(([asked, has]) => !asked.test(label) || has.test(hay)); };
 export function matchPlan(pl) {
   const lines = [], unmatched = [];
@@ -57,7 +59,7 @@ export function matchPlan(pl) {
     const hit = ok(search(it.query, { ...o, group: it.group, also: it.label })[0])
       || (it.group ? ok(search(it.label, { ...o, group: it.group })[0]) : null)
       || (brands.length ? ok(search(it.label + ' ' + (it.query || ''), o)[0]) : null)
-      || (it.group && !brands.length && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
+      || (it.group && !brands.length && !specific(it.label) && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
       || (!it.group && !brands.length ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
     if (hit && ok(hit)) lines.push({ label: it.label, id: hit.id, qty: it.qty, it, brands }); else unmatched.push(it.label);
   }
