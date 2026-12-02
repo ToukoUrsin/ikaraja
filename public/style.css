@@ -37,6 +37,7 @@ legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;p
 .ask input:focus{outline:2px solid var(--amber);outline-offset:0;border-color:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font:500 14px/1.2 var(--sans);color:var(--ink-2);cursor:pointer}
+.chip{min-height:40px;padding:8px 14px}
 .chip:hover{border-color:var(--ink-3);color:var(--ink)}
 .seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .seg label{cursor:pointer}

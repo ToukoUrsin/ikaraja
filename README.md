@@ -1,6 +1,6 @@
 # Ikäraja
 
-**Age-checked shopping between AI agents on Concordium.** A shopping agent buys drinks for a person from a store agent. Both agents prove who they are with Concordium Agent Registry badges and talk over A2A. The person signs consent to the exact order, the store asks a zero-knowledge age proof scaled to each item (18+ or 20+, per Finnish law), and the agent pays over x402 with sponsored fees. The store anchors the proof request, the audit record and every refusal of an opened order on chain.
+**Age-checked shopping between AI agents on Concordium.** A shopping agent buys drinks for a person from a store agent. Both agents prove who they are with Concordium Agent Registry badges and talk over A2A. The person signs consent to the exact order, the store asks one zero-knowledge age proof at the limit its items need (18+ or 20+, decided per product by Finnish law), and the agent pays over x402 with sponsored fees. The store anchors the proof request, the audit record and every refusal of an opened order on chain.
 
 Live demo: **https://hk-concordium-trusted-age.fly.dev**. Pick a demo persona and press *Send the agent*, or pick **You** to sign and prove with your own Concordium Wallet (Chrome extension, testnet).
 
@@ -71,7 +71,7 @@ human ── signs consent ──► shopping agent ─────── A2A (J
 Finland opens alcohol delivery on **3 Jan 2027**. Alcohol Act amendment 589/2026 ([statute text](https://www.edilex.fi/forfattningssamling/20260589.pdf); bill HE 131/2025; in force 3 Jul 2026; delivery licences from 3 Nov 2026) sets the rules:
 - Domestic shops may deliver fermented drinks up to 8% ABV and other drinks up to 5.5%. Stronger drinks come only from Alko or from cross-border distance sellers, carried by delivery-licence holders ([Finnish Government, 2026](https://valtioneuvosto.fi/-/1271139/uudistettu-alkoholilaki-mahdollistaa-alkoholijuomien-toimitukset-asiakkaille-ja-sallii-vakevien-verkkomainonnan-)).
 - s.37: no alcohol to anyone under 18 and no drink over 22% ABV to anyone under 20, in delivery too.
-- Every delivery-licence holder needs a self-monitoring plan, and the records of each delivery must be kept for the regulator ([LVV, 2026](https://www.sttinfo.fi/tiedote/72455779/alkoholin-toimituslupia-voi-nyt-hakea-lupa-ja-valvontavirastolta?lang=fi)).
+- Every delivery-licence holder needs a self-monitoring plan, and reports its yearly number of deliveries to the regulator ([LVV, 2026](https://www.sttinfo.fi/tiedote/72455779/alkoholin-toimituslupia-voi-nyt-hakea-lupa-ja-valvontavirastolta?lang=fi)).
 - The courier checks ID at handover. LVV's draft delivery guidance (LVV-S/60079/2026) covers when ID must be checked, which documents count and when a delivery goes back to the seller ([Suomen Yrittäjät's statement on the draft, Aug 2026](https://www.yrittajat.fi/ajankohtaista/lausunnot/lausunto-alkoholijuomien-toimitusta-koskevasta-ohjeluonnoksesta/)).
 
 The door check is the weak link wherever delivery is already legal: in UK test purchases, alcohol ordered for delivery within two hours was handed to 18- and 19-year-old test purchasers without any proof of age being asked in 72% of cases ([Alcohol Change UK, 2022](https://alcoholchange.org.uk/publication/delivering-a-problem-online-sales-and-deliveries-of-alcohol)). An order-time check stops an under-age order before anything is packed or driven.
@@ -99,6 +99,10 @@ Where it fits:
 4. **Legal.** The ID check at the door stays. Ikäraja adds the order-time check, which the law does not demand but which a seller needs so it does not pack and pay for orders that will fail at the door. Next step: ask LVV whether the anchored records serve the self-monitoring plan.
 5. **Not done yet:** no merchant pilot and no mainnet sale.
 
+## Record keeping (EU AI Act, Article 12)
+
+The event brief points to Article 12 of the EU AI Act: high-risk AI systems must automatically record events (logs) over their lifetime. Ikäraja writes such a log for every sale and every refused opened order, on chain and without personal data: the anchored proof request (order hash, age limit asked), the audit record that ties the order to its payment, or the refusal record with its reason code. An auditor can check each one on CCDExplorer without asking the store. We do not claim that an alcohol-shopping agent is a high-risk system under the Act; the point is that the record exists by construction.
+
 ## Limits
 
 - The courier still checks ID at the door. Ikäraja does not replace that check.
@@ -107,7 +111,7 @@ Where it fits:
 - Testnet finality makes a purchase take 15 to 30 s.
 - The demo personas' keys live on the server. That is a testnet convenience, not a custody design. Run endpoints are rate-limited per IP: 60 runs an hour, and one order may spend at most €150 of the shared test CCD.
 - Privacy: the store learns no attributes, but it does see the buyer's account address. Payments and the order-linked audit record are public on chain, so purchases by one account can be linked to each other. A fresh account per agent, or a PLT with private transfers, would reduce that.
-- The planner (one LLM call) can pick a different product than you meant (50 of 50 in the planner check, but that set is ours). The consent step shows the exact basket before anything is signed, and anything it could not find is listed as left out.
+- The planner (one LLM call) can pick a different product than you meant (66 of 66 in the planner check, but those sets are ours; outside reviewers caught brand swaps, now fixed, and a stranger's wording can still land on a different bottle). The consent step shows the exact basket before anything is signed, and anything it could not find is listed as left out.
 - **SDK finding:** in `@concordium/web-sdk` 12.1.0, `VerificationAuditRecordV1.createChecked` calls its async `compareContexts` without awaiting it (`lib/esm/wasm/VerifiablePresentationV1/audit-record.js`, line 270). So a proof made for one request passes against another. The store compares the context and the anchor block hash itself (`sameContext` in `server/store.mjs`), and S7 tests this.
 
 ## Run your own

@@ -16,3 +16,11 @@ ok   b a bottle of Jaloviina
 ok   b Karhu beer, six cans
 ok   b Smirnoff
 tuned 0/0, held out 0/0, brands 11/16
+
+Brand set (20, four added after round 5) against the deployed app before the round-5 fix (commit f3e7d2c), 2026-12-02T22:29:13.499Z
+ok   b Smirnoff
+FAIL b Laphroaig 10  <- picked Laphroaig Select Single Malt
+FAIL b a bottle of Baileys  <- picked Baileys Espresso Créme
+FAIL b two Fat Lizard beers  <- picked Fat Lizard 51 Roadkill IPA muu instead of leaving it out
+FAIL b a non alcoholic gin  <- picked Thomas Henry Ginger Beer instead of leaving it out
+tuned 0/0, held out 0/0, brands 16/20
