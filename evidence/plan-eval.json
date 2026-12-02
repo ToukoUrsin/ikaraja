@@ -1,10 +1,10 @@
 {
- "measured_at": "2026-12-02T22:41:46.218Z",
+ "measured_at": "2026-12-02T22:49:22.410Z",
  "base_url": "https://hk-concordium-trusted-age.fly.dev",
- "commit": "5b73f8e",
+ "commit": "2006716",
  "tuned": {
   "requests": 30,
-  "pass": 30
+  "pass": 29
  },
  "heldout": {
   "requests": 20,
@@ -155,7 +155,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Hennessy Very Special [vs-konjakit, 20+]"
+    "1 x Hennessy VSOP [vsop-konjakit, 20+]"
    ],
    "left_out": []
   },
@@ -336,7 +336,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Vodka 37,5 % [vodka]"
+    "1 x Koskenkorva Viina muovipullo [vodka]"
    ],
    "left_out": [],
    "budget": null,
@@ -363,7 +363,7 @@
    "source": "llm",
    "basket": [
     "1 x Lithuanian Vodka Classic muovipullo [vodka]",
-    "1 x Teerenpeli Premium Tonic vesi [mikserit]"
+    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
    ],
    "left_out": [],
    "budget": null,
@@ -402,8 +402,8 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Pop Up Season Organic Rosé 2023 kartonkitölkki [roseeviinit]",
-    "2 x Louna Rose-siideri [siiderit]"
+    "1 x Pirkko Rosé 2025 kartonkitölkki [roseeviinit]",
+    "2 x Hallonmäen Villi Aito Omenasiideri [siiderit]"
    ],
    "left_out": [],
    "budget": null,
@@ -534,16 +534,18 @@
   {
    "set": "tuned",
    "text": "gin, tonic and lime",
-   "pass": true,
-   "why": [],
+   "pass": false,
+   "why": [
+    "extra: BonAqua Sitruuna-Lime 0,5L muovipullo",
+    "left out 0 not 1"
+   ],
    "source": "llm",
    "basket": [
     "1 x Gibson's London Dry Gin muovipullo [ginit]",
-    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
+    "1 x Schweppes Indian Tonic Water tölkki [mikserit]",
+    "1 x BonAqua Sitruuna-Lime 0,5L muovipullo [vedet, mehut ja muut alkoholittomat]"
    ],
-   "left_out": [
-    "lime"
-   ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },
@@ -582,7 +584,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x A. Le Coq Gin Long Drink tölkki [long drink]"
+    "2 x Olvi Lonkero Greippi tölkki [long drink]"
    ],
    "left_out": [],
    "budget": null,
@@ -635,7 +637,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Eagle Rare Kentucky Straight Bourbon Whiskey [amerikkalaiset viskit]"
+    "1 x Bulleit Bourbon [amerikkalaiset viskit]"
    ],
    "left_out": [],
    "budget": null,
@@ -653,7 +655,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "beer for the sauna"
+    "crate of beer"
    ]
   },
   {
@@ -801,7 +803,7 @@
     "1 x Captain Morgan White Rum [vaalea rommi]"
    ],
    "left_out": [
-    "some mint"
+    "mint"
    ],
    "budget": null,
    "capped": []
@@ -839,12 +841,12 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "12 x Olutpaja XA Stout [oluet]"
+    "12 x A. Le Coq Gold tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
    "capped": [
-    "beers"
+    "Beers"
    ]
   },
   {
