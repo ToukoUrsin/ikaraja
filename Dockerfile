@@ -9,4 +9,5 @@ COPY data ./data
 COPY private ./private
 COPY numbers.json* ./
 EXPOSE 8080
-CMD ["node", "server/index.mjs"]
+ENTRYPOINT []
+CMD ["node", "server/boot.mjs"]
