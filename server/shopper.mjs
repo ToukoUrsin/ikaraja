@@ -39,6 +39,14 @@ const KINDS = [[/\bgins?\b/i, /\bgin/], [/\bvodkas?\b/i, /\bvodka|\bviina/], [/\
 // a capitalised rare name word after the first word ("Fat Lizard beer") names one product; "Japanese whisky" or "mulled wine" do not
 const specific = (label) => rareTerms(String(label).split(/\s+/).slice(1).filter((w) => /^\p{Lu}/u.test(w)).join(' ')).length > 0;
 const kindOk = (label, p) => { const hay = norm(p.name + ' ' + p.group); return KINDS.every(([asked, has]) => !asked.test(label) || has.test(hay)); };
+// Size, container and origin as the person said them (the planner keeps them in the label).
+const ORIGIN = [[/finnish|from finland|suomalai|kotimai/i, 'Suomi'], [/italian|from italy|italiala/i, 'Italia'], [/french|from france|ranskala/i, 'Ranska'], [/spanish|from spain|espanjala/i, 'Espanja'], [/german|from germany|saksala/i, 'Saksa'], [/portuguese|from portugal/i, 'Portugali'], [/japanese|from japan|japanila/i, 'Japani'], [/scottish|scotch|from scotland/i, 'Skotlanti'], [/irish|from ireland/i, 'Irlanti'], [/chilean|from chile/i, 'Chile'], [/australian|from australia/i, 'Australia'], [/mexican|from mexico/i, 'Meksiko']];
+function shape(s) {
+  const m = s.match(/(\d+(?:[.,]\d+)?)\s*(l|litre|liter|litra|cl|ml)\b/i);
+  let vol = m ? parseFloat(m[1].replace(',', '.')) / (/cl/i.test(m[2]) ? 100 : /ml/i.test(m[2]) ? 1000 : 1) : null;
+  if (/half[- ]?(a[- ])?lit|puol(i|en)\s*lit/i.test(s)) vol = 0.5;
+  return { vol, small: !vol && /\bsmall\b|\bpieni|\bmini\b/i.test(s), bottle: /\bbottles?\b|\bpullo/i.test(s), country: ORIGIN.find(([re]) => re.test(s))?.[1] || null };
+}
 export function matchPlan(pl) {
   const lines = [], unmatched = [];
   const leftOut = new Set((pl.left_out || []).map(norm));
@@ -51,7 +59,7 @@ export function matchPlan(pl) {
     const cheap = !dear && /cheapest|lowest price|halvin/i.test(said);
     // style words that Alko names spell differently: a sweet sherry is a cream sherry
     if (/\bsweet\b|\bmakea|dessert|jälkiruoka/i.test(it.label) && (it.group === 'sherryt' || /sherr/i.test(said))) it = { ...it, query: (it.query || '') + ' cream' };
-    const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined, dear, unit: cheap };
+    const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined, dear, unit: cheap, ...shape(said), box: /keg|tynnyri|hana|bag.in.box|\bbox\b/i.test(it.label) };
     // A named brand must be the brand: "Jägermeister" may never become another bitter (that can also move the order to a
     // lower age limit). Candidates without the brand are skipped, and if the catalogue has none, the item is left out.
     const brands = brandTerms(it.label + ' ' + (it.query || ''));
@@ -63,7 +71,7 @@ export function matchPlan(pl) {
     // A brand is searched across all groups before the group fallback (Alko files Aperol under "ready to drink").
     const hit = ok(search(it.query, { ...o, group: it.group, also: it.label })[0])
       || (it.group ? ok(search(it.label, { ...o, group: it.group })[0]) : null)
-      || (brands.length ? ok(search(it.label + ' ' + (it.query || ''), o)[0]) : null)
+      || (brands.length ? search(it.label + ' ' + (it.query || ''), { ...o, limit: 30 }).find(ok) || null : null)
       || (it.group && !brands.length && !specific(it.label) && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
       || (!it.group && !brands.length ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
     if (hit && ok(hit)) lines.push({ label: it.label, id: hit.id, qty: it.qty, it, brands }); else unmatched.push(it.label);
@@ -75,7 +83,7 @@ export function matchPlan(pl) {
     if (l.brands.length || total() <= budget0) continue;
     const others = total() - products.get(l.id).price * l.qty;
     const room = (budget0 - others) / l.qty;
-    const c = (room > 0 && search(l.it.query || l.label, { limit: 1, single: l.qty > 1, group: l.it.group, also: l.label, cheap: true, maxPrice: room })[0])
+    const c = (room > 0 && search(l.it.query || l.label, { limit: 1, single: l.qty > 1, group: l.it.group, also: l.label, unit: true, maxPrice: room })[0])
       || search(l.it.query || l.label, { limit: 1, single: l.qty > 1, group: l.it.group, also: l.label, cheap: true })[0];
     if (c && c.price < products.get(l.id).price) l.id = c.id;
   }

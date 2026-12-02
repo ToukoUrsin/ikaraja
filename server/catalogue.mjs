@@ -25,7 +25,8 @@ export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))]
 // Brand words lead product names ("Jägermeister", "Minttu", "Koskenkorva"); descriptors do not ("dark", "dry", "red").
 // A word is a brand word when it is not a category word and at least 30% of the names that hold it start with it.
 const PACK = new Set(['tolkki', 'muovipullo', 'pullo', 'pack', 'pkt', 'lasipullo', 'hanapakkaus', 'pussi', 'box', 'x']);
-const baseName = (p) => p.nameWords.filter((w) => !PACK.has(w) && !/^\d+(pack|pk)?$/.test(w));
+// pack sizes and strengths are not part of a product's name, age statements are: "Laphroaig 10 Year Old" and "15 Year Old" are two products
+const baseName = (p) => p.nameWords.filter((w, i) => !PACK.has(w) && !/^\d+(pack|pk)$/.test(w) && !(/^\d+$/.test(w) && !/^(year|years|yo|anos|ans|y)$/.test(p.nameWords[i + 1] || '')));
 const inName = {}, leads = {}, family = {};
 const catWords = new Set();
 for (const p of products) {
@@ -46,10 +47,13 @@ const VARIANTS = ['pink', 'white', 'rose'];
 const NON_DRINK = new Set(['lahjapakkaaminen', 'ostospakkaaminen', 'juomatarvikkeet']);
 // also: the item as the user named it (e.g. "Minttu peppermint"). Its words break ties toward the product they asked for,
 // so "minttu" picks Minttu Peppermint, not the cheapest Minttu flavour.
-export function search(query, { group, limit = 8, maxPrice, also, single = false, cheap = false, dear = false, unit = false } = {}) {
-  const strict = rank(query, group, maxPrice, false, also, single);
+export function search(query, { group, limit = 8, maxPrice, also, single = false, cheap = false, dear = false, unit = false, vol, small, bottle, country, box } = {}) {
+  let x = { vol, small, bottle, country, box };
+  let strict = rank(query, group, maxPrice, false, also, single, x);
+  // an origin nobody stocks in this group ("a Finnish sake") falls back to any origin
+  if (country && !strict.length) { x = { ...x, country: null }; strict = rank(query, group, maxPrice, false, also, single, x); }
   // A group can hold only miniatures (Alko's "viskit"); then look in sibling groups too ("mallasviskit", "blended-viskit").
-  let best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also, single) : strict;
+  let best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also, single, x) : strict;
   // cheap: the person gave a budget, so take the cheapest of the near-best matches
   if (cheap && best.length) { const top = best[0][0]; best = best.filter((x) => x[0] >= top - 1).sort((a, b) => a[1].price - b[1].price); }
   // dear: "the most expensive whisky" — the priciest of the near-best matches (normal sizes keep their lead through the score)
@@ -66,9 +70,13 @@ const STOP = new Set(['bottle', 'bottles', 'can', 'cans', 'pullo', 'pulloa', 'pu
 const SYN = { samppanja: 'champagne', samppanjaa: 'champagne', shampanja: 'champagne', kuohuviini: 'brut', sparkling: 'brut', whiskey: 'whiskey', viski: 'whisky', konjakki: 'konjak', konjakkia: 'konjak', cognac: 'konjak', cognacs: 'konjak', rommi: 'rum', olut: 'olut', bubbly: 'brut' };
 // English fruit words also search their Finnish form: "apple cider" is often "omenasiideri" in Alko's list.
 const ALSO = { apple: 'omena', pear: 'paaryna', cherry: 'kirsikka', strawberry: 'mansikka', raspberry: 'vadelma', blueberry: 'mustikka', lingonberry: 'puolukka', rhubarb: 'raparperi', elderflower: 'seljankukka', cranberry: 'karpalo' };
-const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).flatMap((t) => (ALSO[t] ? [t, ALSO[t]] : [SYN[t] || t]));
+// A region Alko names never spell out: an Islay malt is one from an Islay distillery.
+const REGION = { islay: ['laphroaig', 'lagavulin', 'ardbeg', 'bowmore', 'caol', 'bruichladdich', 'bunnahabhain', 'kilchoman', 'octomore'] };
+const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).flatMap((t) => (REGION[t] || (ALSO[t] ? [t, ALSO[t]] : [SYN[t] || t])));
+// Kind words that most names leave out ("Ballantine's Finest" is a whisky without saying so): inside the planner's group they match every product.
+const KIND = { whisky: 'visk', whiskey: 'visk', viski: 'visk', konjak: 'konjak', cider: 'siider', ciders: 'siider', siideri: 'siider', siideria: 'siider', siidereita: 'siider' };
 
-function rank(query, group, maxPrice, broad, also, single) {
+function rank(query, group, maxPrice, broad, also, single, x = {}) {
   const terms = [...new Set(words(query))];
   const extra = words(also).filter((t) => t.length > 2 && !terms.includes(t));
   // age statements and series numbers next to a brand ("Laphroaig 10", "Koskenkorva 38"); bare quantities are not product numbers
@@ -81,11 +89,13 @@ function rank(query, group, maxPrice, broad, also, single) {
     if (p.price <= 0) continue;
     if (g && norm(p.group) !== g && !(broad && norm(p.group).includes(stem))) continue;
     if (maxPrice && p.price > maxPrice) continue;
+    if (x.country && p.country !== x.country) continue;
     let s = 0;
     // whole words beat prefixes beat the inside of a Finnish compound ("omenasiideri"); short terms never match inside a word,
     // so "gin" finds gins, not "Original Long Drink"
     for (const t of terms) {
-      if (p.nameWords.includes(t)) s += 4;
+      if (g && KIND[t] && norm(p.group).includes(KIND[t])) s += 4;
+      else if (p.nameWords.includes(t)) s += 4;
       // a short term is a whole word or its plural: "gin" is not "ginger", "ipa" is not "ipanema"
       else if (t.length <= 3 ? p.nameWords.includes(t + 's') : p.nameWords.some((w) => w.startsWith(t))) s += 3;
       else if (t.length >= 5 && p.nameWords.some((w) => w.includes(t))) s += 2;
@@ -101,6 +111,12 @@ function rank(query, group, maxPrice, broad, also, single) {
     if (p.volume > 0 && p.volume < 0.3) s -= 2;
     if (p.abv > 8 && p.volume > 0 && p.volume < 0.5) s -= 2;
     if (p.volume > 5) s -= 4; // kegs (20 l) are not "two beers"
+    // the size the person asked for: "Finlandia 0.7 l", "half a litre", "a small bottle"; "a bottle" is not a can, carton or bag
+    if (x.vol && Math.abs(p.volume - x.vol) < 0.011) s += 3;
+    if (x.small && p.volume >= 0.15 && p.volume <= 0.5) s += 2.5;
+    if (p.volume > 1.5 && p.volume <= 5 && !x.box) s -= 1.5; // a 3 l bag-in-box only when asked
+    if (single && p.nameWords.includes('saatavuus')) s -= 3; // "(saatavuus 1 plo)": Alko has one bottle, not twelve
+    if (x.bottle && p.nameWords.some((w) => /tolkki|kartonki|pussi|hanapakkaus/.test(w))) s -= 1.5;
     // a variant nobody asked for: "port wine" is not Porto Cruz Pink, "a gin" is not a pink gin
     for (const v of VARIANTS) if (p.nameWords.includes(v) && !asked.has(v)) s -= 0.5;
     for (const n of nums) if (p.nameWords.includes(n)) s += 2; // "Laphroaig 10" is the 10 Year Old
@@ -110,7 +126,9 @@ function rank(query, group, maxPrice, broad, also, single) {
   // A named brand ("a bottle of Minttu") means the brand's own product: a name that starts with the brand, then the one Alko
   // stocks in the most sizes (the flagship: Baileys Original, Minttu Peppermint), then the closest name, then price. Generic requests ("a gin") stay cheapest-first.
   const said = new Set([...terms, ...extra]);
-  if (terms.some((t) => brandTerms(t).length) || extra.some((t) => brandTerms(t).length)) {
+  // (a region such as Islay expands to many distilleries: that is a generic ask, cheapest first)
+  const region = norm(query + ' ' + (also || '')).split(/[^a-z0-9]+/).some((t) => REGION[t]);
+  if (!region && (terms.some((t) => brandTerms(t).length) || extra.some((t) => brandTerms(t).length))) {
     const left = (p) => baseName(p).filter((w) => !said.has(w) && ![...said].some((t) => w.startsWith(t))).length;
     const lead = (p) => (said.has(p.nameWords[0]) ? 0 : 1); // "Minttu" means Minttu's own bottle, not "Koskenkorva Minttu"
     scored.sort((a, b) => b[0] - a[0] || lead(a[1]) - lead(b[1]) || family[baseName(b[1]).join(' ')] - family[baseName(a[1]).join(' ')] || left(a[1]) - left(b[1]) || a[1].price - b[1].price);
