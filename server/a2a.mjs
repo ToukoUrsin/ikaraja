@@ -24,11 +24,16 @@ export function a2aRouter(store) {
     if (method !== 'message/send') return fail(-32601, 'Method not found: this agent answers message/send');
     const msg = params?.message;
     const part = (msg?.parts || []).find((p) => p.kind === 'data');
-    const { skill, input } = part?.data || {};
+    let { skill, input } = part?.data || {};
+    // A plain text message is read as a catalogue search, so any A2A client can talk to the store without knowing the skills.
+    const text = (msg?.parts || []).find((p) => p.kind === 'text')?.text;
+    if (!skill && text) { skill = 'search_catalogue'; input = { query: String(text).slice(0, 200), limit: 5 }; }
     if (!skills[skill]) return fail(-32602, 'Invalid params: send one data part {skill, input}; skills: ' + Object.keys(skills).join(', '));
     try {
       const out = await skills[skill](input || {});
-      res.json({ jsonrpc: '2.0', id, result: { kind: 'message', role: 'agent', messageId: crypto.randomUUID(), contextId: msg.contextId || null, parts: [{ kind: 'data', data: { skill, ...out.body, http_status: out.status } }] } });
+      const parts = [{ kind: 'data', data: { skill, ...out.body, http_status: out.status } }];
+      if (!part && text) parts.unshift({ kind: 'text', text: (out.body.products || []).length ? 'Found: ' + out.body.products.map((p) => p.name + ' ' + p.price + ' EUR (' + (p.minAge ? p.minAge + '+' : 'no age limit') + ')').join('; ') + '. To buy, call the skills quote_basket, open_order, age_proof_presentation and checkout_x402 with data parts.' : 'Nothing matched. Send a drink name, e.g. "gin" or "siideri".' });
+      res.json({ jsonrpc: '2.0', id, result: { kind: 'message', role: 'agent', messageId: crypto.randomUUID(), contextId: msg.contextId || null, parts } });
     } catch (e) { console.error(e); fail(-32603, 'Internal error: ' + (e.message || e)); }
   });
   r.all('/', (req, res) => res.status(405).json({ error: 'POST a JSON-RPC 2.0 message/send request' }));

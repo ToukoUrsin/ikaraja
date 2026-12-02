@@ -1,0 +1,393 @@
+{
+ "measured_at": "2026-12-02T20:59:01.480Z",
+ "base_url": "http://localhost:8099",
+ "requests": 30,
+ "pass": 12,
+ "note": "Requests and expected categories written by the builder; one run each against the live planner.",
+ "results": [
+  {
+   "text": "two ciders and a gin",
+   "pass": true,
+   "why": [],
+   "source": "cache",
+   "basket": [
+    "2 x Louna Rose-siideri [siiderit]",
+    "1 x Gibson's London Dry Gin muovipullo [ginit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a six-pack of lager",
+   "pass": false,
+   "why": [
+    "oluet qty 1 not 6"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Mallaskoski Riverside Lager tölkki [oluet]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "one bottle of champagne",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Baron-Fuenté Grande Réserve Champagne Brut [kuohuviinit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a bottle of red wine for a pasta dinner",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "some non-alcoholic beer, around 10 euros",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Bavaria Wit Non-Alcoholic [alkoholittomat oluet]"
+   ],
+   "left_out": [],
+   "budget": 10,
+   "capped": []
+  },
+  {
+   "text": "kaksi lonkeroa ja pullo valkoviiniä",
+   "pass": false,
+   "why": [
+    "long drink qty 1 not 2",
+    "no valkoviinit"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Olvi Lonkero Greippi tölkki [long drink]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "pullo Jallua",
+   "pass": false,
+   "why": [
+    "no brandyt"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "Kossu",
+   "pass": false,
+   "why": [
+    "no viina"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a bottle of single malt whisky under 50 euros",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Poli Segretario di Stato Whisky [mallasviskit]"
+   ],
+   "left_out": [],
+   "budget": 50,
+   "capped": []
+  },
+  {
+   "text": "vodka and tonic water",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Lithuanian Vodka Classic muovipullo [vodka]",
+    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "four IPAs",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "4 x Thornbridge Day Maker Session IPA tölkki [oluet]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "prosecco for a party, three bottles",
+   "pass": false,
+   "why": [
+    "kuohuviinit qty 1 not 3"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a rosé wine and two apple ciders",
+   "pass": false,
+   "why": [
+    "no roseeviinit"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]",
+    "2 x Louna Rose-siideri [siiderit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "dark rum",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Propeller Dark Rum [Tumma rommi]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a bottle of tequila",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Jose Cuervo Especial Silver Tequila [Tequilat]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a port wine",
+   "pass": false,
+   "why": [
+    "no portviinit"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a cream liqueur",
+   "pass": false,
+   "why": [
+    "no liköörit"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a pony and a lawnmower",
+   "pass": false,
+   "why": [
+    "left out 0 not 2"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "crisps and two beers",
+   "pass": false,
+   "why": [
+    "left out 0 not 1"
+   ],
+   "source": "keywords",
+   "basket": [
+    "2 x Olutpaja XA Stout [oluet]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "900 bottles of cognac",
+   "pass": false,
+   "why": [
+    "no konjakit",
+    "cap not noted"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "kuusi olutta",
+   "pass": false,
+   "why": [
+    "no oluet"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "siideri",
+   "pass": false,
+   "why": [
+    "no siiderit"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "gin, tonic and lime",
+   "pass": false,
+   "why": [
+    "left out 0 not 1"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Gibson's London Dry Gin muovipullo [ginit]",
+    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a nice white wine for fish",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "1 x Tavernello White Gold kartonkitölkki [valkoviinit]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "punaviiniä ja juustoa",
+   "pass": false,
+   "why": [
+    "no punaviinit",
+    "left out 0 not 1"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "two long drinks",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "2 x A. Le Coq Gin Long Drink tölkki [long drink]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "an alcohol-free sparkling wine",
+   "pass": false,
+   "why": [
+    "no alkoholittomat kuohuviinit"
+   ],
+   "source": "keywords",
+   "basket": [
+    "1 x Tsingtao Alcohol Free Lager [alkoholittomat oluet]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "twelve cans of lager",
+   "pass": true,
+   "why": [],
+   "source": "keywords",
+   "basket": [
+    "12 x Mallaskoski Riverside Lager tölkki [oluet]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "a bottle of Koskenkorva and a bottle of Minttu",
+   "pass": false,
+   "why": [
+    "no viina",
+    "no liköörit"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "text": "bourbon",
+   "pass": false,
+   "why": [
+    "no mallasviskit"
+   ],
+   "source": "keywords",
+   "basket": [],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  }
+ ]
+}

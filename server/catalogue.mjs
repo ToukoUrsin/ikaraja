@@ -17,6 +17,7 @@ export const products = raw.rows.map(([id, name, abv, price, volume, main, group
   id: String(id), name, abv: Number(abv) || 0, price: Number(price) || 0, volume: Number(volume) || 0,
   main, group, country, producer, online: !!online, image,
   minAge: minAgeFor(abv), text: norm([name, group, main, producer, country].join(' ')),
+  nameWords: norm(name).split(/[^a-z0-9]+/).filter(Boolean), textWords: norm([group, main, producer, country].join(' ')).split(/[^a-z0-9]+/).filter(Boolean),
 }));
 export const byId = new Map(products.map((p) => [p.id, p]));
 export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))];
@@ -31,9 +32,15 @@ export function search(query, { group, limit = 8, maxPrice, also, single = false
   return best.slice(0, limit).map((x) => x[1]);
 }
 
+// Words that name a container or a mood, not a product: "a bottle of champagne" must not match "Late Bottled Vintage".
+const STOP = new Set(['bottle', 'bottles', 'can', 'cans', 'pullo', 'pulloa', 'pulloja', 'tolkki', 'tolkkia', 'box', 'some', 'the', 'of', 'and', 'for', 'with', 'nice', 'good', 'cheap', 'big', 'small', 'large', 'one', 'two', 'three', 'four', 'six', 'an', 'my', 'me', 'please', 'drink', 'drinks', 'juoma']);
+// Finnish or English words that do not appear in Alko product names, mapped to words that do.
+const SYN = { samppanja: 'champagne', samppanjaa: 'champagne', shampanja: 'champagne', kuohuviini: 'brut', sparkling: 'brut', whiskey: 'whiskey', viski: 'whisky', konjakki: 'cognac', cognac: 'cognac', rommi: 'rum', olut: 'olut', bubbly: 'brut' };
+const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).map((t) => SYN[t] || t);
+
 function rank(query, group, maxPrice, broad, also, single) {
-  const terms = norm(query).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
-  const extra = norm(also).split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !terms.includes(t));
+  const terms = [...new Set(words(query))];
+  const extra = words(also).filter((t) => t.length > 2 && !terms.includes(t));
   const g = group ? norm(group) : null;
   const stem = g ? g.replace(/t$/, '') : null;
   const scored = [];
@@ -42,9 +49,17 @@ function rank(query, group, maxPrice, broad, also, single) {
     if (g && norm(p.group) !== g && !(broad && norm(p.group).includes(stem))) continue;
     if (maxPrice && p.price > maxPrice) continue;
     let s = 0;
-    for (const t of terms) { if (norm(p.name).includes(t)) s += 3; else if (p.text.includes(t)) s += 1; }
+    // whole words beat prefixes beat the inside of a Finnish compound ("omenasiideri"); short terms never match inside a word,
+    // so "gin" finds gins, not "Original Long Drink"
+    for (const t of terms) {
+      if (p.nameWords.includes(t)) s += 4;
+      else if (p.nameWords.some((w) => w.startsWith(t))) s += 3;
+      else if (t.length >= 5 && p.nameWords.some((w) => w.includes(t))) s += 2;
+      else if (p.textWords.some((w) => w.startsWith(t) || (t.length >= 5 && w.includes(t)))) s += 1;
+      if (s && p.textWords.some((w) => w.startsWith(t)) && p.nameWords.some((w) => w.startsWith(t))) s += 1; // "gin" in the name and in the group "ginit"
+    }
     if (terms.length && s === 0) continue;
-    for (const t of extra) if (norm(p.name).includes(t)) s += 1.5;
+    for (const t of extra) if (p.nameWords.some((w) => w.startsWith(t))) s += 1.5;
     if (p.online) s += 0.5;
     // "six lagers" means six cans, not six multipacks
     if (single && /\d+\s*-?\s*(pack|pkt|x\s*\d)/i.test(p.name)) s -= 3;

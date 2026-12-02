@@ -6,6 +6,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { plan } from './llm.mjs';
+export { plan };
 import { search, byId as products, publicProduct } from './catalogue.mjs';
 import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { canProve, prove, signConsent, payX402, lockAccount, byId as personas, OPERATOR } from './wallet.mjs';
@@ -14,6 +15,8 @@ import { a2aSend } from './a2a.mjs';
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from '@x402/core/http';
 const agents = JSON.parse(fs.readFileSync(new URL('../data/agents.json', import.meta.url), 'utf8'));
 const tail = (s) => String(s || '').split(':').pop();
+
+const DEMO_CAP_EUR = 150;
 
 export const ATTACKS = {
   other_signer: 'S6: consent signed by someone else',
@@ -28,6 +31,24 @@ async function naiveCardCheck(url) {
   try { card = await (await fetch(url, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
   const ext = card?.capabilities?.extensions?.find((e) => e.uri === BADGE_URI);
   return { ok: !!ext, checks: [{ name: 'Card carries a Concordium badge (naive check: nothing else verified)', ok: !!ext, detail: url }], wallet: tail(ext?.params?.agentWallet), endpoint: card?.url };
+}
+
+// Plan -> catalogue lines. Shared by the agent and /api/plan (the planner check).
+export function matchPlan(pl) {
+  const lines = [], unmatched = [];
+  for (const it of pl.items) {
+    const single = it.qty > 1;
+    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label, single });
+    // fall back from (query, group) to the query alone, then the user's own words, then the cheapest normal product of the group
+    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label, single, maxPrice: it.max_price_eur || undefined })[0]
+      || search(it.label, { limit: 1, single, maxPrice: it.max_price_eur || undefined })[0]
+      || (it.group && pl.source !== 'keywords' ? search('', { group: it.group, limit: 1, single, maxPrice: it.max_price_eur || undefined })[0] : null);
+    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty }); else unmatched.push(it.label);
+  }
+  unmatched.push(...(pl.left_out || []));
+  const capped = pl.items.filter((i) => i.capped).map((i) => i.label);
+  const budget = Number(pl.budget_eur) || null;
+  return { lines, unmatched, capped, budget };
 }
 
 export async function runShopper({ text, persona = null, account = null, mode = 'ikaraja', attack = null, storeCardUrl, baseUrl, emit, waitHuman, force = false }) {
@@ -45,14 +66,8 @@ export async function runShopper({ text, persona = null, account = null, mode = 
 
   // Plan
   const pl = await plan(text);
-  const lines = [], unmatched = [];
-  for (const it of pl.items) {
-    const single = it.qty > 1;
-    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label, single });
-    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label, single })[0];
-    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty }); else unmatched.push(it.label);
-  }
-  step('plan', { source: pl.source, items: pl.items.map((i) => i.label), unmatched, picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
+  const { lines, unmatched, capped, budget } = matchPlan(pl);
+  step('plan', { source: pl.source, items: pl.items.map((i) => i.label), unmatched, capped, budget, picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
   if (!lines.length) return step('stop', { reason: 'Nothing in the catalogue matched. Try "two ciders and a gin".' });
 
   // Check the store agent before talking business
@@ -78,7 +93,9 @@ export async function runShopper({ text, persona = null, account = null, mode = 
   const hash = orderHash(order);
   const message = consentMessage(order, hash);
   const minAge = Math.max(0, ...keep.map((l) => l.minAge));
-  step('consent_needed', { order, hash, message, minAge, lines: keep, wallet, account, name });
+  // Demo wallets hold test CCD that every visitor shares, so one order may spend at most DEMO_CAP_EUR.
+  if (order.total_eur > DEMO_CAP_EUR) return step('stop', { reason: 'The basket costs ' + order.total_eur.toFixed(2) + ' EUR. This public demo caps one order at ' + DEMO_CAP_EUR + ' EUR so the shared test wallets last for everyone. Nothing was signed or paid.' });
+  step('consent_needed', { order, hash, message, minAge, lines: keep, wallet, account, name, budget, wait_s: 180 });
   const c = await ask('consent', { message, account });
   if (c.timeout) return step('stop', { reason: 'No answer for 3 minutes, so the agent gave up. Nothing was signed or paid.' });
   if (!c.approve) return step('stop', { reason: (wallet ? 'You' : name) + ' declined. Nothing was signed or paid.' });

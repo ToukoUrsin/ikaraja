@@ -8,9 +8,11 @@ const key = (t) => t.trim().toLowerCase().replace(/\s+/g, ' ');
 
 const SYSTEM = 'You are a shopping agent for a Finnish drinks shop whose catalogue is in Finnish. Turn the request into at most 5 basket items. ' +
   'For each item give: "query" (1-3 search words likely to appear in Finnish product names or in the group, e.g. a brand, grape, style, or a Finnish word like "omena" or "siideri"), ' +
-  'Use Finnish brand names where you know them (Jallu = Jaloviina, Kossu = Koskenkorva). "qty" counts single bottles or cans: "a six-pack of lager" is qty 6. ' +
+  'Use Finnish brand names where you know them (Jallu = Jaloviina, Kossu = Koskenkorva); champagne is "champagne" (Alko names say Champagne), sparkling wine is group "kuohuviinit". "qty" counts single bottles or cans: "a six-pack of lager" is qty 6. ' +
+  'Only plan drinks Alko sells. Anything else (food, objects, animals, services) goes into "left_out" as the user named it; never swap it for a drink. ' +
+  'If the user gives a total budget, put it in "budget_eur". '+
   '"group" (exactly one value from this list, or null): ' + JSON.stringify(groups) + ', "qty" (integer 1-12), "max_price_eur" (number or null), and "label" (2-5 English words naming the item as the user said it). ' +
-  'Answer with JSON only: {"items":[...],"note":"<one short sentence>"}.';
+  'Answer with JSON only: {"items":[...],"left_out":["..."],"budget_eur":null,"note":"<one short sentence>"}.';
 
 export async function plan(text) {
   const k = key(text);
@@ -26,8 +28,10 @@ export async function plan(text) {
       if (r.ok) {
         const j = await r.json();
         const out = JSON.parse(j.choices[0].message.content);
-        if (Array.isArray(out.items) && out.items.length) {
-          out.items = out.items.slice(0, 5).map((i) => ({ query: String(i.query || '').slice(0, 60), group: groups.includes(i.group) ? i.group : null, qty: Math.max(1, Math.min(12, parseInt(i.qty) || 1)), max_price_eur: Number(i.max_price_eur) || null, label: String(i.label || i.query).slice(0, 60) }));
+        if (Array.isArray(out.items) && (out.items.length || out.left_out?.length)) {
+          out.items = out.items.slice(0, 5).map((i) => ({ query: String(i.query || '').slice(0, 60), group: groups.includes(i.group) ? i.group : null, qty: Math.max(1, Math.min(12, parseInt(i.qty) || 1)), capped: (parseInt(i.qty) || 1) > 12, max_price_eur: Number(i.max_price_eur) || null, label: String(i.label || i.query).slice(0, 60) }));
+          out.left_out = (Array.isArray(out.left_out) ? out.left_out : []).slice(0, 5).map((s) => String(s).slice(0, 60));
+          out.budget_eur = Number(out.budget_eur) || null;
           cache[k] = out;
           try { fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 1)); } catch {}
           return { ...out, source: 'llm' };
@@ -38,17 +42,18 @@ export async function plan(text) {
   return { ...fallback(text), source: 'keywords' };
 }
 
-const WORDS = { gin: ['gin', 'ginit'], cider: ['siideri', 'siiderit'], beer: ['olut', 'oluet'], lager: ['lager', 'oluet'], ipa: ['ipa', 'oluet'], wine: ['', 'punaviinit'], red: ['', 'punaviinit'], white: ['', 'valkoviinit'], rose: ['', 'roseeviinit'], prosecco: ['prosecco', 'kuohuviinit'], champagne: ['champagne', 'kuohuviinit'], vodka: ['vodka', 'vodka'], whisky: ['', 'mallasviskit'], whiskey: ['', 'amerikkalaiset viskit'], rum: ['', 'Tumma rommi'], tequila: ['', 'Tequilat'], 'long drink': ['long drink', 'long drink'], lonkero: ['lonkero', 'long drink'], juice: ['', 'vedet, mehut ja muut alkoholittomat'], tonic: ['tonic', 'mikserit'], 'alcohol-free': ['', 'alkoholittomat oluet'] };
+const WORDS = { 'non-alcoholic beer': ['', 'alkoholittomat oluet'], 'alcohol-free beer': ['', 'alkoholittomat oluet'], 'non-alcoholic': ['', 'vedet, mehut ja muut alkoholittomat'], gin: ['gin', 'ginit'], cider: ['siideri', 'siiderit'], beer: ['olut', 'oluet'], lager: ['lager', 'oluet'], ipa: ['ipa', 'oluet'], wine: ['', 'punaviinit'], red: ['', 'punaviinit'], white: ['', 'valkoviinit'], rose: ['', 'roseeviinit'], prosecco: ['prosecco', 'kuohuviinit'], champagne: ['champagne', 'kuohuviinit'], vodka: ['vodka', 'vodka'], whisky: ['', 'mallasviskit'], whiskey: ['', 'amerikkalaiset viskit'], rum: ['', 'Tumma rommi'], tequila: ['', 'Tequilat'], 'long drink': ['long drink', 'long drink'], lonkero: ['lonkero', 'long drink'], juice: ['', 'vedet, mehut ja muut alkoholittomat'], tonic: ['tonic', 'mikserit'], 'alcohol-free': ['', 'alkoholittomat oluet'] };
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, twelve: 12 };
 function fallback(text) {
   const parts = text.toLowerCase().split(/,| and | ja |\+/).map((s) => s.trim()).filter(Boolean);
   const items = [];
   for (const p of parts) {
-    const w = Object.keys(WORDS).find((k) => p.includes(k));
+    const w = Object.keys(WORDS).sort((a, b) => b.length - a.length).find((k) => p.includes(k));
     if (!w) continue;
     const m = p.match(/(\d+)|\b(a|an|one|two|three|four|five|six|twelve)\b/);
     const qty = m ? (Number(m[1]) || NUM[m[2]] || 1) : 1;
     items.push({ query: WORDS[w][0], group: WORDS[w][1], qty: Math.min(12, qty), max_price_eur: null, label: w });
   }
-  return { items: items.slice(0, 5), note: 'Parsed with keywords (LLM not used).' };
+  const b = text.match(/(\d+(?:[.,]\d+)?)\s*(?:€|e\b|eur|euro)/i);
+  return { items: items.slice(0, 5), budget_eur: b ? Number(b[1].replace(',', '.')) : null, note: 'Parsed with keywords (LLM not used).' };
 }

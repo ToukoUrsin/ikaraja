@@ -14,12 +14,14 @@ app.use('/agents', express.static(new URL('../public/agents', import.meta.url).p
 app.use(express.static(new URL('../public', import.meta.url).pathname, { maxAge: '5m' }));
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
 app.get('/healthz', (req, res) => res.send('ok'));
+// The store agent's A2A card at the well-known path, for clients that discover agents by domain.
+app.get(['/.well-known/agent-card.json', '/.well-known/agent.json'], (req, res) => { res.set('access-control-allow-origin', '*'); res.sendFile(new URL('../public/agents/store.json', import.meta.url).pathname); });
 app.get('/about', (req, res) => res.redirect('https://github.com/ToukoUrsin/ikaraja'));
 export default app;
 const api = express.Router();
 const ready = (async () => {
-  const [{ createStore, STORE }, { a2aRouter, INTERNAL }, { runShopper, ATTACKS }, { PERSONAS, byId: personaById, OPERATOR }, { stats, SOURCE }, { grpc, SDK }] = await Promise.all([import('./store.mjs'), import('./a2a.mjs'), import('./shopper.mjs'), import('./wallet.mjs'), import('./catalogue.mjs'), import('./chain.mjs')]);
-  mount({ INTERNAL, createStore, STORE, a2aRouter, runShopper, ATTACKS, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK });
+  const [{ createStore, STORE }, { a2aRouter, INTERNAL }, { runShopper, ATTACKS, plan, matchPlan }, { PERSONAS, byId: personaById, OPERATOR }, { stats, SOURCE }, { grpc, SDK }] = await Promise.all([import('./store.mjs'), import('./a2a.mjs'), import('./shopper.mjs'), import('./wallet.mjs'), import('./catalogue.mjs'), import('./chain.mjs')]);
+  mount({ INTERNAL, createStore, STORE, a2aRouter, runShopper, ATTACKS, plan, matchPlan, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK });
 })();
 app.use(async (req, res, next) => { try { await ready; next(); } catch (e) { res.status(503).json({ error: 'starting up failed: ' + e.message }); } }, api);
 // Malformed JSON and other errors answer in JSON, not an HTML stack page.
@@ -39,7 +41,7 @@ function limiter(max, windowMs) {
   };
 }
 
-function mount({ INTERNAL: internal, createStore, STORE, a2aRouter, runShopper, ATTACKS, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK }) {
+function mount({ INTERNAL: internal, createStore, STORE, a2aRouter, runShopper, ATTACKS, plan, matchPlan, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK }) {
 INTERNAL = internal;
 const store = createStore({ baseUrl: BASE_URL });
 const naive = createStore({ baseUrl: BASE_URL, naive: true });
@@ -58,6 +60,17 @@ api.get('/api/state', (req, res) => res.json({
   store: { name: 'Kellari', card: BASE_URL + '/agents/store.json', impostor: BASE_URL + '/agents/impostor-store.json', a2a: BASE_URL + '/a2a/store', badge: STORE.badge, token_id: STORE.token_id, account: STORE.account, sponsor: STORE.sponsor },
   attacks: ATTACKS, catalogue: { ...stats(), source: SOURCE }, numbers,
 }));
+
+// The planner alone (no chain, no money): what the agent would put in the basket for a request. scripts/plan-eval.mjs uses it.
+const planLimit = limiter(120, 60 * 60 * 1000);
+api.get('/api/plan', planLimit, async (req, res) => {
+  const t = String(req.query.text || '').trim().slice(0, 300);
+  if (!t) return res.status(400).json({ error: 'text is required' });
+  const pl = await plan(t);
+  const m = matchPlan(pl);
+  const { byId } = await import('./catalogue.mjs');
+  res.json({ text: t, source: pl.source, note: pl.note || null, unmatched: m.unmatched, capped: m.capped, budget: m.budget, lines: m.lines.map((l) => { const p = byId.get(l.id); return { label: l.label, qty: l.qty, id: p.id, name: p.name, group: p.group, abv: p.abv, price: p.price, minAge: p.minAge }; }) });
+});
 
 // Runs: POST starts one (returns id + token), GET /events streams it (SSE), POST /consent and /presentation answer the human
 // steps; both need the run's token, so only the page that started a run can answer for it.

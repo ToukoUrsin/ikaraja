@@ -80,7 +80,7 @@ async function submit(e) {
     const r = await fetch('/api/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'The server refused the run.');
-    sessionStorage.setItem('tok:' + j.id, j.token);
+    localStorage.setItem('tok:' + j.id, j.token);
     if (body.account) sessionStorage.setItem('acct:' + j.id, body.account);
     history.pushState(null, '', '?run=' + j.id);
     follow(j.id);
@@ -89,12 +89,17 @@ async function submit(e) {
 
 addEventListener('popstate', () => { const rid = new URLSearchParams(location.search).get('run'); if (rid) follow(rid); else { es?.close(); $('#log').hidden = true; setBusy(false); } });
 
-async function follow(id) {
+// The token that lets this browser answer a run's consent; kept across reloads and new tabs.
+const tok = (id) => localStorage.getItem('tok:' + id) || sessionStorage.getItem('tok:' + id);
+let retries = 0;
+
+async function follow(id, again = false) {
+  if (!again) retries = 0;
   es?.close();
   $('#steps').innerHTML = '';
   $('#log').hidden = false;
   $('#logTitle').textContent = 'The agent at work';
-  const mine = !!sessionStorage.getItem('tok:' + id);
+  const mine = !!tok(id);
   setBusy(mine);
   pending('Planning the basket');
   // A run opened from a link (or after the tab lost its token) is only watched: show it with its own persona, keep the form free.
@@ -104,13 +109,18 @@ async function follow(id) {
   es = new EventSource('/api/runs/' + id + '/events');
   let ended = false;
   const seen = [];
-  es.onmessage = (m) => { const ev = JSON.parse(m.data); seen.push(ev); render(ev, id, seen); if (['done', 'stop', 'error'].includes(ev.kind)) { ended = true; es.close(); setBusy(false); } };
+  es.onmessage = (m) => { retries = 0; const ev = JSON.parse(m.data); seen.push(ev); render(ev, id, seen); if (['done', 'stop', 'error'].includes(ev.kind)) { ended = true; es.close(); setBusy(false); } };
   es.onerror = () => {
     if (ended) return;
-    es.close(); setBusy(false); clearPending();
-    fetch('/api/runs/' + id + '/events').then((r) => { if (r.status === 404) add('bad', 'This run is gone', '<p>The demo server restarted or the run is over an hour old. Start a new one above.</p>'); else add('bad', 'Connection lost', '<p>Reload the page to pick the run up again.</p>'); });
+    es.close();
+    // A dropped stream (phone switching networks, a proxy timeout) reconnects by itself: the server replays the run from the start.
+    fetch('/api/runs/' + id).then((r) => {
+      if (r.status === 404) { setBusy(false); clearPending(); add('bad', 'This run is gone', '<p>The demo server restarted or the run is over an hour old. Start a new one above.</p>'); }
+      else if (retries++ < 8) setTimeout(() => follow(id, true), Math.min(1000 * retries, 5000));
+      else { setBusy(false); clearPending(); add('bad', 'Connection lost', '<p>Reload the page to pick the run up again.</p>'); }
+    }, () => (retries++ < 8 ? setTimeout(() => follow(id, true), Math.min(1000 * retries, 5000)) : null));
   };
-  $('#log').scrollIntoView({ behavior: smooth(), block: 'start' });
+  if (!again) $('#log').scrollIntoView({ behavior: smooth(), block: 'start' });
   followLog = true;
 }
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -129,15 +139,15 @@ const checks = (cs) => '<ul class="checks">' + cs.map((c) => '<li class="' + (c.
 const attackNote = (a) => a ? '<p class="attack">Attack: ' + esc(a) + '</p>' : '';
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 // Old human-step events replayed after a reload must not ask again: if more events follow right away, it was answered.
-const answeredLater = (seen, ev, li) => setTimeout(() => { if (seen[seen.length - 1] !== ev) { const b = li.querySelector('.btns'); if (b) b.outerHTML = '<p class="meta">Answered.</p>'; li.classList.remove('wait', 'ask'); } }, 500);
+const answeredLater = (seen, ev, li) => setTimeout(() => { if (seen[seen.length - 1] !== ev) { const b = li.querySelector('.btns, .consent > p.meta'); if (b) b.outerHTML = '<p class="meta">Answered.</p>'; li.classList.remove('wait', 'ask'); } }, 500);
 
 function render(ev, runId, seen) {
   clearPending();
-  const k = ev.kind, token = sessionStorage.getItem('tok:' + runId);
+  const k = ev.kind, token = tok(runId);
   const who = ev.wallet || persona?.id === 'wallet' ? 'your wallet' : esc(persona?.name || 'the buyer');
   if (k === 'plan') {
     add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.</p>' +
-      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>' + (ev.unmatched?.length ? '<p class="meta">Not found in the Alko catalogue, left out: ' + ev.unmatched.map(esc).join(', ') + '.</p>' : ''), ev.ms);
+      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>' + (ev.unmatched?.length ? '<p class="meta">Not found in the Alko catalogue, left out: ' + ev.unmatched.map(esc).join(', ') + '.</p>' : '') + (ev.capped?.length ? '<p class="meta">At most 12 of one item per order: ' + ev.capped.map(esc).join(', ') + ' capped at 12.</p>' : '') + (ev.budget ? '<p class="meta">Your budget: ' + eur(ev.budget) + '.</p>' : ''), ev.ms);
     pending('Checking the store agent\'s badge');
   } else if (k === 'verify_store') {
     add(ev.ok ? '' : 'bad', ev.mode === 'naive' ? (ev.ok ? 'Naive check: the card has a badge' : 'Naive check failed') : ev.ok ? 'Store agent is the real Kellari' : 'Store agent failed the badge check', checks(ev.checks), ev.ms);
@@ -148,7 +158,7 @@ function render(ev, runId, seen) {
       '<table class="lines">' + ev.lines.map((l) => '<tr class="' + (dropped.some((d) => d.name === l.name) ? 'out' : '') + '"><td>' + l.qty + ' × ' + esc(l.name) + ageTag(l.minAge) + '</td><td>' + eur(l.price * l.qty) + '</td></tr>').join('') + '</table>', ev.ms);
   } else if (k === 'consent_needed') {
     const live = !!token;
-    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(ev.name || persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Only the page that started this run can answer this.</p>') + '</div>', ev.ms);
+    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(ev.name || persona?.name || 'the') + '\'s account key:') + '</p>' + (ev.budget && ev.order.total_eur > ev.budget ? '<p class="err">This is ' + eur(ev.order.total_eur - ev.budget) + ' over the ' + eur(ev.budget) + ' you asked for.</p>' : '') + '<code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div><p class="meta">The agent waits ' + Math.round((ev.wait_s || 180) / 60) + ' minutes for your answer.</p>' : '<p class="meta">Only the page that started this run can answer this.</p>') + '</div>', ev.ms);
     li.querySelectorAll('.consent button').forEach((b) => b.addEventListener('click', async () => {
       li.querySelectorAll('.consent button').forEach((x) => (x.disabled = true));
       const approve = b.classList.contains('yes');
@@ -158,7 +168,7 @@ function render(ev, runId, seen) {
         catch (x) { li.querySelector('.btns').insertAdjacentHTML('beforebegin', '<p class="err">Your wallet did not sign: ' + esc(x?.message || x) + '</p>'); li.querySelectorAll('.consent button').forEach((y) => (y.disabled = false)); return; }
       }
       const r = await post('/api/runs/' + runId + '/consent', { token, approve, signature });
-      li.querySelector('.btns').outerHTML = '<p>' + (r.ok ? (approve ? 'Signed.' : 'Declined.') : 'Already answered.') + '</p>';
+      li.querySelector('.btns').outerHTML = '<p>' + (r.ok ? (approve ? 'Signed.' : 'Declined.') : 'Already answered.') + '</p>'; li.querySelector('.consent > p.meta')?.remove();
       li.classList.remove('wait', 'ask');
       if (approve && r.ok) pending('Opening the order');
     }));
