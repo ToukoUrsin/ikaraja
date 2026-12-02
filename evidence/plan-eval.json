@@ -1,14 +1,14 @@
 {
- "measured_at": "2026-12-02T22:34:59.869Z",
+ "measured_at": "2026-12-02T22:41:46.218Z",
  "base_url": "https://hk-concordium-trusted-age.fly.dev",
- "commit": "141a109",
+ "commit": "5b73f8e",
  "tuned": {
   "requests": 30,
-  "pass": 27
+  "pass": 30
  },
  "heldout": {
   "requests": 20,
-  "pass": 16
+  "pass": 20
  },
  "brands": {
   "requests": 20,
@@ -78,7 +78,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka, 20+]"
+    "1 x Koskenkorva Viina 30% muovipullo [viina, 20+]"
    ],
    "left_out": []
   },
@@ -233,7 +233,7 @@
    "source": "llm",
    "basket": [],
    "left_out": [
-    "Non-alcoholic gin"
+    "non-alcoholic gin"
    ]
   },
   {
@@ -336,7 +336,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka]"
+    "1 x Koskenkorva Vodka 37,5 % [vodka]"
    ],
    "left_out": [],
    "budget": null,
@@ -385,29 +385,25 @@
   {
    "set": "tuned",
    "text": "prosecco for a party, three bottles",
-   "pass": false,
-   "why": [
-    "no kuohuviinit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "Prosecco for party"
+   "basket": [
+    "3 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },
   {
    "set": "tuned",
    "text": "a rosé wine and two apple ciders",
-   "pass": false,
-   "why": [
-    "no siiderit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
    "basket": [
     "1 x Pop Up Season Organic Rosé 2023 kartonkitölkki [roseeviinit]",
-    "2 x L'Omena Apple Spirit [hedelmätisleet]"
+    "2 x Louna Rose-siideri [siiderit]"
    ],
    "left_out": [],
    "budget": null,
@@ -516,7 +512,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Olutpaja XA Stout [oluet]"
+    "6 x Mylläri Golden Lager #1 tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -554,15 +550,13 @@
   {
    "set": "tuned",
    "text": "a nice white wine for fish",
-   "pass": false,
-   "why": [
-    "no valkoviinit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "White wine for fish"
+   "basket": [
+    "1 x Wine Art Sauvignon Blanc 2025 [valkoviinit]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },
@@ -641,7 +635,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Bulleit Bourbon [amerikkalaiset viskit]"
+    "1 x Eagle Rare Kentucky Straight Bourbon Whiskey [amerikkalaiset viskit]"
    ],
    "left_out": [],
    "budget": null,
@@ -650,18 +644,16 @@
   {
    "set": "heldout",
    "text": "a crate of beer for the sauna",
-   "pass": false,
-   "why": [
-    "no oluet"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "beer crate"
+   "basket": [
+    "12 x Olutpaja XA Stout [oluet]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": [
-    "beer crate"
+    "beer for the sauna"
    ]
   },
   {
@@ -734,15 +726,13 @@
   {
    "set": "heldout",
    "text": "some Japanese whisky",
-   "pass": false,
-   "why": [
-    "no mallasviskit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "Japanese whisky"
+   "basket": [
+    "1 x Bearface Elementally Aged Triple Oak Canadian Whisky [blended-viskit]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },
@@ -782,7 +772,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Happy Joe Extra Dry Pear tölkki [siiderit]"
+    "2 x Louna Rose-siideri [siiderit]"
    ],
    "left_out": [],
    "budget": null,
@@ -811,7 +801,7 @@
     "1 x Captain Morgan White Rum [vaalea rommi]"
    ],
    "left_out": [
-    "mint"
+    "some mint"
    ],
    "budget": null,
    "capped": []
@@ -819,15 +809,13 @@
   {
    "set": "heldout",
    "text": "glögi",
-   "pass": false,
-   "why": [
-    "no glögit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "mulled wine"
+   "basket": [
+    "1 x Ruukin Kirsikka Glögi [glögit]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },
@@ -851,7 +839,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "12 x A. Le Coq Gold tölkki [oluet]"
+    "12 x Olutpaja XA Stout [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -866,7 +854,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "4 x Tsingtao Alcohol Free Lager [alkoholittomat oluet]"
+    "4 x Suomenlinnan Ton Alkoholiton Lager tölkki [alkoholittomat oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -890,15 +878,13 @@
   {
    "set": "heldout",
    "text": "a dessert wine",
-   "pass": false,
-   "why": [
-    "no väkevät viinit"
-   ],
+   "pass": true,
+   "why": [],
    "source": "llm",
-   "basket": [],
-   "left_out": [
-    "dessert wine"
+   "basket": [
+    "1 x Lignell & Piispanen Kuopio Wine [väkevät viinit]"
    ],
+   "left_out": [],
    "budget": null,
    "capped": []
   },

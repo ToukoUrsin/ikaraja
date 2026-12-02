@@ -60,7 +60,9 @@ export function search(query, { group, limit = 8, maxPrice, also, single = false
 const STOP = new Set(['bottle', 'bottles', 'can', 'cans', 'pullo', 'pulloa', 'pulloja', 'tolkki', 'tolkkia', 'box', 'some', 'the', 'of', 'and', 'for', 'with', 'nice', 'good', 'cheap', 'big', 'small', 'large', 'one', 'two', 'three', 'four', 'six', 'an', 'my', 'me', 'please', 'drink', 'drinks', 'juoma', 'most', 'expensive', 'priciest', 'cheapest', 'best', 'finest', 'premium', 'favourite', 'favorite', 'kallein', 'kalleinta', 'halvin', 'halvinta', 'paras', 'parasta']);
 // Finnish or English words that do not appear in Alko product names, mapped to words that do.
 const SYN = { samppanja: 'champagne', samppanjaa: 'champagne', shampanja: 'champagne', kuohuviini: 'brut', sparkling: 'brut', whiskey: 'whiskey', viski: 'whisky', konjakki: 'cognac', cognac: 'cognac', rommi: 'rum', olut: 'olut', bubbly: 'brut' };
-const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).map((t) => SYN[t] || t);
+// English fruit words also search their Finnish form: "apple cider" is often "omenasiideri" in Alko's list.
+const ALSO = { apple: 'omena', pear: 'paaryna', cherry: 'kirsikka', strawberry: 'mansikka', raspberry: 'vadelma', blueberry: 'mustikka', lingonberry: 'puolukka', rhubarb: 'raparperi', elderflower: 'seljankukka', cranberry: 'karpalo' };
+const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).flatMap((t) => (ALSO[t] ? [t, ALSO[t]] : [SYN[t] || t]));
 
 function rank(query, group, maxPrice, broad, also, single) {
   const terms = [...new Set(words(query))];
