@@ -62,14 +62,14 @@ api.get('/api/state', (req, res) => res.json({
 }));
 
 // The planner alone (no chain, no money): what the agent would put in the basket for a request. scripts/plan-eval.mjs uses it.
-const planLimit = limiter(120, 60 * 60 * 1000);
+const planLimit = limiter(300, 60 * 60 * 1000);
 api.get('/api/plan', planLimit, async (req, res) => {
   const t = String(req.query.text || '').trim().slice(0, 300);
   if (!t) return res.status(400).json({ error: 'text is required' });
   const pl = await plan(t);
   const m = matchPlan(pl);
   const { byId } = await import('./catalogue.mjs');
-  res.json({ text: t, source: pl.source, note: pl.note || null, unmatched: m.unmatched, capped: m.capped, budget: m.budget, lines: m.lines.map((l) => { const p = byId.get(l.id); return { label: l.label, qty: l.qty, id: p.id, name: p.name, group: p.group, abv: p.abv, price: p.price, minAge: p.minAge }; }) });
+  res.json({ text: t, source: pl.source, note: pl.note || null, plan: pl.items, unmatched: m.unmatched, capped: m.capped, budget: m.budget, lines: m.lines.map((l) => { const p = byId.get(l.id); return { label: l.label, qty: l.qty, id: p.id, name: p.name, group: p.group, abv: p.abv, price: p.price, minAge: p.minAge }; }) });
 });
 
 // Runs: POST starts one (returns id + token), GET /events streams it (SSE), POST /consent and /presentation answer the human

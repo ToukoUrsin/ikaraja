@@ -5,6 +5,8 @@ primary_region = "arn"
 
 [env]
   PORT = "8080"
+  # dates in the age statement follow Finnish time: a person who turns 18 today in Helsinki may buy after midnight there
+  TZ = "Europe/Helsinki"
   BASE_URL = "https://hk-concordium-trusted-age.fly.dev"
 
 [http_service]

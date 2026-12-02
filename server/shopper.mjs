@@ -42,11 +42,16 @@ const kindOk = (label, p) => { const hay = norm(p.name + ' ' + p.group); return 
 export function matchPlan(pl) {
   const lines = [], unmatched = [];
   const leftOut = new Set((pl.left_out || []).map(norm));
-  for (const it of pl.items) {
+  for (let it of pl.items) {
     const single = it.qty > 1;
     if (leftOut.has(norm(it.label))) continue; // the planner both planned it and left it out: leave it out
-    const dear = /most expensive|priciest|kallein/i.test(it.label + ' ' + (it.query || ''));
-    const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined, dear };
+    const said = it.label + ' ' + (it.query || '');
+    const dear = /most expensive|priciest|kallein/i.test(said);
+    // "the cheapest vodka": the lowest price per litre among the near-best matches (miniatures score lower, so they drop out)
+    const cheap = !dear && /cheapest|lowest price|halvin/i.test(said);
+    // style words that Alko names spell differently: a sweet sherry is a cream sherry
+    if (/\bsweet\b|\bmakea|dessert|jälkiruoka/i.test(it.label) && (it.group === 'sherryt' || /sherr/i.test(said))) it = { ...it, query: (it.query || '') + ' cream' };
+    const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined, dear, unit: cheap };
     // A named brand must be the brand: "Jägermeister" may never become another bitter (that can also move the order to a
     // lower age limit). Candidates without the brand are skipped, and if the catalogue has none, the item is left out.
     const brands = brandTerms(it.label + ' ' + (it.query || ''));

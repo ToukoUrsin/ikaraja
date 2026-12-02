@@ -42,10 +42,11 @@ export const rareTerms = (s) => [...new Set(words(s))].filter((t) => t.length >=
 // does this product carry the brand the person named?
 export const hasBrand = (p, brands) => !brands.length || brands.some((b) => p.nameWords.includes(b));
 
+const VARIANTS = ['pink', 'white', 'rose'];
 const NON_DRINK = new Set(['lahjapakkaaminen', 'ostospakkaaminen', 'juomatarvikkeet']);
 // also: the item as the user named it (e.g. "Minttu peppermint"). Its words break ties toward the product they asked for,
 // so "minttu" picks Minttu Peppermint, not the cheapest Minttu flavour.
-export function search(query, { group, limit = 8, maxPrice, also, single = false, cheap = false, dear = false } = {}) {
+export function search(query, { group, limit = 8, maxPrice, also, single = false, cheap = false, dear = false, unit = false } = {}) {
   const strict = rank(query, group, maxPrice, false, also, single);
   // A group can hold only miniatures (Alko's "viskit"); then look in sibling groups too ("mallasviskit", "blended-viskit").
   let best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also, single) : strict;
@@ -53,13 +54,16 @@ export function search(query, { group, limit = 8, maxPrice, also, single = false
   if (cheap && best.length) { const top = best[0][0]; best = best.filter((x) => x[0] >= top - 1).sort((a, b) => a[1].price - b[1].price); }
   // dear: "the most expensive whisky" — the priciest of the near-best matches (normal sizes keep their lead through the score)
   if (dear && best.length) { const top = best[0][0]; best = best.filter((x) => x[0] >= top - 0.5).sort((a, b) => b[1].price - a[1].price); }
+  // unit: "the cheapest vodka" — the lowest price per litre of the near-best matches
+  if (unit && best.some((x) => x[1].volume <= 1.5)) best = best.filter((x) => x[1].volume <= 1.5); // a bottle, not a 3 l box
+  if (unit && best.length) { const top = best[0][0]; best = best.filter((x) => x[0] >= top - 1).sort((a, b) => a[1].price / (a[1].volume || 1) - b[1].price / (b[1].volume || 1)); }
   return best.slice(0, limit).map((x) => x[1]);
 }
 
 // Words that name a container or a mood, not a product: "a bottle of champagne" must not match "Late Bottled Vintage".
 const STOP = new Set(['bottle', 'bottles', 'can', 'cans', 'pullo', 'pulloa', 'pulloja', 'tolkki', 'tolkkia', 'box', 'some', 'the', 'of', 'and', 'for', 'with', 'nice', 'good', 'cheap', 'big', 'small', 'large', 'one', 'two', 'three', 'four', 'six', 'an', 'my', 'me', 'please', 'drink', 'drinks', 'juoma', 'most', 'expensive', 'priciest', 'cheapest', 'best', 'finest', 'premium', 'favourite', 'favorite', 'kallein', 'kalleinta', 'halvin', 'halvinta', 'paras', 'parasta']);
 // Finnish or English words that do not appear in Alko product names, mapped to words that do.
-const SYN = { samppanja: 'champagne', samppanjaa: 'champagne', shampanja: 'champagne', kuohuviini: 'brut', sparkling: 'brut', whiskey: 'whiskey', viski: 'whisky', konjakki: 'cognac', cognac: 'cognac', rommi: 'rum', olut: 'olut', bubbly: 'brut' };
+const SYN = { samppanja: 'champagne', samppanjaa: 'champagne', shampanja: 'champagne', kuohuviini: 'brut', sparkling: 'brut', whiskey: 'whiskey', viski: 'whisky', konjakki: 'konjak', konjakkia: 'konjak', cognac: 'konjak', cognacs: 'konjak', rommi: 'rum', olut: 'olut', bubbly: 'brut' };
 // English fruit words also search their Finnish form: "apple cider" is often "omenasiideri" in Alko's list.
 const ALSO = { apple: 'omena', pear: 'paaryna', cherry: 'kirsikka', strawberry: 'mansikka', raspberry: 'vadelma', blueberry: 'mustikka', lingonberry: 'puolukka', rhubarb: 'raparperi', elderflower: 'seljankukka', cranberry: 'karpalo' };
 const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).flatMap((t) => (ALSO[t] ? [t, ALSO[t]] : [SYN[t] || t]));
@@ -70,6 +74,7 @@ function rank(query, group, maxPrice, broad, also, single) {
   // age statements and series numbers next to a brand ("Laphroaig 10", "Koskenkorva 38"); bare quantities are not product numbers
   const nums = brandTerms(query + ' ' + (also || '')).length ? [...new Set(norm(query + ' ' + (also || '')).match(/\b(1[0-9]|[2-5][0-9])\b/g) || [])] : [];
   const g = group ? norm(group) : null;
+  const asked = new Set([...terms, ...words(also)]);
   const stem = g ? g.replace(/t$/, '') : null;
   const scored = [];
   for (const p of products) {
@@ -96,6 +101,8 @@ function rank(query, group, maxPrice, broad, also, single) {
     if (p.volume > 0 && p.volume < 0.3) s -= 2;
     if (p.abv > 8 && p.volume > 0 && p.volume < 0.5) s -= 2;
     if (p.volume > 5) s -= 4; // kegs (20 l) are not "two beers"
+    // a variant nobody asked for: "port wine" is not Porto Cruz Pink, "a gin" is not a pink gin
+    for (const v of VARIANTS) if (p.nameWords.includes(v) && !asked.has(v)) s -= 0.5;
     for (const n of nums) if (p.nameWords.includes(n)) s += 2; // "Laphroaig 10" is the 10 Year Old
     if (!g && NON_DRINK.has(p.group)) continue;
     scored.push([s, p]);

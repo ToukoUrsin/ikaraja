@@ -71,7 +71,9 @@ export function createStore({ baseUrl, naive = false }) {
     for (const it of body.items.slice(0, 10)) {
       const p = products.get(String(it?.id));
       if (!p) { unknown.push(String(it?.id)); continue; }
-      lines.push({ ...publicProduct(p), minAge: ageFor(p), qty: Math.max(1, Math.min(12, parseInt(it.qty) || 1)) });
+      const q = it.qty == null ? 1 : Number(it.qty);
+      if (!Number.isInteger(q) || q < 1 || q > 12) return no(400, 'qty must be a whole number from 1 to 12 (at most 12 of one item per order): ' + it.id);
+      lines.push({ ...publicProduct(p), minAge: ageFor(p), qty: q });
     }
     if (!lines.length) return no(404, 'no known product ids: ' + unknown.join(', '));
     return ok({ store: STORE.badge, lines, unknown, rule: naive ? 'Naive store: one 18+ check for anything alcoholic.' : 'Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.' });
