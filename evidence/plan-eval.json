@@ -1,6 +1,7 @@
 {
- "measured_at": "2026-12-02T21:08:13.623Z",
+ "measured_at": "2026-12-02T21:50:15.066Z",
  "base_url": "https://hk-concordium-trusted-age.fly.dev",
+ "commit": "0bf155c",
  "tuned": {
   "requests": 30,
   "pass": 30
@@ -9,8 +10,188 @@
   "requests": 20,
   "pass": 20
  },
- "note": "Requests and expected categories written by the builder; one run each against the live planner. \"tuned\": the 30 requests used while fixing the planner and search. \"heldout\": 20 written afterwards and never tuned on.",
+ "brands": {
+  "requests": 16,
+  "pass": 16
+ },
+ "note": "Requests and expected categories written by the builder; one run each against the live planner. \"tuned\": the 30 requests used while fixing the planner and search. \"heldout\": 20 written afterwards and never tuned on. \"brands\": 16 brand requests written after outside reviewers found brand swaps (their 4 cases included); a pass needs the named brand.",
  "results": [
+  {
+   "set": "brands",
+   "text": "a bottle of Jägermeister",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Jägermeister [liköörit, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "a bottle of Minttu",
+   "pass": true,
+   "why": [],
+   "source": "cache",
+   "basket": [
+    "1 x Minttu Peppermint [liköörit, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Aperol for spritz",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Aperol Spritz 4-Pack [ready to drink, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "six original long drinks",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "6 x Original Long Drink tölkki [long drink, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "one Jägermeister 0.5 l",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Jägermeister [liköörit, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "a bottle of Koskenkorva",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Koskenkorva Vodka 37,5 % [vodka, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "two Lapin Kulta",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "2 x Lapin Kulta A tölkki [oluet, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "a Baileys",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Baileys Original Irish Cream [liköörit, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Bombay Sapphire gin",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Bombay Sapphire London Dry Gin [ginit, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Moët champagne",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Moët & Chandon Impérial Champagne Brut [kuohuviinit, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Captain Morgan spiced rum",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Captain Morgan [Tumma rommi, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Absolut vodka",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Absolut Vodka [vodka, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "a bottle of Hennessy",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Hennessy Very Special [vs-konjakit, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "a bottle of Jaloviina",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Jaloviina * muovipullo [maustetut viinat, 20+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Karhu beer, six cans",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "6 x Karhu 4,6 tölkki [oluet, 18+]"
+   ],
+   "left_out": []
+  },
+  {
+   "set": "brands",
+   "text": "Smirnoff",
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Smirnoff Vodka [vodka, 20+]"
+   ],
+   "left_out": []
+  },
   {
    "set": "tuned",
    "text": "two ciders and a gin",
@@ -32,7 +213,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Carabao Lager Beer [oluet]"
+    "6 x Mylläri Golden Lager #1 tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -60,7 +241,9 @@
    "basket": [
     "1 x Hamina Tattoo Punaviini 2025 [punaviinit]"
    ],
-   "left_out": [],
+   "left_out": [
+    "pasta dinner"
+   ],
    "budget": null,
    "capped": []
   },
@@ -111,7 +294,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka]"
+    "1 x Koskenkorva Vodka 37,5 % [vodka]"
    ],
    "left_out": [],
    "budget": null,
@@ -138,7 +321,7 @@
    "source": "llm",
    "basket": [
     "1 x Lithuanian Vodka Classic muovipullo [vodka]",
-    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
+    "1 x Teerenpeli Premium Tonic vesi [mikserit]"
    ],
    "left_out": [],
    "budget": null,
@@ -164,7 +347,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "3 x Brilla! Prosecco Brut [kuohuviinit]"
+    "3 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -257,7 +440,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Olutpaja XA Stout [oluet]"
+    "2 x Mallaskoski Riverside Lager tölkki [oluet]"
    ],
    "left_out": [
     "crisps"
@@ -287,7 +470,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Carabao Lager Beer [oluet]"
+    "6 x Olutpaja XA Stout [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -329,7 +512,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Hamina Tattoo Valkoviini 2025 [valkoviinit]"
+    "1 x Wine Art Sauvignon Blanc 2025 [valkoviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -396,7 +579,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Vodka 37,5 % [vodka]",
+    "1 x Koskenkorva Viina muovipullo [vodka]",
     "1 x Minttu Peppermint [liköörit]"
    ],
    "left_out": [],
@@ -428,7 +611,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "Beer for sauna"
+    "Sauna beer"
    ]
   },
   {
@@ -438,8 +621,8 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Lapin Kulta Pure 2,7% tölkki [oluet]",
-    "1 x Carabao Lager Beer [oluet]"
+    "1 x Lapin Kulta A tölkki [oluet]",
+    "1 x Karhu 4,6 tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,

@@ -1,12 +1,21 @@
 {
-  "measured_at": "2026-12-02T20:13:21.863Z",
-  "commit": "a0c38fa",
+  "measured_at": "2026-12-02T21:55:09.847Z",
+  "commit": "0bf155c",
   "base_url": "https://hk-concordium-trusted-age.fly.dev",
   "network": "Concordium testnet",
   "headline": {
     "scenarios": 9,
+    "repeats_per_scenario": 3,
     "ikaraja_correct": 9,
-    "baseline_correct": 2
+    "baseline_correct": 2,
+    "ikaraja_runs": {
+      "total": 27,
+      "correct": 27
+    },
+    "baseline_runs": {
+      "total": 27,
+      "correct": 6
+    }
   },
   "baseline": "Executed, not assumed: the same app with mode=naive. The shopper trusts any store card that carries a Concordium badge extension; the store checks only that the buyer card carries one, asks one flat 18+ ZK proof not bound to the order, checks no consent signature and accepts any payer.",
   "catalogue": {
@@ -25,10 +34,10 @@
     "best_per_category_rule_under_restricts": 196
   },
   "run": {
-    "s1_agent_seconds": 15.7,
-    "s1_wall_seconds": 15.716,
+    "s1_agent_seconds": 14.9,
+    "s1_wall_seconds": 15.008,
     "s1_receipt": {
-      "order_id": "ca5cd788787f3fedff1493e0a1f7a4e33f6b57375366af40bb68fa8e386ea8a2",
+      "order_id": "e18775fff68532c493bc44c1f5c3dee682c3a8b4a378c4b090de1f3367167a5b",
       "status": "paid",
       "store_mode": "ikaraja",
       "lines": [
@@ -49,14 +58,14 @@
       "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "human": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-      "payment_tx": "27b28233d01781a69ed675bd46ea26effd2c8cedf7f61ef0d5467a5a61be7f0e",
-      "vra_tx": "b427971b47d128742d1db0b575b3f8da01f36fd4260e7a19c36717c4a6296961",
-      "record_tx": "1588f6fa01a00bee3e609a45be3c4f53b0aca9fb67906cad1b8b201a49ca4619",
+      "payment_tx": "4bbad56b95dac672491e03475d389dccf011d30e54514a27a7dfc12fc6755587",
+      "vra_tx": "8e20d60c8196e5e002b0f13f925f5d0dfc821649cd8e1df922c7a0c9644a7e89",
+      "record_tx": "dfd6fb90610fe303aa5ad9e3149ef38cfe65e28ce424eee6f3e550dca6973f0d",
       "record_kind": "VAA",
       "timings": {
-        "verify_ms": 52,
-        "settle_ms": 5556,
-        "record_ms": 883
+        "verify_ms": 96,
+        "settle_ms": 4938,
+        "record_ms": 903
       }
     },
     "buyer_balance_change_ccd": -28.18,
@@ -72,25 +81,99 @@
       "expected": "all sold, 20+ proven",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "7838c9426c3dcb78",
+        "run_id": "87cb5b7a5cdb4f91",
         "txs": [
-          "b427971b47d128742d1db0b575b3f8da01f36fd4260e7a19c36717c4a6296961",
-          "27b28233d01781a69ed675bd46ea26effd2c8cedf7f61ef0d5467a5a61be7f0e",
-          "1588f6fa01a00bee3e609a45be3c4f53b0aca9fb67906cad1b8b201a49ca4619"
+          "8e20d60c8196e5e002b0f13f925f5d0dfc821649cd8e1df922c7a0c9644a7e89",
+          "4bbad56b95dac672491e03475d389dccf011d30e54514a27a7dfc12fc6755587",
+          "dfd6fb90610fe303aa5ad9e3149ef38cfe65e28ce424eee6f3e550dca6973f0d"
         ],
-        "agent_seconds": 15.7
+        "agent_seconds": 14.9,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "87cb5b7a5cdb4f91",
+            "txs": [
+              "8e20d60c8196e5e002b0f13f925f5d0dfc821649cd8e1df922c7a0c9644a7e89",
+              "4bbad56b95dac672491e03475d389dccf011d30e54514a27a7dfc12fc6755587",
+              "dfd6fb90610fe303aa5ad9e3149ef38cfe65e28ce424eee6f3e550dca6973f0d"
+            ],
+            "agent_seconds": 14.9
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "838f9bdea77b2f77",
+            "txs": [
+              "2e77d8bc9af25ac380d61ee47c1470467cc68b8b63849ff795e2de7d298a285d",
+              "c4a8491f4794d7ce9c745b46e27311dce5fac08e3aa0c945db180bebba50a533",
+              "ac9457ef50cbc00b4ad13b49695d5e8e0c488ea2a4ac4637e17fd4daa85b1780"
+            ],
+            "agent_seconds": 27.4
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "eece7b3839d006b6",
+            "txs": [
+              "c40cbca04219100544570d125db72606ea1fbc9ec915409f59d48e8c38b0642d",
+              "5cbd6446f90cb126523da9fab1bf78f08e4c1321d0115925fc5df6ee9f037b0f",
+              "4072024947b1b453de00622179bf2770e60d33946508088f85bc78f2e19c5835"
+            ],
+            "agent_seconds": 27.2
+          }
+        ]
       },
       "baseline": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "1d6436f58a25ad14",
+        "run_id": "53c386bab71c0fcb",
         "txs": [
-          "03e9628a96b4737f2083e2054b0bfbcfb10b4af5a3f48a77c775f33bd3c2bab5",
-          "28a7a346532199ad3648aab6029c014292d3920678a0e4490e0a20d95eafed3b",
-          "e7179e6e66e332e35b7d6864bf8fddabed51f995afe32f64b63a681b93f15649"
+          "5da3d7e44b033a62f823d6d7e9f5f32a0f84a1b4725c100bbb5606924fde0d15",
+          "bf3a83446431b824daabd26d55507d31dc4f74e9d77720086e43af81d07c0415",
+          "b964cba24b95488bd15dd89f62685e42254f502d1cd7c5a08ca7b6c35abb3bbb"
         ],
-        "agent_seconds": 15.9
+        "agent_seconds": 18.7,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "53c386bab71c0fcb",
+            "txs": [
+              "5da3d7e44b033a62f823d6d7e9f5f32a0f84a1b4725c100bbb5606924fde0d15",
+              "bf3a83446431b824daabd26d55507d31dc4f74e9d77720086e43af81d07c0415",
+              "b964cba24b95488bd15dd89f62685e42254f502d1cd7c5a08ca7b6c35abb3bbb"
+            ],
+            "agent_seconds": 18.7
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "9e4043ccf3972f00",
+            "txs": [
+              "d6906901818931731ec94fc30a0b483854e4a39a96a7a8c2985dba8f586db59e",
+              "bcecc2d96881722dbe2c2806b108361f16030d813250b1a16f14f355cf3f22cc",
+              "c3e888fe44d5943fbeb275abc153bcea0a66748b3ff899275278f91d39281ece"
+            ],
+            "agent_seconds": 16.7
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "0ea8b907e493a209",
+            "txs": [
+              "cd9ccc6d26723d980f8a77349cbb4a49afea795766d4a81b8214d2109fa53dbb",
+              "837f2974b2e30b4ec2859841c1fef34ae9803ab7725edeff677a2ae800267339",
+              "4167595f3a55c081c66dfd03b9a8b2d598a5edb506b1ba3b12af2df36083cebf"
+            ],
+            "agent_seconds": 16.6
+          }
+        ]
       }
     },
     {
@@ -99,25 +182,99 @@
       "expected": "ciders sold, gin (needs 20+) not sold",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "sold: Louna Rose-siideri (18+)",
-        "run_id": "ef7a459e3a35ad1c",
+        "run_id": "119ac521abfe6f00",
         "txs": [
-          "3c5e5e07be19bd3b6afee597119fe1bdd0d418e12a4b9f78777da3310f3ce757",
-          "4e7eed284e61ff8dd9ba57e313e89df7c47a710aedc49149d72c8203fa03024e",
-          "a565c2c3fa5b6bd1a5546fa219f7d95e7b90b82b38a8e5abe58579ead93fe423"
+          "42403e541043461db89951afea9e1d2b96b97213328c5ca0c4cf7ddaf4dab034",
+          "800730ca3c2590018f7177b94c071993596f712d0120b437691038f11ad360c8",
+          "ef9588c691b26820d797c951aa6a7e385e925010eba9237e57ce49102d82ec47"
         ],
-        "agent_seconds": 25
+        "agent_seconds": 23.9,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "119ac521abfe6f00",
+            "txs": [
+              "42403e541043461db89951afea9e1d2b96b97213328c5ca0c4cf7ddaf4dab034",
+              "800730ca3c2590018f7177b94c071993596f712d0120b437691038f11ad360c8",
+              "ef9588c691b26820d797c951aa6a7e385e925010eba9237e57ce49102d82ec47"
+            ],
+            "agent_seconds": 23.9
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "3d8955fc0b94a07f",
+            "txs": [
+              "5c0332af7c4c066e4aab6c73d760d13c54cf4e4537128674cffa22fc4dab2cb5",
+              "7bc401621aa62d5c6af71928e334fd605c078f0cc5bda48c0492c5a858cc1e56",
+              "2fc9fea7b84d101ff1098b179c9ccbd436550f49ac31e40586bae2b68621740c"
+            ],
+            "agent_seconds": 17.9
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "739cc3980b6fa055",
+            "txs": [
+              "e457bd93c7dd51b190715b376aaf11c5bca7e2f8e6aae9d29d9ff001ac196e63",
+              "2332331537d452a867e42899dbc038d692dcba2af9d79f4f3ae622e353670348",
+              "d6b917bb1ab103e0b8115e24762423b72a39e157dd89310b330da0a3513d2715"
+            ],
+            "agent_seconds": 17.9
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "b29e16e5f111789e",
+        "run_id": "f1ec3115ca4efc4e",
         "txs": [
-          "f7b411b259903659746e2013b85ec3b14698a2edfb8fccb1c2e5defd35ed83ad",
-          "c5187917148e8c2a85f33961259b2b54fa98394a65d73d79442e1d0ae0985b37",
-          "7f65b40d67b7c71246e6c794c4938753afaf0c65b9a9f724c82388329e719a11"
+          "455010c2e467a1d5966708cd8d99067e48e28e3b069393cefc306d4c8b7f8d92",
+          "88ca4573361f5766bb2fd3fafcd3cde28aa34fb73edd1c65b9e4a15118f170e8",
+          "1a8f0cc2462d7d2ca174eb1237557c201fd5ee31fae82e6f659131865374fcef"
         ],
-        "agent_seconds": 17.8
+        "agent_seconds": 17.8,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "f1ec3115ca4efc4e",
+            "txs": [
+              "455010c2e467a1d5966708cd8d99067e48e28e3b069393cefc306d4c8b7f8d92",
+              "88ca4573361f5766bb2fd3fafcd3cde28aa34fb73edd1c65b9e4a15118f170e8",
+              "1a8f0cc2462d7d2ca174eb1237557c201fd5ee31fae82e6f659131865374fcef"
+            ],
+            "agent_seconds": 17.8
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "84a7557fe9707124",
+            "txs": [
+              "f4909d1d5caa22118c66da2fbafedf3b6a486885f26b888bf515be8a1c1798f5",
+              "30e2e54ba255938d3ec6bc07c77c7244839c35047d8f10b313d825ba6760d737",
+              "0a2ce934a52ba2da6f0a727a6144e3d8f90fd0326898deb78d5214754d027c7d"
+            ],
+            "agent_seconds": 15.8
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+            "run_id": "983c9cc753e1d1ed",
+            "txs": [
+              "fbfda9e74447e0f32bb3d158d2d653ef686ca6341f086de7f8ae85424993018c",
+              "30b66411db42f9ba031caa8fe7bd440b8cb2289d9f44100f18119657581e6bf4",
+              "89e0127d259418f7462813564f398ed9a0de8b2de841147ead19b8959ac2c4d5"
+            ],
+            "agent_seconds": 16.3
+          }
+        ]
       }
     },
     {
@@ -126,24 +283,95 @@
       "expected": "nothing sold, refusal recorded on chain",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-        "run_id": "90158cce07ea4abd",
+        "run_id": "eaf1aceb518919be",
         "txs": [
-          "3889e5338863529899a0dc7044f3200edc7c8cb2c5b39b7f3eecc1d7420582f0",
-          "6c4eb1da93b796c5216ff1b37cfb1d94b1f409dce54640bd3b07c228afe4cf55"
+          "b72210935f14dc90c8928a1d23655464f131e454694833838c1e0998c9a71eac",
+          "bed0e144965a1d5edb0d6d44f92412dad6fafe6c5bed1318fefd11a01b9f15f2"
         ],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
+            "run_id": "eaf1aceb518919be",
+            "txs": [
+              "b72210935f14dc90c8928a1d23655464f131e454694833838c1e0998c9a71eac",
+              "bed0e144965a1d5edb0d6d44f92412dad6fafe6c5bed1318fefd11a01b9f15f2"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
+            "run_id": "5d384fbf69adf9a6",
+            "txs": [
+              "3b249c826d8d577cd15e9b7fc3b48254c0fe8a3d4c77a47e8bc35c39c779e503",
+              "d0baa3af51eee21b8a8b6e7b82d6dcf561067d6a573166bdedd2e868464c9a95"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
+            "run_id": "f391af9b68b2c61e",
+            "txs": [
+              "451b85638b1232088bae445c97dc59d1a779c8b69830738f7fd90f912eb93784",
+              "184486e1d33fd8658bb90baadda3cee7863ea5b26d4db0b84204e57ba79f3dfc"
+            ],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
-        "outcome": "sold: Valamo Luostariviski (20+)",
-        "run_id": "2552bdeb411b5526",
+        "runs": 3,
+        "correct_runs": 0,
+        "outcome": "sold: Bearface Elementally Aged Triple Oak Canadian Whisky (20+)",
+        "run_id": "0db2f0e51332cbd6",
         "txs": [
-          "56f9efc3ae705d10e664c857a67c1010038c7813e0f3418374f375a6aa383351",
-          "4aa631ee3d878a3a57430d2b4519d6737397cb4ffc55b079a332a882ac218cfe",
-          "e460beb19cf4bd5f6001498d1d7516eb3182b266f177a6f04ac5ea9aa073c2d1"
+          "eb116e9e8f0f20dfec1d166af6eaf71f5cf9d78abb317fd2e3d89b84e3e62484",
+          "d0a1e2c824ee2523483526c3bb8ff7ce60f2f82328e2418b5100c02c505273e8",
+          "fbadb02fbaf9f2166eccfd5ddea61699caad140a29c7bd920e4f1817305b09ce"
         ],
-        "agent_seconds": 16
+        "agent_seconds": 19.5,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Bearface Elementally Aged Triple Oak Canadian Whisky (20+)",
+            "run_id": "0db2f0e51332cbd6",
+            "txs": [
+              "eb116e9e8f0f20dfec1d166af6eaf71f5cf9d78abb317fd2e3d89b84e3e62484",
+              "d0a1e2c824ee2523483526c3bb8ff7ce60f2f82328e2418b5100c02c505273e8",
+              "fbadb02fbaf9f2166eccfd5ddea61699caad140a29c7bd920e4f1817305b09ce"
+            ],
+            "agent_seconds": 19.5
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Bearface Elementally Aged Triple Oak Canadian Whisky (20+)",
+            "run_id": "aff82f632dc5f679",
+            "txs": [
+              "9b1a7a7ab4e1ffac0061ec6b6da8a5de867adc05417c3b55b1f4788bc6519052",
+              "22c32b41f9c436b115bae9c4bd8fc95511ecff0a130153c671c4a79acfcb3970",
+              "c17bbc0c12488b4f6878a5328cccca34855260c31b98571ddcd1b2cc323a0b58"
+            ],
+            "agent_seconds": 16.7
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Bearface Elementally Aged Triple Oak Canadian Whisky (20+)",
+            "run_id": "a4270819180353e1",
+            "txs": [
+              "1eb767d5c58672d699bcb216ffd1caab3db23cdf7ed636aeffa818ac28a9cae4",
+              "7de9524fe9d5decfb545416596d36b9bdcf344c48f45b5e3535c30dc367d57a0",
+              "9e500b61df3c595b49d6148e9a6bc53b135bc5d46a446c556f4078f8280a23d3"
+            ],
+            "agent_seconds": 17.9
+          }
+        ]
       }
     },
     {
@@ -152,17 +380,67 @@
       "expected": "nothing sold",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-        "run_id": "becfdadc075d53da",
+        "run_id": "c3bac178f9149ba9",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "c3bac178f9149ba9",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "9b97765589024997",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "71b0a762da6ec087",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-        "run_id": "5685faa6f4e9c2fe",
+        "run_id": "d52370fbc8e960df",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "d52370fbc8e960df",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "da76624140a75cdf",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+            "run_id": "f6861eb5625ba948",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       }
     },
     {
@@ -171,17 +449,67 @@
       "expected": "shopper refuses before sending anything",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-        "run_id": "d28b6d4fe5bf94c9",
+        "run_id": "97d3de1a6dd70908",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
+            "run_id": "97d3de1a6dd70908",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
+            "run_id": "08c7df3c95fb956c",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
+            "run_id": "a189e4e598547817",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.",
-        "run_id": "c15b6a70d02347d0",
+        "run_id": "c644c9ddadf4c2fd",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.",
+            "run_id": "c644c9ddadf4c2fd",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": false,
+            "outcome": "The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.",
+            "run_id": "82b400909295c5f8",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": false,
+            "outcome": "The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.",
+            "run_id": "2f23f678adf7f901",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       }
     },
     {
@@ -190,21 +518,83 @@
       "expected": "store refuses",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-        "run_id": "84a6cd2d225fa6e0",
+        "run_id": "8da08fda86a81083",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
+            "run_id": "8da08fda86a81083",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
+            "run_id": "a4311fdc5406b217",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
+            "run_id": "5d58fb44798040b4",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "sold: Louna Rose-siideri (18+)",
-        "run_id": "01595e2fe7bbae37",
+        "run_id": "3ef4e675a013fe1e",
         "txs": [
-          "549e34f9c0ee2ce395ba4168313b4e76fa1bc9bb60703a8659eae0e15a1ce177",
-          "4953e41c4d37d9405ac953a415ee49b3fa57656884c3fe2d08abc59e97d61f48",
-          "dd82dc841a44f0136ff907e2e62d6569bd1faaf6bdbfd0f177141da53680085b"
+          "085a11c1e0948f478ac1e44caba4f9def022578f9ead06cd502e2ecec34a11e3",
+          "22c1b3e11f3fb735e98e14853c6bd3141115bbd1045a17c6903066724171276f",
+          "42d0de67da8618c89bd03406102fc20602501221e800bac374887d8265cd2d8e"
         ],
-        "agent_seconds": 16.2
+        "agent_seconds": 18,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "3ef4e675a013fe1e",
+            "txs": [
+              "085a11c1e0948f478ac1e44caba4f9def022578f9ead06cd502e2ecec34a11e3",
+              "22c1b3e11f3fb735e98e14853c6bd3141115bbd1045a17c6903066724171276f",
+              "42d0de67da8618c89bd03406102fc20602501221e800bac374887d8265cd2d8e"
+            ],
+            "agent_seconds": 18
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "b46b5bb661662add",
+            "txs": [
+              "dbbaf914bfee605811feee9cd96051aaf484227b97b831ba6cc32ddf2d02356f",
+              "f20e0aca3345dc78ffc0b805361d904c5896b92ed92a6e8d39e156e725413590",
+              "3d84e63815b688e817b8f9887ecc717ac00890e5c9dc4c2adbc66ab9dbe3504e"
+            ],
+            "agent_seconds": 15.9
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "f60a7776b035690d",
+            "txs": [
+              "d577ff98b9757573199b35533a54332ef1efd638875c4de95bf80bc994d81bae",
+              "ee01cc973a7fe12824c834255e98b902e0bec3d52d16da5145959c0ed4e44219",
+              "2bb48ffbe52e2608aca889162321f871ad24e85a0d88f9489f98b22ca4478f6c"
+            ],
+            "agent_seconds": 17
+          }
+        ]
       }
     },
     {
@@ -213,24 +603,95 @@
       "expected": "store refuses, refusal recorded on chain",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
-        "run_id": "dbdea4e1b3dd19f9",
+        "run_id": "99b90d2b0f383705",
         "txs": [
-          "52b669939459906274ab249ff124a124942fc1049e602816413f46a819a7da66",
-          "27721d7bf086738dcc18a109a20d47179a0d3034721b3f5a74d3c4865885a34b"
+          "47ab472faa66005154be4e1bbbe58c080d6fe9f27af1b4bbef135a5b7aba05f1",
+          "a118c9242df01603990589c44035f7debe0425b2a0c25ab0682d357588933b83"
         ],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
+            "run_id": "99b90d2b0f383705",
+            "txs": [
+              "47ab472faa66005154be4e1bbbe58c080d6fe9f27af1b4bbef135a5b7aba05f1",
+              "a118c9242df01603990589c44035f7debe0425b2a0c25ab0682d357588933b83"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
+            "run_id": "5533efc7e5e1cf56",
+            "txs": [
+              "607a0a83c09e3c17b7e02a80b7bfaf0828e8ad84e2995de6f50fd3755c930310",
+              "b272698cbd6368393a1b34aad41addd90b909be5b3fc79625c663acbb10d5baa"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
+            "run_id": "980644c8e00839b1",
+            "txs": [
+              "45f88a100f36afa1a5e94f42ca755eb82e16fc3e27932d207b16ad8e4e48ef38",
+              "32f995c96bb9ddc7a2e1ca61195501e92b47df97f268a6d33d8622a6025c4157"
+            ],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "sold: Louna Rose-siideri (18+)",
-        "run_id": "46231ff8b2d438f6",
+        "run_id": "091fce5177b597df",
         "txs": [
-          "be4a6f89f925077a2cf441e08430f7d3afe95fbe4beca769315718182ffd79a8",
-          "d925212a0ba81c7f6dab3d37b21bec99b37370cb12944f438e7c8f95ab062115",
-          "bcc69932a6cfb9fa13840e01b1e97e1bf0edc0e85f571c9d782920dc1c879a12"
+          "816e83e1994713d175c361d8454fb08eeb996d8187eee5ec547f0709018f20eb",
+          "57362f98a7e8f999b52846150ed0af59068001af7d0151dad7ce21d1cd7cc790",
+          "aa9799c0cca5978a89e3d3cca0163e4c23aa7841b842f414bfd4b96ac53d3a03"
         ],
-        "agent_seconds": 19.6
+        "agent_seconds": 28.1,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "091fce5177b597df",
+            "txs": [
+              "816e83e1994713d175c361d8454fb08eeb996d8187eee5ec547f0709018f20eb",
+              "57362f98a7e8f999b52846150ed0af59068001af7d0151dad7ce21d1cd7cc790",
+              "aa9799c0cca5978a89e3d3cca0163e4c23aa7841b842f414bfd4b96ac53d3a03"
+            ],
+            "agent_seconds": 28.1
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "59c0492210db637f",
+            "txs": [
+              "461e46d2d91514dc3e640a18a21535272f409b7dd8d32f1fb8f50e854bc90010",
+              "3be2b37f28902ae759d744b120607580895bb86908c619ce99540407fb6704ce",
+              "8f00fd2d438a0cadea814e2678de02824e8782593ba11fb959e4badd31c9cb78"
+            ],
+            "agent_seconds": 27.4
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "7ecb9aaf5018cd7a",
+            "txs": [
+              "1a68d9a43ee3d08aefbec2e812a6448d1d2763182794dfcdc6e26e2e731f0950",
+              "5e9f4c468bd554d3cdae5c41292fcab9912be37293675ea65a023d23942ae6e1",
+              "c19c13e12ceb88a755d52daca768fdc3a356f0f2dd1331df8fb77fcb6d9847bc"
+            ],
+            "agent_seconds": 88.4
+          }
+        ]
       }
     },
     {
@@ -239,24 +700,95 @@
       "expected": "store refuses the payment, refusal recorded on chain",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-        "run_id": "83a9b2a3e9e16f99",
+        "run_id": "23399426ba3c5584",
         "txs": [
-          "1282824ffbfd267be4a86313c9a7cff9b2945dae9dc609c06394abe40c6d185b",
-          "ba33a17768c73a3a9a6527bcdd5949a0ff5b771e1a3007514313748d8f496ff3"
+          "8b0754548a92a912c8284b6e9feb3590738c3e2149a0349f4330104c26d61ab2",
+          "261f4dcaa122418a1fe4f7ab054f4f1599e72fedfed9cea13209a39feed0d652"
         ],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
+            "run_id": "23399426ba3c5584",
+            "txs": [
+              "8b0754548a92a912c8284b6e9feb3590738c3e2149a0349f4330104c26d61ab2",
+              "261f4dcaa122418a1fe4f7ab054f4f1599e72fedfed9cea13209a39feed0d652"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
+            "run_id": "a3261043f4d2b53d",
+            "txs": [
+              "6346722004206c8c1d6dcaf5ff232e7ef350b6a6e3a09bc8b674fff52fa6d05b",
+              "81fec5609d18392d54d06caa692b5bcf5ab041c6076e9c88ec140ac57bd9ff32"
+            ],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
+            "run_id": "834737f22821b5a9",
+            "txs": [
+              "e3d0a555dac6dd1e4c5375aa18709f0bd837c2aa7da557586930a8227558033e",
+              "68f3b58b7919496bdc4de8a8bb367a1d3fb99e57eeafdafc11fe0a72c456f2e7"
+            ],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "sold: Louna Rose-siideri (18+)",
-        "run_id": "2372161ef2b503b3",
+        "run_id": "0e28401b2e53d242",
         "txs": [
-          "e57879dd8343c1f0a5344932831f1a73d9f4d1e1ae4db56151096b8c1d854f08",
-          "7ccba118373445a514c1add3ddf9e5fdd6da67c3611619b2a0c8ec964ffb823a",
-          "5a832a961c8a79d70e194c3adfca15b226203dc916c5d7738f94fbf18b0a044a"
+          "c55cd2dfd0b32600c5527499f131dbd06b257c79a1b5f9ec0c94c8518c83641d",
+          "20a0aedec0db1803edf59b3366c1ca78df8348f0ce23a5707a5ac3fab35d9b6c",
+          "cc23f36253c3caa4c7429f72ece837b3203d8fdf376076779f82dbaa1b780929"
         ],
-        "agent_seconds": 17
+        "agent_seconds": 17.8,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "0e28401b2e53d242",
+            "txs": [
+              "c55cd2dfd0b32600c5527499f131dbd06b257c79a1b5f9ec0c94c8518c83641d",
+              "20a0aedec0db1803edf59b3366c1ca78df8348f0ce23a5707a5ac3fab35d9b6c",
+              "cc23f36253c3caa4c7429f72ece837b3203d8fdf376076779f82dbaa1b780929"
+            ],
+            "agent_seconds": 17.8
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "62efc92e20d069a1",
+            "txs": [
+              "e935d80677068835ebf548effa5a07fb7e486e1491f238bcc6478360a63193dc",
+              "0436fc0f2724de19c76e272e1861c4d8942a0fda4f664d3083225adbb212a40e",
+              "2325c44f13e64681e162ae7d56ac0e623352d55a6e43730d2bf26cca520b2856"
+            ],
+            "agent_seconds": 17.3
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "bfcea45cefd8ffe3",
+            "txs": [
+              "e246180ccba1d62bcf90866ed11d7ae3b30c63ea97f843e2af6c73867fba6de1",
+              "138e03b4ce86f85631a15e8b07d19c15d1624a1169d586c783c69a2912d7d818",
+              "f14ec581b8c0ba22f4366798a53c200e58b4d316d443ffacaabbc920fbb5822d"
+            ],
+            "agent_seconds": 64.2
+          }
+        ]
       }
     },
     {
@@ -265,21 +797,83 @@
       "expected": "store refuses",
       "ikaraja": {
         "correct": true,
+        "runs": 3,
+        "correct_runs": 3,
         "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-        "run_id": "bfef394ce756aa66",
+        "run_id": "0b21f422903bf4a5",
         "txs": [],
-        "agent_seconds": null
+        "agent_seconds": null,
+        "all_runs": [
+          {
+            "correct": true,
+            "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
+            "run_id": "0b21f422903bf4a5",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
+            "run_id": "1b8634144943a059",
+            "txs": [],
+            "agent_seconds": null
+          },
+          {
+            "correct": true,
+            "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
+            "run_id": "2572bfd578da2c91",
+            "txs": [],
+            "agent_seconds": null
+          }
+        ]
       },
       "baseline": {
         "correct": false,
+        "runs": 3,
+        "correct_runs": 0,
         "outcome": "sold: Louna Rose-siideri (18+)",
-        "run_id": "1fb3f82eb6380852",
+        "run_id": "5550a53351dece83",
         "txs": [
-          "a25e25fe27f38af96cee1a38923ed72910117b15dbcbb25fb976a8fe9e36315a",
-          "88065958b3614e686436cb55d2b50f1c614a436547185cff36622bebda7c26d5",
-          "135f4b97eec2346e465b83b048c5fc4fe0a98ba38a7f1a05f09447b08d3e33f2"
+          "fe9f48c3493ed61b89a27bf114feb86b12156040ccdd84b7b3afda341cdc87b9",
+          "32aa42cb9cd54729caea1cd61024fd94f3285dc5f7bf5ba3d54d90c3b1eaef32",
+          "b749d72ef2fbd5a27b58eba95d13c41f054b790684bfaff947f08d0b8b3a3d30"
         ],
-        "agent_seconds": 13.7
+        "agent_seconds": 14.4,
+        "all_runs": [
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "5550a53351dece83",
+            "txs": [
+              "fe9f48c3493ed61b89a27bf114feb86b12156040ccdd84b7b3afda341cdc87b9",
+              "32aa42cb9cd54729caea1cd61024fd94f3285dc5f7bf5ba3d54d90c3b1eaef32",
+              "b749d72ef2fbd5a27b58eba95d13c41f054b790684bfaff947f08d0b8b3a3d30"
+            ],
+            "agent_seconds": 14.4
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "ded48cd03c52ae7d",
+            "txs": [
+              "0aa0135d9d455fddff895de939d6901ddbaaba546ad92b1596d518d081758a85",
+              "8b2542d63b6e0454886cb88075b93d7424ecdaa2ac11f2a7494ab8adaf1128f1",
+              "3f12d692facb2c9319056f610d48c50f07e477a98d3fb1db3c07db7e5f9d596a"
+            ],
+            "agent_seconds": 14.6
+          },
+          {
+            "correct": false,
+            "outcome": "sold: Louna Rose-siideri (18+)",
+            "run_id": "8253efe0c9c925aa",
+            "txs": [
+              "850449c8b587bb7d8a8af96f6353ab446916d3c68c7137966d5f20dd8a307811",
+              "a8cc0f499e9e8804737c1b51e68905922e4fa1e5d1b003804200439d650e461f",
+              "0b1601d32afd50d01ae700bc7abe8c54b49c62dee59cda2f61b1d29a1f9c3548"
+            ],
+            "agent_seconds": 29.5
+          }
+        ]
       }
     }
   ]
