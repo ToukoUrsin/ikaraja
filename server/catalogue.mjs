@@ -94,8 +94,8 @@ function rank(query, group, maxPrice, broad, also, single, x = {}) {
     // whole words beat prefixes beat the inside of a Finnish compound ("omenasiideri"); short terms never match inside a word,
     // so "gin" finds gins, not "Original Long Drink"
     for (const t of terms) {
-      if (g && KIND[t] && norm(p.group).includes(KIND[t])) s += 4;
-      else if (p.nameWords.includes(t)) s += 4;
+      if (g && KIND[t] && norm(p.group).includes(KIND[t])) { s += 4; continue; }
+      if (p.nameWords.includes(t)) s += 4;
       // a short term is a whole word or its plural: "gin" is not "ginger", "ipa" is not "ipanema"
       else if (t.length <= 3 ? p.nameWords.includes(t + 's') : p.nameWords.some((w) => w.startsWith(t))) s += 3;
       else if (t.length >= 5 && p.nameWords.some((w) => w.includes(t))) s += 2;

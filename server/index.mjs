@@ -69,7 +69,7 @@ api.get('/api/plan', planLimit, async (req, res) => {
   const pl = await plan(t);
   const m = matchPlan(pl);
   const { byId } = await import('./catalogue.mjs');
-  res.json({ text: t, source: pl.source, note: pl.note || null, plan: pl.items, unmatched: m.unmatched, capped: m.capped, budget: m.budget, lines: m.lines.map((l) => { const p = byId.get(l.id); return { label: l.label, qty: l.qty, id: p.id, name: p.name, group: p.group, abv: p.abv, price: p.price, minAge: p.minAge }; }) });
+  res.json({ text: t, source: pl.source, note: pl.note || null, plan: pl.items, unmatched: m.unmatched, capped: m.capped, budget: m.budget, lines: m.lines.map((l) => { const p = byId.get(l.id); return { label: l.label, qty: l.qty, id: p.id, name: p.name, group: p.group, abv: p.abv, price: p.price, volume: p.volume, country: p.country, minAge: p.minAge }; }) });
 });
 
 // Runs: POST starts one (returns id + token), GET /events streams it (SSE), POST /consent and /presentation answer the human

@@ -1,0 +1,19 @@
+Strangers set (scripts/strangers.mjs), graded offline with the same grader on the run of 2026-12-02 23:35-23:45 UTC against commit f9198a7 (after the first round-6 fixes, before the size, bottle, origin, Islay, occasion and soft-drink fixes). Raw output: stranger-raw-r6.json in the entry's work folder, copied here as plan-eval-strangers-before.json.
+142/157 passed.
+
+Failures:
+a bottle of rosé  <- nothing matches a bottle .*\[roseeviinit\]; extra: Pop Up Season Organic Rosé 2023 kartonkitölkki
+Aperol for spritz  <- nothing matches ^aperol \[; extra: Aperol Spritz 4-Pack
+some alcohol-free beer for the sauna  <- listed as left out: sauna
+a nice Finnish gin  <- Gibson's London Dry Gin muovipullo: from Englanti, not Suomi
+kaksi lonkeroa ja pullo punaviiniä alle 12 euroa  <- nothing matches a bottle .*\[punaviinit\]; extra: 19 Crimes Red Wine tölkki
+two bottles of riesling  <- nothing matches a bottle .*riesling; extra: Rockstein Riesling 2024 kartonkitölkki
+a bottle of Jägermeister and four lagers for the sauna  <- listed as left out: sauna
+alcohol-free beer for the game  <- listed as left out: the game
+two bottles of Jallu brandy  <- nothing matches ^jaloviina
+two bottles of red wine from Italy under 12 euros  <- Portada Winemaker´s Selection Red 2023: from Portugali, not Italia
+Finlandia vodka 0.7 litre  <- Finlandia Vodka muovipullo: 0.5 l, not 0.7
+a red wine under 9 euros and a bottle of whisky, total budget 20 euros  <- total 58.14 over the 20 EUR budget
+kaksi pulloa punaviiniä ja Koskenkorva Vodka puolen litran pullo  <- Koskenkorva Vodka 37,5 %: 0.7 l, not 0.5
+a bottle of Islay whisky and two ginger beers  <- nothing matches ^(laphroaig|lagavulin|ardbeg|bowmore|caol ila|bruichladdich|bunnahabhain|kilchoman|octomore|port charlotte); nothing matches ginger beer.*\[mikserit\]; extra: Helsinki Whiskey Rye Malt Islay Whisky Finish Release #18
+a can of Coke and some crisps  <- nothing matches ^coca-cola
