@@ -1,0 +1,46 @@
+// A2A (JSON-RPC 2.0, message/send) front for the store agent. The store card's "url" points here. Each request carries
+// one data part {skill, input}; the reply is an agent message with one data part {skill, ...result, http_status}.
+// Skills: quote_basket, open_order, age_proof_presentation. Payment stays on HTTP 402 (x402) at the pay_url open_order returns.
+import express from 'express';
+import crypto from 'node:crypto';
+// Calls from our own shopping agent carry this per-process token so the public rate limit does not throttle the demo itself.
+export const INTERNAL = crypto.randomBytes(16).toString('hex');
+
+export function a2aRouter(store) {
+  const r = express.Router();
+  r.use(express.json({ limit: '200kb' }));
+  const skills = {
+    quote_basket: (i) => store.ops.quote(i),
+    open_order: (i) => store.ops.openOrder(i),
+    age_proof_presentation: (i) => store.ops.presentation(i?.order_id, i),
+  };
+  r.post('/', async (req, res) => {
+    const { jsonrpc, id = null, method, params } = req.body || {};
+    const fail = (code, message) => res.json({ jsonrpc: '2.0', id, error: { code, message } });
+    if (jsonrpc !== '2.0') return fail(-32600, 'Invalid Request: jsonrpc must be "2.0"');
+    if (method !== 'message/send') return fail(-32601, 'Method not found: this agent answers message/send');
+    const msg = params?.message;
+    const part = (msg?.parts || []).find((p) => p.kind === 'data');
+    const { skill, input } = part?.data || {};
+    if (!skills[skill]) return fail(-32602, 'Invalid params: send one data part {skill, input}; skills: ' + Object.keys(skills).join(', '));
+    try {
+      const out = await skills[skill](input || {});
+      res.json({ jsonrpc: '2.0', id, result: { kind: 'message', role: 'agent', messageId: crypto.randomUUID(), contextId: msg.contextId || null, parts: [{ kind: 'data', data: { skill, ...out.body, http_status: out.status } }] } });
+    } catch (e) { console.error(e); fail(-32603, 'Internal error: ' + (e.message || e)); }
+  });
+  r.all('/', (req, res) => res.status(405).json({ error: 'POST a JSON-RPC 2.0 message/send request' }));
+  return r;
+}
+
+// Client side, used by the shopping agent.
+export async function a2aSend(url, skill, input, contextId) {
+  const r = await fetch(url, {
+    method: 'POST', signal: AbortSignal.timeout(120000), headers: { 'content-type': 'application/json', 'x-ikaraja-internal': INTERNAL },
+    body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'message/send', params: { message: { kind: 'message', role: 'user', messageId: crypto.randomUUID(), contextId, parts: [{ kind: 'data', data: { skill, input } }] } } }),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error('A2A ' + skill + ': ' + j.error.message);
+  const d = j.result?.parts?.find((p) => p.kind === 'data')?.data || {};
+  const { http_status: status = 200, skill: _s, ...body } = d;
+  return { status, ok: status >= 200 && status < 300, body };
+}

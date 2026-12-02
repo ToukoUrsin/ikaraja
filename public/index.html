@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#f4f1ea">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -26,7 +27,7 @@
     <fieldset>
       <legend>Who is shopping?</legend>
       <div class="personas" id="personas" role="radiogroup"></div>
-      <p class="hint">Testnet personas. Their identities were issued by Concordium's testnet identity provider with attributes we chose.</p>
+      <p class="hint" id="who">Testnet personas. Their identities were issued by Concordium's testnet identity provider with attributes we chose; their wallets run on this server.</p>
     </fieldset>
     <fieldset>
       <legend><label for="ask">What should the agent buy?</label></legend>
@@ -34,11 +35,16 @@
       <div class="chips" id="chips"></div>
     </fieldset>
     <fieldset>
-      <legend>Which store agent?</legend>
+      <legend>Test the checks</legend>
       <div class="seg" role="radiogroup">
         <label><input type="radio" name="store" value="store" checked><span>Kellari<small>registered, badge valid</small></span></label>
         <label><input type="radio" name="store" value="impostor"><span>Copy of Kellari<small>same card and badge on another URL</small></span></label>
       </div>
+      <div class="seg mode" role="radiogroup" aria-label="Store checks">
+        <label><input type="radio" name="mode" value="ikaraja" checked><span>Ikäraja checks<small>badge, consent, per-item age, binding</small></span></label>
+        <label><input type="radio" name="mode" value="naive"><span>Naive baseline<small>badge present, flat 18+, nothing bound</small></span></label>
+      </div>
+      <label class="pick" for="attack">Attack<select id="attack" name="attack"></select></label>
       <label class="check"><input type="checkbox" id="force"> Skip the wallet's own age check and send the whole basket</label>
     </fieldset>
     <button class="go" id="go" type="submit">Send the agent</button>
@@ -53,13 +59,13 @@
   <section class="how">
     <h2>What happens, and what is real</h2>
     <ol class="how-list">
-      <li><b>Badge before business.</b> The shopper fetches the store's A2A card, reads its Concordium badge and asks the Agent Registry MCP server for the on-chain record. The card URL and its SHA-256 must match what CIS-8004 contract 12802,0 holds. A copied badge fails.</li>
-      <li><b>Both sides are accountable.</b> The store checks the shopper's badge too, and the human's consent: a signature over the exact order by the account that owns the shopper agent.</li>
-      <li><b>Age per item, proven in zero knowledge.</b> The store anchors a Verify and Access request on chain, bound to the order hash. The proof comes from the same account credential, so it is the agent's owner who is 18+ or 20+. The store learns nothing else.</li>
+      <li><b>Badge before business.</b> The shopper fetches the store's A2A card, reads its Concordium badge and calls check_badge on the Agent Registry MCP server for the on-chain record. Then it talks to the store over A2A (JSON-RPC message/send). The card URL and its SHA-256 must match what CIS-8004 contract 12802,0 holds. A copied badge fails.</li>
+      <li><b>Both sides are accountable.</b> The store checks the shopper's badge too, and the human's consent: a signature over the exact order. A personal agent only takes its owner's consent; the open agent's registered card says it acts for whoever signs.</li>
+      <li><b>Age per item, proven in zero knowledge.</b> The store anchors a Verify and Access request on chain, bound to the order hash. The proof must come from the credential of the account that signed the consent, so the person who said yes is the one who is 18+ or 20+. The store learns nothing else. With "You", the Concordium Wallet in your browser makes this proof.</li>
       <li><b>Paid by x402, fees sponsored.</b> HTTP 402, then a Concordium sponsored transfer the store's facilitator co-signs, so the buyer needs no CCD for fees.</li>
-      <li><b>One record.</b> The store anchors the verification audit record with the payment reference. Personal data never touches the chain.</li>
+      <li><b>One record.</b> The store anchors the verification audit record with the payment reference, and a refusal record when it turns a sale down. Personal data never touches the chain.</li>
     </ol>
-    <p class="small">Real: Concordium testnet transactions, Agent Registry entries, ZK proofs and x402 payments; the product catalogue (Alko public product list, fetched 2 Dec 2026). Simulated: the personas' ID wallets run on this server instead of a phone, and nothing is shipped. Prices settle in test CCD at 1 CCD per €1. Limit: from 3 Jan 2027 Finnish law also makes the person receiving a delivery show a photo ID to the courier (Alcohol Act s.40), so this proof replaces the checkout check, not the doorstep one.</p>
+    <p class="small">Real: Concordium testnet transactions, Agent Registry entries, ZK proofs and x402 payments; the product catalogue (Alko public product list, fetched 2 Dec 2026). Simulated: the three personas' wallets run on this server so anyone can try without installing anything; "You" uses your real Concordium Wallet instead. Nothing is shipped. Prices settle in test CCD at 1 CCD per €1. Limit: from 3 Jan 2027 Finnish law also makes the person receiving a delivery show a photo ID to the courier (Alcohol Act s.40), so this proof replaces the checkout check, not the doorstep one.</p>
     <p class="small" id="links"></p>
   </section>
 </main>

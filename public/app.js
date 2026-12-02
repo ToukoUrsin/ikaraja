@@ -7,31 +7,53 @@ const eur = (n) => '€' + Number(n).toFixed(2);
 const ageTag = (a) => '<span class="age a' + a + '">' + (a ? a + '+' : 'any age') + '</span>';
 const fmtMs = (ms) => (ms / 1000).toFixed(1) + ' s';
 const CHIPS = ['Two ciders and a gin for Saturday', 'A bottle of whisky for my dad', 'Six lagers and a red wine under 15 euros', 'Alcohol-free bubbly for a party'];
+const WALLET_URL = 'https://chromewebstore.google.com/detail/concordium-wallet/mnnkpffndmickbiakofclnpoiajlegmg';
 
-let state = null, persona = null, es = null, busy = false, followLog = false;
+let state = null, persona = null, es = null, busy = false, followLog = false, walletApi = null;
 // New steps scroll into view while a run goes, until the reader scrolls on their own.
 for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, () => { followLog = false; }, { passive: true });
+
+// The Concordium Wallet extension injects window.concordium a moment after the page loads.
+async function findWallet() {
+  for (let i = 0; i < 20 && !window.concordium; i++) await new Promise((r) => setTimeout(r, 150));
+  walletApi = window.concordium || null;
+  return walletApi;
+}
 
 async function init() {
   try { state = await (await fetch('/api/state')).json(); } catch { $('#formErr').hidden = false; $('#formErr').textContent = 'The demo server did not answer. Reload in a moment.'; return; }
   const box = $('#personas');
-  box.innerHTML = state.personas.map((p) => '<button type="button" class="persona" role="radio" aria-checked="false" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(p.note) + '</span><span class="yrs">age ' + esc(p.age) + '</span></button>').join('');
+  box.innerHTML = state.personas.map((p) => '<button type="button" class="persona" role="radio" aria-checked="false" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(p.note) + '</span><span class="yrs">age ' + esc(p.age) + '</span></button>').join('') +
+    '<button type="button" class="persona you" role="radio" aria-checked="false" data-id="wallet"><b>You</b><span>Your own Concordium Wallet</span><span class="yrs">your age</span></button>';
   box.addEventListener('click', (e) => { const b = e.target.closest('.persona'); if (b) pick(b.dataset.id); });
-  pick(sessionStorage.getItem('persona') || 'aino');
   $('#chips').innerHTML = CHIPS.map((c) => '<button type="button" class="chip">' + esc(c) + '</button>').join('');
   $('#chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) { $('#ask').value = c.textContent; $('#ask').focus(); } });
+  $('#attack').innerHTML = '<option value="">None</option>' + Object.entries(state.attacks || {}).map(([k, v]) => '<option value="' + esc(k) + '">' + esc(v) + '</option>').join('');
   const c = state.catalogue;
   if (c && c.total) $('#fact').innerHTML = '<strong>' + c.age20.toLocaleString('en') + '</strong> of <strong>' + c.total.toLocaleString('en') + '</strong> real Alko products are over 22% ABV, so Finnish law sets the age limit at 20, not 18. A flat "18+" gate sells all of them to 18- and 19-year-olds.';
-  $('#links').innerHTML = 'On chain: store agent ' + acctLink(state.store.account) + ' (badge ' + esc(state.store.badge) + '), fee sponsor ' + acctLink(state.store.sponsor) + ', <a href="' + esc(state.store.card) + '" target="_blank" rel="noopener">store agent card</a>.';
+  $('#links').innerHTML = 'On chain: store agent ' + acctLink(state.store.account) + ' (badge ' + esc(state.store.badge) + ', <a href="' + esc(state.store.card) + '" target="_blank" rel="noopener">A2A card</a>), fee sponsor ' + acctLink(state.store.sponsor) + ', open shopping agent ' + acctLink(state.open_agent?.account) + ' (<a href="' + esc(state.open_agent?.card) + '" target="_blank" rel="noopener">card</a>).';
   $('#runForm').addEventListener('submit', submit);
+  $('#ask').value = sessionStorage.getItem('ask') || '';
+  pick(sessionStorage.getItem('persona') || 'aino');
   const rid = new URLSearchParams(location.search).get('run');
   if (rid) follow(rid);
 }
 
-function pick(id) {
-  persona = state.personas.find((p) => p.id === id) || state.personas[0];
+async function pick(id) {
+  persona = id === 'wallet' ? { id: 'wallet', name: 'You' } : (state.personas.find((p) => p.id === id) || state.personas[0]);
   sessionStorage.setItem('persona', persona.id);
   for (const b of document.querySelectorAll('.persona')) b.setAttribute('aria-checked', String(b.dataset.id === persona.id));
+  const w = persona.id === 'wallet';
+  $('#attack').disabled = w; $('#force').disabled = w;
+  if (w) { $('#attack').value = ''; $('#force').checked = false; }
+  const hint = $('#who');
+  if (!w) { hint.innerHTML = 'Testnet personas. Their identities were issued by Concordium\'s testnet identity provider with attributes we chose; their wallets run on this server.'; return; }
+  hint.innerHTML = 'Looking for the Concordium Wallet extension…';
+  const api = await findWallet();
+  if (persona.id !== 'wallet') return;
+  hint.innerHTML = api
+    ? 'Found your Concordium Wallet. Set it to <b>testnet</b> with an identity and an account. You sign the consent and make the age proof in your wallet; the open shopping agent pays from its own test budget, so your account needs no CCD.'
+    : 'Needs the <a href="' + WALLET_URL + '" target="_blank" rel="noopener">Concordium Wallet</a> for Chrome, set to testnet, with an identity from the testnet identity provider (it takes about two minutes and no documents). Then reload this page.';
 }
 
 function setBusy(b) { busy = b; const g = $('#go'); g.disabled = b; g.textContent = b ? 'Agent at work…' : 'Send the agent'; }
@@ -44,10 +66,20 @@ async function submit(e) {
   if (!text) { err.hidden = false; err.textContent = 'Tell the agent what to buy, or tap an example.'; $('#ask').focus(); return; }
   setBusy(true);
   try {
-    const body = { persona: persona.id, text, store: new FormData($('#runForm')).get('store'), force: $('#force').checked, client_key: crypto.randomUUID?.() || String(Math.random()) };
+    const f = new FormData($('#runForm'));
+    const body = { persona: persona.id, text, store: f.get('store'), mode: f.get('mode'), attack: f.get('attack') || null, force: $('#force').checked, client_key: crypto.randomUUID?.() || String(Math.random()) };
+    if (persona.id === 'wallet') {
+      const api = await findWallet();
+      if (!api) throw new Error('No Concordium Wallet found in this browser. Install it, set it to testnet, then reload.');
+      body.account = await api.connect().catch((x) => { throw new Error('Your wallet did not connect: ' + (x?.message || x)); });
+      if (!body.account) throw new Error('Your wallet did not share an account. Open it, pick a testnet account and try again.');
+    }
+    sessionStorage.setItem('ask', text);
     const r = await fetch('/api/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'The server refused the run.');
+    sessionStorage.setItem('tok:' + j.id, j.token);
+    if (body.account) sessionStorage.setItem('acct:' + j.id, body.account);
     history.pushState(null, '', '?run=' + j.id);
     follow(j.id);
   } catch (x) { err.hidden = false; err.textContent = x.message; setBusy(false); }
@@ -62,9 +94,11 @@ function follow(id) {
   $('#logTitle').textContent = 'The agent at work';
   setBusy(true);
   pending('Planning the basket');
+  fetch('/api/runs/' + id).then((r) => r.ok && r.json()).then((j) => { if (j?.text && !$('#ask').value) $('#ask').value = j.text; }).catch(() => {});
   es = new EventSource('/api/runs/' + id + '/events');
   let ended = false;
-  es.onmessage = (m) => { const ev = JSON.parse(m.data); render(ev, id); if (['done', 'stop', 'error'].includes(ev.kind)) { ended = true; es.close(); setBusy(false); } };
+  const seen = [];
+  es.onmessage = (m) => { const ev = JSON.parse(m.data); seen.push(ev); render(ev, id, seen); if (['done', 'stop', 'error'].includes(ev.kind)) { ended = true; es.close(); setBusy(false); } };
   es.onerror = () => {
     if (ended) return;
     es.close(); setBusy(false); clearPending();
@@ -75,7 +109,7 @@ function follow(id) {
 }
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
-function clearPending() { $('#steps .step.wait')?.remove(); }
+function clearPending() { $('#steps .step.wait:not(.ask)')?.remove(); }
 function pending(title) { clearPending(); add('wait', title, ''); }
 function add(cls, title, html, ms) {
   const li = document.createElement('li');
@@ -86,50 +120,80 @@ function add(cls, title, html, ms) {
   return li;
 }
 const checks = (cs) => '<ul class="checks">' + cs.map((c) => '<li class="' + (c.ok ? 'ok' : 'no') + '"><i>' + (c.ok ? '✓' : '✕') + '</i><span>' + esc(c.name) + (c.detail ? '<small>' + esc(c.detail) + '</small>' : '') + '</span></li>').join('') + '</ul>';
+const attackNote = (a) => a ? '<p class="attack">Attack: ' + esc(a) + '</p>' : '';
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+// Old human-step events replayed after a reload must not ask again: if more events follow right away, it was answered.
+const answeredLater = (seen, ev, li) => setTimeout(() => { if (seen[seen.length - 1] !== ev) { const b = li.querySelector('.btns'); if (b) b.outerHTML = '<p class="meta">Answered.</p>'; li.classList.remove('wait', 'ask'); } }, 500);
 
-function render(ev, runId) {
+function render(ev, runId, seen) {
   clearPending();
-  const k = ev.kind;
+  const k = ev.kind, token = sessionStorage.getItem('tok:' + runId);
+  const who = ev.wallet || persona?.id === 'wallet' ? 'your wallet' : esc(persona?.name || 'the buyer');
   if (k === 'plan') {
-    add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.' + (ev.note ? ' ' + esc(ev.note) : '') + '</p>' +
+    add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.</p>' +
       '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>', ev.ms);
     pending('Checking the store agent\'s badge');
   } else if (k === 'verify_store') {
-    add(ev.ok ? '' : 'bad', ev.ok ? 'Store agent is the real Kellari' : 'Store agent failed the badge check', checks(ev.checks), ev.ms);
-    if (ev.ok) pending('Asking for a quote');
+    add(ev.ok ? '' : 'bad', ev.mode === 'naive' ? (ev.ok ? 'Naive check: the card has a badge' : 'Naive check failed') : ev.ok ? 'Store agent is the real Kellari' : 'Store agent failed the badge check', checks(ev.checks), ev.ms);
+    if (ev.ok) pending('Asking for a quote over A2A');
   } else if (k === 'quote') {
     const dropped = ev.dropped || [];
-    add('', 'Got a quote', '<p>' + esc(ev.rule) + '</p>' + (dropped.length ? '<p>The wallet checked locally and ' + esc(persona?.name || 'the buyer') + ' cannot prove the age for ' + dropped.length + ' item' + (dropped.length > 1 ? 's' : '') + ', so the agent drops ' + (dropped.length > 1 ? 'them' : 'it') + ' before asking. The store never sees what was dropped.</p>' : '') + (ev.forced ? '<p>Wallet check skipped: the whole basket goes to the store.</p>' : '') +
+    add('', 'Got a quote', '<p>' + esc(ev.rule) + ' <span class="meta">A2A message/send, skill quote_basket.</span></p>' + (dropped.length ? '<p>The wallet checked locally and ' + who + ' cannot prove the age for ' + dropped.length + ' item' + (dropped.length > 1 ? 's' : '') + ', so the agent drops ' + (dropped.length > 1 ? 'them' : 'it') + ' before asking. The store never sees what was dropped.</p>' : '') + (ev.forced ? '<p>Wallet check skipped: the whole basket goes to the store.</p>' : '') + (ev.wallet ? '<p>Your wallet tells the agent nothing about you, so the whole basket goes to the store and your wallet answers its age request.</p>' : '') +
       '<table class="lines">' + ev.lines.map((l) => '<tr class="' + (dropped.some((d) => d.name === l.name) ? 'out' : '') + '"><td>' + l.qty + ' × ' + esc(l.name) + ageTag(l.minAge) + '</td><td>' + eur(l.price * l.qty) + '</td></tr>').join('') + '</table>', ev.ms);
   } else if (k === 'consent_needed') {
-    const li = add('wait', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', proving you are ' + ev.minAge + '+' : '') + '. Approving signs this with your account key:</p><code>' + esc(ev.message) + '</code><div class="btns"><button class="yes" type="button">Approve and sign</button><button class="no" type="button">Decline</button></div></div>', ev.ms);
+    const live = !!token;
+    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Answered in the page that started this run.</p>') + '</div>', ev.ms);
     li.querySelectorAll('.consent button').forEach((b) => b.addEventListener('click', async () => {
       li.querySelectorAll('.consent button').forEach((x) => (x.disabled = true));
       const approve = b.classList.contains('yes');
-      const r = await fetch('/api/runs/' + runId + '/consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ approve }) });
-      li.querySelector('.btns').outerHTML = '<p>' + (r.ok ? (approve ? 'Approved.' : 'Declined.') : 'Already answered.') + '</p>';
-      li.classList.remove('wait');
-      if (approve && r.ok) pending('Signing and opening the order');
+      let signature;
+      if (approve && ev.wallet) {
+        try { signature = await (await findWallet()).signMessage(ev.account, ev.message); }
+        catch (x) { li.querySelector('.btns').insertAdjacentHTML('beforebegin', '<p class="err">Your wallet did not sign: ' + esc(x?.message || x) + '</p>'); li.querySelectorAll('.consent button').forEach((y) => (y.disabled = false)); return; }
+      }
+      const r = await post('/api/runs/' + runId + '/consent', { token, approve, signature });
+      li.querySelector('.btns').outerHTML = '<p>' + (r.ok ? (approve ? 'Signed.' : 'Declined.') : 'Already answered.') + '</p>';
+      li.classList.remove('wait', 'ask');
+      if (approve && r.ok) pending('Opening the order');
     }));
+    answeredLater(seen, ev, li);
   } else if (k === 'consent') {
-    add('', 'Signed the consent', '<p class="tx">Order hash ' + esc(ev.hash.slice(0, 16)) + '… signed by ' + acctLink(ev.signer) + '</p>', ev.ms);
-    pending('Store checks the shopper agent and anchors its age request (waits for testnet finality)');
+    $('#steps .step.ask')?.classList.remove('wait', 'ask');
+    add(ev.attack ? 'warn' : '', 'Signed the consent', attackNote(ev.attack) + '<p class="tx">Order hash ' + esc(ev.hash.slice(0, 16)) + '… signed by ' + acctLink(ev.signer) + '</p>', ev.ms);
+    pending('Store checks the shopping agent and anchors its age request (waits for testnet finality)');
+  } else if (k === 'decoy') {
+    add('warn', 'Made a valid proof for a different order', attackNote(ev.attack) + '<p class="tx">Decoy order ' + esc(ev.order_id.slice(0, 12)) + '…, its age request ' + txLink(ev.vra_tx) + '</p>', ev.ms);
+    pending('Opening the real order');
   } else if (k === 'order') {
-    add('', ev.min_age ? 'Store asked for proof of ' + ev.min_age + '+' : 'Store opened the order', checks(ev.buyer_checks || []) + (ev.vra_tx ? '<p class="tx">Verification request anchored: ' + txLink(ev.vra_tx) + '</p>' : '<p>No age-restricted items, so no proof needed.</p>'), ev.ms);
+    add('', ev.min_age ? 'Store asked for proof of ' + ev.min_age + '+' : 'Store opened the order', attackNote(ev.attack) + checks(ev.buyer_checks || []) + (ev.vra_tx ? '<p class="tx">Verification request anchored: ' + txLink(ev.vra_tx) + '</p>' : '<p>No age-restricted items, so no proof needed.</p>'), ev.ms);
     pending(ev.min_age ? 'Proving age in zero knowledge' : 'Paying');
+  } else if (k === 'proof_needed') {
+    const li = add('wait ask', 'Prove your age in your wallet', '<div class="consent"><p>The store asks for proof that you are ' + ev.min_age + ' or older, bound to this order. Your wallet shows the request; approve it there. Only the yes-or-no statement leaves the wallet.</p><div class="btns"><button class="yes" type="button">Open the proof in my wallet</button><button class="no" type="button">Decline</button></div></div>', ev.ms);
+    const send = async (body) => { const r = await post('/api/runs/' + runId + '/presentation', { token, ...body }); li.querySelector('.btns')?.remove(); li.classList.remove('wait', 'ask'); if (r.ok && body.presentation) pending('Store checks your proof'); };
+    const ask = async () => {
+      li.querySelectorAll('.consent button').forEach((x) => (x.disabled = true));
+      try { const p = await (await findWallet()).requestVerifiablePresentationV1(ev.request); await send({ presentation: p.toJSON ? p.toJSON() : p }); }
+      catch (x) { await send({ error: String(x?.message || x || 'declined') }); }
+    };
+    li.querySelector('.yes').addEventListener('click', ask);
+    li.querySelector('.no').addEventListener('click', () => send({ error: 'declined' }));
+    if (!token) li.querySelector('.btns').outerHTML = '<p class="meta">Answered in the page that started this run.</p>';
+    answeredLater(seen, ev, li);
   } else if (k === 'proof') {
-    add(ev.ok ? '' : 'bad', ev.ok ? 'Proof accepted' : 'Proof rejected', '<p>' + (ev.ok ? 'Statement proven: ' + esc(ev.statement) + '. Name, birth date and ID number stayed in the wallet.' : esc(ev.error)) + '</p>', ev.ms);
+    $('#steps .step.ask')?.classList.remove('wait', 'ask');
+    add(ev.ok ? (ev.replayed ? 'warn' : '') : 'bad', ev.ok ? (ev.replayed ? 'Replayed proof accepted' : 'Proof accepted') : 'Proof rejected', '<p>' + (ev.ok ? 'Statement proven: ' + esc(ev.statement) + '. Name, birth date and ID number stayed in the wallet.' : esc(ev.error) + '.') + '</p>' + (ev.refusal_tx ? '<p class="tx">Refusal recorded on chain: ' + txLink(ev.refusal_tx) + '</p>' : ''), ev.ms);
     if (ev.ok) pending('Paying over x402');
   } else if (k === 'payment_required') {
-    add('', 'HTTP 402: payment required', '<p>' + ev.amount_ccd + ' CCD to ' + acctLink(ev.payTo) + (ev.payToMatchesBadge ? ', the wallet named in the store\'s badge.' : ', which is NOT the wallet in the store\'s badge.') + ' Fees paid by ' + acctLink(ev.sponsor) + '.</p>', ev.ms);
+    add(ev.attack ? 'warn' : '', 'HTTP 402: payment required', attackNote(ev.attack) + '<p>' + ev.amount_ccd + ' CCD to ' + acctLink(ev.payTo) + (ev.payToMatchesBadge ? ', the wallet named in the store\'s badge.' : ', which is NOT the wallet in the store\'s badge.') + ' Paid by ' + acctLink(ev.payer) + (ev.payer_is_agent ? ' (the agent\'s own wallet)' : '') + '; fees by the store\'s sponsor ' + acctLink(ev.sponsor) + '.</p>', ev.ms);
     pending('Settling on Concordium (waits for finality)');
   } else if (k === 'paid') {
     const r = ev.receipt;
-    add('', 'Paid and recorded', '<div class="receipt"><dl><dt>Paid</dt><dd>' + r.amount_ccd + ' CCD (' + eur(r.total_eur) + ')</dd><dt>Payment</dt><dd class="tx">' + txLink(r.payment_tx) + '</dd>' + (r.vra_tx ? '<dt>Age request</dt><dd class="tx">' + txLink(r.vra_tx) + '</dd>' : '') + '<dt>' + (r.record_kind === 'VAA' ? 'Audit record' : 'Receipt') + '</dt><dd class="tx">' + txLink(r.record_tx) + '</dd><dt>Age proven</dt><dd>' + (r.min_age ? r.min_age + '+' : 'not needed') + '</dd><dt>Buyer fee</dt><dd>0 CCD (sponsored)</dd></dl></div>', ev.ms);
+    add(r.store_mode === 'naive' ? 'warn' : '', r.store_mode === 'naive' ? 'Sold by the naive store' : 'Paid and recorded', '<div class="receipt"><dl><dt>Paid</dt><dd>' + r.amount_ccd + ' CCD (' + eur(r.total_eur) + ')</dd><dt>Payment</dt><dd class="tx">' + txLink(r.payment_tx) + '</dd>' + (r.vra_tx ? '<dt>Age request</dt><dd class="tx">' + txLink(r.vra_tx) + '</dd>' : '') + '<dt>' + (r.record_kind === 'VAA' ? 'Audit record' : 'Receipt') + '</dt><dd class="tx">' + txLink(r.record_tx) + '</dd><dt>Age proven</dt><dd>' + (r.min_age ? r.min_age + '+' : 'not needed') + '</dd><dt>Buyer fee</dt><dd>0 CCD (sponsored)</dd></dl></div>', ev.ms);
   } else if (k === 'done') {
-    $('#logTitle').textContent = 'Bought in ' + ev.seconds + ' s';
+    $('#logTitle').textContent = 'Bought in ' + ev.seconds + ' s' + (ev.human_seconds >= 1 ? ' (plus ' + Math.round(ev.human_seconds) + ' s waiting for you)' : '');
   } else if (k === 'stop' || k === 'error') {
-    add('bad', k === 'stop' ? 'Stopped' : 'Something broke', '<p>' + esc(ev.reason) + (k === 'error' ? ' The public testnet node sometimes drops a call; send the agent again.' : '') + '</p>', ev.ms);
+    $('#steps .step.ask')?.classList.remove('wait', 'ask');
+    add('bad', k === 'stop' ? (ev.trusted ? 'Trusted an impostor' : 'Stopped') : 'Something broke', attackNote(ev.attack) + '<p>' + esc(ev.reason) + (k === 'error' ? ' The public testnet node sometimes drops a call; send the agent again.' : '') + '</p>' + (ev.checks ? checks(ev.checks) : '') + (ev.refusal_tx ? '<p class="tx">Refusal recorded on chain: ' + txLink(ev.refusal_tx) + '</p>' : ''), ev.ms);
     $('#logTitle').textContent = k === 'stop' ? 'The agent stopped' : 'Run failed';
   }
 }

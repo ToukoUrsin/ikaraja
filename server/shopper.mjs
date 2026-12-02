@@ -1,91 +1,139 @@
-// The shopping agent. Acts for one persona: plans the basket (LLM), checks the store agent's badge before anything else,
+// The shopping agent. Acts for one human: plans the basket (LLM), checks the store agent's badge before anything else,
 // drops items its human cannot legally buy (checked inside the wallet, nothing disclosed), asks the human to consent to the
-// exact order, proves age with a ZK proof bound to the order, pays over x402, and keeps the receipt.
+// exact order, gets a ZK age proof bound to the order, pays over x402, and keeps the receipt. It talks to the store over A2A.
+// The human is either a testnet persona whose wallet runs on this server, or a visitor whose own Concordium Wallet signs
+// and proves in the browser. Demo switches: mode "naive" (the baseline's checks) and one attack per run (S6 to S9).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { plan } from './llm.mjs';
 import { search, byId as products, publicProduct } from './catalogue.mjs';
-import { verifyAgentCard } from './badge.mjs';
-import { canProve, prove, signConsent, payX402, lockAccount } from './wallet.mjs';
+import { verifyAgentCard, BADGE_URI } from './badge.mjs';
+import { canProve, prove, signConsent, payX402, lockAccount, byId as personas, OPERATOR } from './wallet.mjs';
 import { consentMessage, orderHash } from './store.mjs';
+import { a2aSend } from './a2a.mjs';
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from '@x402/core/http';
 const agents = JSON.parse(fs.readFileSync(new URL('../data/agents.json', import.meta.url), 'utf8'));
+const tail = (s) => String(s || '').split(':').pop();
 
-export async function runShopper({ persona, text, storeCardUrl, baseUrl, emit, waitConsent, force = false }) {
-  const me = agents[persona.agent];
-  const myCard = baseUrl + '/agents/' + persona.agent + '.json';
+export const ATTACKS = {
+  other_signer: 'S6: consent signed by someone else',
+  replay: 'S7: reuse a proof made for another order',
+  other_payer: 'S8: someone else pays',
+  fake_card: "S9: buyer agent shows another agent's card",
+};
+
+// Baseline shopper check: any card that carries a badge extension is trusted.
+async function naiveCardCheck(url) {
+  let card = null;
+  try { card = await (await fetch(url, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
+  const ext = card?.capabilities?.extensions?.find((e) => e.uri === BADGE_URI);
+  return { ok: !!ext, checks: [{ name: 'Card carries a Concordium badge (naive check: nothing else verified)', ok: !!ext, detail: url }], wallet: tail(ext?.params?.agentWallet), endpoint: card?.url };
+}
+
+export async function runShopper({ text, persona = null, account = null, mode = 'ikaraja', attack = null, storeCardUrl, baseUrl, emit, waitHuman, force = false }) {
+  const wallet = !persona; // visitor's own Concordium Wallet
+  const slug = wallet ? OPERATOR.agent : persona.agent;
+  const me = agents[slug];
+  const myCard = baseUrl + '/agents/' + slug + '.json';
+  const name = wallet ? 'You' : persona.name;
+  const other = persona && (persona.id === 'aino' ? personas.mikko : personas.aino);
   const t0 = Date.now();
+  let humanMs = 0;
   const step = (kind, data) => emit({ kind, ms: Date.now() - t0, ...data });
+  const ask = async (kind, data) => { const t = Date.now(); try { return await waitHuman(kind, data); } finally { humanMs += Date.now() - t; } };
+  const ctx = crypto.randomUUID();
 
   // Plan
   const pl = await plan(text);
   const lines = [];
   for (const it of pl.items) {
-    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1 });
-    const hit = hits[0] || search(it.query || it.label, { limit: 1 })[0];
+    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label });
+    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label })[0];
     if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty });
   }
-  step('plan', { source: pl.source, note: pl.note, items: pl.items.map((i) => i.label), picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
+  step('plan', { source: pl.source, items: pl.items.map((i) => i.label), picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
   if (!lines.length) return step('stop', { reason: 'Nothing in the catalogue matched. Try "two ciders and a gin".' });
 
   // Check the store agent before talking business
-  const store = await verifyAgentCard(storeCardUrl);
-  step('verify_store', { ok: store.ok, checks: store.checks, badge: store.badge, owner: store.owner, card: storeCardUrl });
+  const store = mode === 'naive' ? await naiveCardCheck(storeCardUrl) : await verifyAgentCard(storeCardUrl);
+  step('verify_store', { ok: store.ok, checks: store.checks, badge: store.badge, owner: store.owner, card: storeCardUrl, mode });
   if (!store.ok) return step('stop', { reason: 'Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.' });
-  const storeApi = new URL(storeCardUrl).origin + '/store';
+  if (mode === 'naive' && /impostor/.test(storeCardUrl)) return step('stop', { trusted: true, reason: 'The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.' });
+  const endpoint = mode === 'naive' ? baseUrl + '/a2a/naive-store' : store.endpoint;
+  const call = (skill, input) => a2aSend(endpoint, skill, input, ctx);
 
-  // Quote
-  const q = await (await fetch(storeApi + '/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: lines }) })).json();
+  // Quote (A2A message/send, skill quote_basket)
+  const q = (await call('quote_basket', { items: lines })).body;
   // Wallet-side legality check: which items can this person prove they are old enough for? Nothing leaves the wallet.
+  // A visitor's own wallet does not tell the agent anything, so their basket goes as asked and the wallet answers the proof.
   const keep = [], dropped = [];
-  for (const l of q.lines) (force || l.minAge === 0 || canProve(persona, l.minAge) ? keep : dropped).push(l);
-  step('quote', { rule: q.rule, lines: q.lines, forced: force, dropped: dropped.map((d) => ({ name: d.name, minAge: d.minAge })) });
-  if (!keep.length) return step('stop', { reason: persona.name + ' cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.' });
+  for (const l of q.lines) (wallet || force || l.minAge === 0 || canProve(persona, l.minAge) ? keep : dropped).push(l);
+  step('quote', { rule: q.rule, lines: q.lines, forced: force, wallet, dropped: dropped.map((d) => ({ name: d.name, minAge: d.minAge })), endpoint });
+  if (!keep.length) return step('stop', { reason: name + ' cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.' });
 
   // Consent from the human, for the exact order
-  const order = { store: store.badge, buyer: me.token_address, lines: keep.map((l) => ({ id: l.id, qty: l.qty, unit_eur: l.price })), total_eur: Math.round(keep.reduce((s, l) => s + l.price * l.qty, 0) * 100) / 100, created_at: new Date().toISOString(), nonce: crypto.randomBytes(8).toString('hex') };
+  const mkOrder = () => ({ store: agents.store.token_address, buyer: me.token_address, lines: keep.map((l) => ({ id: l.id, qty: l.qty, unit_eur: l.price })), total_eur: Math.round(keep.reduce((s, l) => s + l.price * l.qty, 0) * 100) / 100, created_at: new Date().toISOString(), nonce: crypto.randomBytes(8).toString('hex') });
+  const order = mkOrder();
   const hash = orderHash(order);
   const message = consentMessage(order, hash);
   const minAge = Math.max(0, ...keep.map((l) => l.minAge));
-  step('consent_needed', { order, hash, message, minAge, lines: keep });
-  const approved = await waitConsent();
-  if (!approved) return step('stop', { reason: persona.name + ' declined. Nothing was signed or paid.' });
-  const signature = await signConsent(persona, message);
-  step('consent', { signer: persona.account, hash });
+  step('consent_needed', { order, hash, message, minAge, lines: keep, wallet, account });
+  const c = await ask('consent', { message, account });
+  if (c.timeout) return step('stop', { reason: 'No answer for 10 minutes, so the agent gave up. Nothing was signed or paid.' });
+  if (!c.approve) return step('stop', { reason: (wallet ? 'You' : name) + ' declined. Nothing was signed or paid.' });
+  let signature, signer;
+  if (wallet) { signature = c.signature; signer = account; }
+  else { const s = attack === 'other_signer' ? other : persona; signature = await signConsent(s, message); signer = s.account; }
+  step('consent', { signer, hash, attack: attack === 'other_signer' ? ATTACKS.other_signer + ' (' + other.name + ' signs for ' + name + "'s agent)" : null });
+
+  // S7 setup: a valid proof for a decoy order, to be replayed onto the real one
+  let decoyPres = null;
+  if (attack === 'replay' && minAge) {
+    const d = mkOrder(), dh = orderHash(d);
+    const dj = await call('open_order', { order: d, buyer_card_url: myCard, consent: { account: persona.account, signature: await signConsent(persona, consentMessage(d, dh)) } });
+    if (dj.ok && dj.body.verification_request) { decoyPres = await prove(persona, dj.body.verification_request); step('decoy', { order_id: dj.body.order_id, vra_tx: dj.body.vra_tx, attack: ATTACKS.replay }); }
+  }
 
   // Open the order; the store checks our badge and consent, and anchors its age-proof request (VRA) on chain
-  const or = await fetch(storeApi + '/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order, buyer_card_url: myCard, consent: { account: persona.account, signature } }) });
-  const oj = await or.json();
-  if (!or.ok) return step('stop', { reason: 'Store refused the order: ' + oj.error });
-  step('order', { order_id: oj.order_id, min_age: oj.min_age, vra_tx: oj.vra_tx, buyer_checks: oj.buyer_checks, timings: oj.timings });
+  const cardForOrder = attack === 'fake_card' ? baseUrl + '/agents/' + other.agent + '.json' : myCard;
+  const oj = await call('open_order', { order, buyer_card_url: cardForOrder, consent: { account: signer, signature } });
+  if (!oj.ok) return step('stop', { reason: 'Store refused the order: ' + oj.body.error + '.', checks: oj.body.checks, attack: attack === 'fake_card' ? ATTACKS.fake_card : null });
+  step('order', { order_id: oj.body.order_id, min_age: oj.body.min_age, vra_tx: oj.body.vra_tx, buyer_checks: oj.body.buyer_checks, timings: oj.body.timings, attack: attack === 'fake_card' ? ATTACKS.fake_card : null });
 
   // Prove age in zero knowledge, bound to this order
-  if (oj.verification_request) {
+  if (oj.body.verification_request) {
     const tp = Date.now();
-    const pres = await prove(persona, oj.verification_request);
+    let pres;
+    if (wallet) {
+      step('proof_needed', { request: oj.body.verification_request, min_age: oj.body.min_age, account });
+      const w = await ask('proof', {});
+      if (w.timeout) return step('stop', { reason: 'Your wallet did not answer for 10 minutes. Nothing was paid.' });
+      if (!w.presentation) return step('stop', { reason: 'Your wallet did not make the proof (' + (w.error || 'declined') + '). Nothing was paid.' });
+      pres = w.presentation;
+    } else pres = decoyPres || await prove(persona, oj.body.verification_request);
     const prove_ms = Date.now() - tp;
-    const pr = await fetch(storeApi + '/orders/' + oj.order_id + '/presentation', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ presentation: pres }) });
-    const pj = await pr.json();
-    step('proof', { ok: pr.ok, statement: pj.statement, error: pj.error, bytes: JSON.stringify(pres).length, timings: { prove_ms, ...(pj.timings || {}) } });
-    if (!pr.ok) return step('stop', { reason: 'Store rejected the proof: ' + pj.error });
+    const pj = await call('age_proof_presentation', { order_id: oj.body.order_id, presentation: pres });
+    step('proof', { ok: pj.ok, statement: pj.body.statement, error: pj.body.error, refusal_tx: pj.body.refusal_tx || null, replayed: !!decoyPres, bytes: JSON.stringify(pres).length, timings: { prove_ms: wallet ? undefined : prove_ms, ...(pj.body.timings || {}) } });
+    if (!pj.ok) return step('stop', { reason: 'Store rejected the proof: ' + pj.body.error + '. Nothing was paid.' });
   }
 
   // Pay over x402
-  const payUrl = storeApi + '/orders/' + oj.order_id + '/pay';
+  const payUrl = oj.body.pay_url;
   const r402 = await fetch(payUrl);
   if (r402.status !== 402) return step('stop', { reason: 'Expected HTTP 402 from the store, got ' + r402.status });
   const pr = decodePaymentRequiredHeader(r402.headers.get('PAYMENT-REQUIRED'));
   const reqs = pr.accepts[0];
   const payToOk = reqs.payTo === store.wallet;
-  step('payment_required', { amount_ccd: Number(reqs.amount) / 1e6, asset: reqs.asset, payTo: reqs.payTo, sponsor: reqs.extra?.feePayer, payToMatchesBadge: payToOk });
+  const payer = attack === 'other_payer' ? other : persona || OPERATOR;
+  step('payment_required', { amount_ccd: Number(reqs.amount) / 1e6, asset: reqs.asset, payTo: reqs.payTo, sponsor: reqs.extra?.feePayer, payToMatchesBadge: payToOk, payer: payer.account, payer_is_agent: payer === OPERATOR, attack: attack === 'other_payer' ? ATTACKS.other_payer + ' (' + other.name + ' pays)' : null });
   if (!payToOk) return step('stop', { reason: 'Refused: the 402 asks to pay an account that is not the store agent wallet in its badge.' });
-  const receipt = await lockAccount(persona, async () => {
-    const pp = await payX402(persona, reqs, pr.x402Version);
+  const receipt = await lockAccount(payer, async () => {
+    const pp = await payX402(payer, reqs, pr.x402Version);
     const payload = { ...pp, accepted: reqs, resource: pr.resource };
     const r = await fetch(payUrl, { headers: { 'PAYMENT-SIGNATURE': encodePaymentSignatureHeader(payload) } });
     return { ok: r.ok, body: await r.json() };
   });
-  if (!receipt.ok) return step('stop', { reason: 'Payment failed: ' + receipt.body.error });
+  if (!receipt.ok) return step('stop', { reason: 'Store refused the payment: ' + receipt.body.error + '.', refusal_tx: receipt.body.refusal_tx || null });
   step('paid', { receipt: receipt.body });
-  return step('done', { seconds: Math.round((Date.now() - t0) / 100) / 10 });
+  return step('done', { seconds: Math.round((Date.now() - t0 - humanMs) / 100) / 10, human_seconds: Math.round(humanMs / 100) / 10 });
 }

@@ -8,8 +8,8 @@
     "token_id": 1651,
     "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
     "token_address": "JyP9W4J4TNqeSYdWoDVRn",
-    "metadata_hash": "a6c0a4b27f5f780470dc541b79658ae60d3e29042a2f15ed4823ed2966620fec",
-    "set_uri_tx": "b388ca005264a9431e7f6527b0ae6256c78808a8e06f17e5dd93fce14e5c400f"
+    "metadata_hash": "39c895af222118bf0bdbee531224904fc84cd1b63206d0d3eb8bf156d04f564d",
+    "set_uri_tx": "89caee7f7f6697cc978a105273c66c9ac6e01241671e62b5c2c3608712d870dc"
   },
   "shopper-aino": {
     "slug": "shopper-aino",
@@ -46,5 +46,17 @@
     "token_address": "JyP9W7aWFTLRvvLsMGK93",
     "metadata_hash": "95295b90db8baddb6697f5b794b34829fbdbde8ff3f318f648a5f4dbfb847cca",
     "set_uri_tx": "88cc87502f1a4f31f14df27d99b5df7e837f1b251cf9fc3cd650d2a8fcb740b0"
+  },
+  "shopper-open": {
+    "slug": "shopper-open",
+    "idx": 4,
+    "name": "Open shopping agent",
+    "owner": "4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW",
+    "register_tx": "104c4aad89a3c2d2e0388e62163103051fd9d96abb115ca23557c6c9b109dd81",
+    "token_id": 1657,
+    "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-open.json",
+    "token_address": "JyP9WArx3XqDRJ4Eqeovb",
+    "metadata_hash": "88366b1a22c24743bd9080bd452f4f1ceff1833fcec4b07115116c829a6980ab",
+    "set_uri_tx": "66adbe5f8519c9724e5f5596659905d2d35677e417258254b5a7d803192e5576"
   }
 }

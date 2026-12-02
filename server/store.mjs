@@ -1,11 +1,13 @@
 // Kellari store agent. Prices baskets from the real catalogue, requires the buyer agent's badge and its human's signed consent,
 // asks a Verify-and-Access age proof scaled to the basket (anchored on chain), and takes payment over x402 (sponsored fees).
+// The same code also runs a naive baseline (naive: true): badge presence only, one flat 18+ proof not bound to the order,
+// no consent check, any payer. Both run live on testnet so the baseline numbers are executed, not assumed.
 import express from 'express';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { SDK, grpc, signerFor, privKeyHex, withAccount, registerData, json, txHex, NETWORK, waitFinal } from './chain.mjs';
 import { byId as products, publicProduct } from './catalogue.mjs';
-import { verifyAgentCard } from './badge.mjs';
+import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { ExactConcordiumScheme as Facilitator } from '@x402/concordium/exact/facilitator';
 import { ExactConcordiumScheme as X402Server } from '@x402/concordium/exact/server';
 import { CONCORDIUM_TESTNET_CAIP2, toConcordiumFacilitatorSigner } from '@x402/concordium';
@@ -19,11 +21,15 @@ const NET = CONCORDIUM_TESTNET_CAIP2;
 let facilitator;
 const fac = () => facilitator ||= new Facilitator({ signer: toConcordiumFacilitatorSigner(STORE.sponsor, privKeyHex(0, 1), { host: 'grpc.testnet.concordium.com', port: 20000, useTls: true }) });
 const x402s = new X402Server();
-const orders = new Map();
 const LOG = new URL('../data/orders.jsonl', import.meta.url);
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 export const consentMessage = (o, hash) => 'Ikaraja consent v1. I let my agent ' + o.buyer + ' buy order ' + hash + ' from ' + o.store + ' for ' + o.total_eur.toFixed(2) + ' EUR.';
 export const orderHash = (o) => sha256(JSON.stringify(o));
+const ymd = (s) => { const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+// AttributeInRange is lower <= dob < upper, so "upper" is the first birth date that is too young.
+export const statementText = (request, minAge) => 'born before ' + ymd(String(request.subjectClaims[0].statements[0].upper)) + ', so ' + minAge + ' or older today';
+// The SDK reports a failed proof as "credential was not valid (index 0)"; say what it means here.
+const plainProofError = (m, minAge) => /not valid|invalid|verify/i.test(m || '') ? 'the zero-knowledge proof does not show age ' + minAge + '+ for this account\'s identity' : (m || 'the presentation did not verify');
 
 const cj = (x) => JSON.stringify(x?.toJSON ? x.toJSON() : x);
 export async function sameContext(request, pres) {
@@ -38,82 +44,132 @@ export async function sameContext(request, pres) {
   return { ok: true };
 }
 
-export function storeRouter({ baseUrl }) {
-  const r = express.Router();
-  r.use(express.json({ limit: '200kb' }));
+// One store agent. ops are plain functions returning { status, body } so REST and A2A share them.
+export function createStore({ baseUrl, naive = false }) {
+  const prefix = naive ? '/naive-store' : '/store';
   const cardUrl = baseUrl + '/agents/store.json';
+  const orders = new Map();
+  const ageFor = (p) => (naive ? (p.minAge ? 18 : 0) : p.minAge); // naive: one flat 18+ gate for anything alcoholic
+  const ok = (body) => ({ status: 200, body });
+  const no = (status, error, extra) => ({ status, body: { error, ...extra } });
+
+  // An on-chain record of a refused sale: order hash, the age request it answered, and why. No personal data.
+  async function refuse(o, reason) {
+    if (naive || o.refusal_tx) return o.refusal_tx || null;
+    try { o.refusal_tx = await registerData(STORE.account, signerFor(0), Buffer.from(JSON.stringify({ t: 'ikaraja-refusal-v1', order: o.hash, vra: o.vra_tx || null, reason }))); }
+    catch (e) { console.error('refusal record failed', e.message); }
+    return o.refusal_tx || null;
+  }
 
   // 1. Quote: price lines and state the legal minimum age of each item.
-  r.post('/quote', (req, res) => {
+  async function quote(body) {
     const lines = [];
-    for (const it of (req.body?.items || []).slice(0, 10)) {
-      const p = products.get(String(it.id));
+    for (const it of (Array.isArray(body?.items) ? body.items : []).slice(0, 10)) {
+      const p = products.get(String(it?.id));
       if (!p) continue;
-      lines.push({ ...publicProduct(p), qty: Math.max(1, Math.min(12, parseInt(it.qty) || 1)) });
+      lines.push({ ...publicProduct(p), minAge: ageFor(p), qty: Math.max(1, Math.min(12, parseInt(it.qty) || 1)) });
     }
-    res.json({ store: STORE.badge, lines, rule: 'Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.' });
-  });
+    return ok({ store: STORE.badge, lines, rule: naive ? 'Naive store: one 18+ check for anything alcoholic.' : 'Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.' });
+  }
 
-  // 2. Open an order: buyer badge + consent signature by the buyer agent's owner; anchor the age-proof request if needed.
-  r.post('/orders', async (req, res) => {
-    try {
-      const { order, buyer_card_url, consent } = req.body || {};
-      if (!order || !buyer_card_url || !consent?.signature) return res.status(400).json({ error: 'order, buyer_card_url and consent are required' });
-      if (order.store !== STORE.badge) return res.status(400).json({ error: 'order is for another store' });
-      let total = 0, minAge = 0;
-      for (const l of order.lines || []) {
-        const p = products.get(String(l.id));
-        if (!p || Math.abs(p.price - l.unit_eur) > 0.001) return res.status(409).json({ error: 'price or product changed: ' + l.id });
-        total += p.price * l.qty; minAge = Math.max(minAge, p.minAge);
-      }
-      if (!order.lines?.length || Math.abs(total - order.total_eur) > 0.01) return res.status(409).json({ error: 'total mismatch' });
-      const hash = orderHash(order);
-      if (orders.has(hash)) return res.status(409).json({ error: 'order already opened', order_id: hash });
-      const T0 = Date.now(), tm = {}; const lap = (k) => { tm[k] = Date.now() - T0 - Object.values(tm).reduce((a, b) => a + b, 0); };
+  // 2. Open an order: buyer badge + consent by the human; anchor the age-proof request if needed.
+  async function openOrder(body) {
+    const { order, buyer_card_url, consent } = body || {};
+    if (!order || typeof order !== 'object' || !buyer_card_url || !consent?.signature || !consent?.account) return no(400, 'order, buyer_card_url and consent {account, signature} are required');
+    if (order.store !== STORE.badge) return no(400, 'order is for another store');
+    let total = 0, minAge = 0;
+    for (const l of Array.isArray(order.lines) ? order.lines : []) {
+      const p = products.get(String(l.id));
+      if (!p || Math.abs(p.price - l.unit_eur) > 0.001 || !(l.qty >= 1 && l.qty <= 12)) return no(409, 'price or product changed: ' + l.id);
+      total += p.price * l.qty; minAge = Math.max(minAge, ageFor(p));
+    }
+    if (!order.lines?.length || Math.abs(total - order.total_eur) > 0.01) return no(409, 'total mismatch');
+    const hash = orderHash(order);
+    if (orders.has(hash)) return no(409, 'order already opened', { order_id: hash });
+    const T0 = Date.now(), tm = {}; const lap = (k) => { tm[k] = Date.now() - T0 - Object.values(tm).reduce((a, b) => a + b, 0); };
+    const o = { hash, order, minAge, consent, created: Date.now(), human: consent.account };
+    let buyerChecks;
+    if (naive) {
+      // Naive: the buyer card only has to carry a badge extension. Consent is not checked.
+      let card = null;
+      try { card = await (await fetch(buyer_card_url, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
+      const has = !!card?.capabilities?.extensions?.some((e) => e.uri === BADGE_URI);
+      buyerChecks = [{ name: 'Buyer card carries a badge (naive check)', ok: has, detail: buyer_card_url }];
+      if (!has) return no(403, 'buyer card has no badge', { checks: buyerChecks });
+      lap('buyer_badge_ms');
+    } else {
       const buyer = await verifyAgentCard(buyer_card_url); lap('buyer_badge_ms');
-      if (!buyer.ok || buyer.badge !== order.buyer) return res.status(403).json({ error: 'buyer agent badge not valid', checks: buyer.checks });
-      const info = await grpc.getAccountInfo(AccountAddress.fromBase58(buyer.owner));
-      const okSig = await verifyMessageSignature(consentMessage(order, hash), consent.signature, info); lap('consent_ms');
-      if (!okSig) return res.status(403).json({ error: 'consent signature does not verify against the agent owner account' });
-      const o = { hash, order, minAge, buyer_owner: buyer.owner, buyer_cred: info.accountCredentials[0].value.contents.credId, consent, created: Date.now(), status: minAge ? 'proof_required' : 'payable' };
-      if (minAge) {
-        const claims = VerificationRequestV1.claimsBuilder().addAccountClaims([new IdentityProviderDID(NETWORK, 0)], (b) => b.addMinimumAge(minAge)).getClaims();
-        const ctx = { given: [
-          { label: 'Nonce', context: crypto.randomBytes(32) },
-          { label: 'ConnectionID', context: hash.slice(0, 32) },
-          { label: 'ResourceID', context: cardUrl },
-          { label: 'ContextString', context: 'order:' + hash },
-        ], requested: ['BlockHash'] };
-        const request = await withAccount(STORE.account, () => VerificationRequestV1.createAndAnchor(grpc, { sender: AccountAddress.fromBase58(STORE.account), signer: signerFor(0) }, ctx, claims, { app: 'ikaraja', min_age: minAge })); lap('vra_send_ms');
-        await waitFinal(request.transactionRef); lap('vra_final_ms');
-        o.request = request; o.vra_tx = txHex(request.transactionRef);
-      }
-      orders.set(hash, o);
-      res.json({ order_id: hash, min_age: minAge, status: o.status, vra_tx: o.vra_tx || null, verification_request: o.request ? o.request.toJSON() : null, buyer_checks: buyer.checks, timings: tm });
-    } catch (e) { console.error(e); res.status(500).json({ error: String(e.message || e) }); }
-  });
+      buyerChecks = buyer.checks;
+      if (!buyer.ok || buyer.badge !== order.buyer) return no(403, buyer.ok ? 'the buyer card is a different agent than the order names' : 'buyer agent badge not valid', { checks: buyer.checks });
+      // A personal agent acts only for its owner. An agent whose registered card declares per-order consent acts for whoever signs.
+      if (consent.account !== buyer.owner && !buyer.delegated) return no(403, 'consent is not signed by the account that owns this personal agent');
+      let info;
+      try { info = await grpc.getAccountInfo(AccountAddress.fromBase58(consent.account)); } catch { return no(403, 'the consenting account is not on Concordium testnet'); }
+      const okSig = await verifyMessageSignature(consentMessage(order, hash), consent.signature, info).catch(() => false); lap('consent_ms');
+      if (!okSig) return no(403, 'consent signature does not verify for account ' + consent.account);
+      o.human_cred = info.accountCredentials[0].value.contents.credId;
+      o.agent_wallet = buyer.wallet || buyer.owner;
+      buyerChecks = [...buyer.checks, { name: 'Consent signature over this exact order', ok: true, detail: (consent.account === buyer.owner ? 'signed by the agent owner ' : 'signed by the person it acts for ') + consent.account }];
+    }
+    o.status = minAge ? 'proof_required' : 'payable';
+    if (minAge) {
+      const claims = VerificationRequestV1.claimsBuilder().addAccountClaims([new IdentityProviderDID(NETWORK, 0)], (b) => b.addMinimumAge(minAge)).getClaims();
+      const ctx = { given: naive ? [
+        { label: 'Nonce', context: crypto.randomBytes(32) },
+        { label: 'ConnectionID', context: crypto.randomBytes(16).toString('hex') },
+        { label: 'ResourceID', context: cardUrl },
+        { label: 'ContextString', context: 'naive-store' },
+      ] : [
+        { label: 'Nonce', context: crypto.randomBytes(32) },
+        { label: 'ConnectionID', context: hash.slice(0, 32) },
+        { label: 'ResourceID', context: cardUrl },
+        { label: 'ContextString', context: 'order:' + hash },
+      ], requested: ['BlockHash'] };
+      const request = await withAccount(STORE.account, () => VerificationRequestV1.createAndAnchor(grpc, { sender: AccountAddress.fromBase58(STORE.account), signer: signerFor(0) }, ctx, claims, { app: 'ikaraja', min_age: minAge })); lap('vra_send_ms');
+      await waitFinal(request.transactionRef); lap('vra_final_ms');
+      o.request = request; o.vra_tx = txHex(request.transactionRef);
+    }
+    orders.set(hash, o);
+    return ok({ order_id: hash, min_age: minAge, status: o.status, vra_tx: o.vra_tx || null, verification_request: o.request ? o.request.toJSON() : null, buyer_checks: buyerChecks, pay_url: baseUrl + prefix + '/orders/' + hash + '/pay', timings: tm });
+  }
 
-  // 3. Receive the zero-knowledge presentation; check it against the anchored request and the buyer agent's owner.
-  r.post('/orders/:id/presentation', async (req, res) => {
-    const o = orders.get(req.params.id);
-    if (!o) return res.status(404).json({ error: 'no such order' });
-    if (o.status !== 'proof_required') return res.status(409).json({ error: 'order is ' + o.status });
-    try {
-      const pres = VerifiablePresentationV1.fromJSON(req.body.presentation);
+  // 3. Receive the zero-knowledge presentation; check it against the anchored request and the consenting human.
+  async function presentation(id, body) {
+    const o = orders.get(String(id));
+    if (!o) return no(404, 'no such order');
+    if (o.status !== 'proof_required') return no(409, 'order is ' + o.status);
+    let pres;
+    try { pres = VerifiablePresentationV1.fromJSON(body?.presentation); } catch (e) { return no(400, 'not a Verifiable Presentation V1: ' + (e.message || e)); }
+    const T0 = Date.now();
+    let bind_ms = 0;
+    if (!naive) {
       const subj = pres.verifiableCredential?.[0]?.credentialSubject?.id || '';
-      if (!subj.endsWith(':cred:' + o.buyer_cred)) return res.status(403).json({ error: 'proof is not from the account that owns the buyer agent' });
+      if (!subj.endsWith(':cred:' + o.human_cred)) { const why = 'proof is not from the account that signed the consent'; o.status = 'proof_rejected'; return no(403, why, { refusal_tx: await refuse(o, why) }); }
       // web-sdk 12.1 createChecked calls its async compareContexts without awaiting it, so a proof made for another
       // order's request still passes. Bind it ourselves: every given context item and the anchor block hash must match.
-      const T0 = Date.now();
       const bind = await sameContext(o.request, pres);
-      const bind_ms = Date.now() - T0;
-      if (!bind.ok) { return res.status(403).json({ error: 'proof was made for a different request (' + bind.why + '), not this order.' }); }
-      const checked = await VerificationAuditRecordV1.createChecked('ikaraja-' + o.hash.slice(0, 16), o.request, pres, grpc, NETWORK);
-      if (checked.type !== 'success') { o.status = 'proof_rejected'; return res.status(403).json({ error: 'the presentation does not prove age ' + o.minAge + '+ for the account that owns the shopper agent (' + (checked.error?.message || 'invalid') + ').' }); }
-      o.presentation = pres; o.audit = checked.result; o.status = 'payable';
-      res.json({ ok: true, timings: { bind_ms, check_ms: Date.now() - T0 - bind_ms }, status: o.status, statement: 'dob ≤ ' + o.request.subjectClaims[0].statements[0].upper + ' (age ≥ ' + o.minAge + ')' });
-    } catch (e) { console.error(e); res.status(400).json({ error: String(e.message || e) }); }
-  });
+      bind_ms = Date.now() - T0;
+      if (!bind.ok) { const why = 'proof was made for a different request (' + bind.why + '), not this order'; o.status = 'proof_rejected'; return no(403, why, { refusal_tx: await refuse(o, why) }); }
+    }
+    let checked;
+    try { checked = await VerificationAuditRecordV1.createChecked('ikaraja-' + o.hash.slice(0, 16), o.request, pres, grpc, NETWORK); }
+    catch (e) { checked = { type: 'error', error: e }; }
+    if (checked.type !== 'success') {
+      const why = plainProofError(checked.error?.message, o.minAge);
+      o.status = 'proof_rejected';
+      return no(403, why, { refusal_tx: await refuse(o, 'age proof failed: ' + why) });
+    }
+    o.presentation = pres; o.audit = checked.result; o.status = 'payable';
+    return ok({ ok: true, timings: { bind_ms, check_ms: Date.now() - T0 - bind_ms }, status: o.status, statement: statementText(o.request, o.minAge) });
+  }
+
+  const r = express.Router();
+  r.use(express.json({ limit: '200kb' }));
+  const send = (res, out) => res.status(out.status).json(out.body);
+  const guard = (fn) => async (req, res) => { try { send(res, await fn(req)); } catch (e) { console.error(e); res.status(500).json({ error: String(e.message || e) }); } };
+  r.post('/quote', guard((req) => quote(req.body)));
+  r.post('/orders', guard((req) => openOrder(req.body)));
+  r.post('/orders/:id/presentation', guard((req) => presentation(req.params.id, req.body)));
 
   // 4. x402 checkout. No PAYMENT-SIGNATURE header: answer 402 with requirements. With it: verify, sponsor, settle, anchor record.
   r.get('/orders/:id/pay', async (req, res) => {
@@ -124,7 +180,7 @@ export function storeRouter({ baseUrl }) {
     const amount = String(Math.round(o.order.total_eur * 1e6));
     let reqs = { scheme: 'exact', network: NET, payTo: STORE.account, amount, asset: 'CCD', maxTimeoutSeconds: 120, extra: {} };
     reqs = await x402s.enhancePaymentRequirements(reqs, { x402Version: 2, scheme: 'exact', network: NET, extra: fac().getExtra(NET) }, []);
-    const resource = { url: baseUrl + '/store/orders/' + o.hash + '/pay', description: 'Kellari order ' + o.hash.slice(0, 12), mimeType: 'application/json' };
+    const resource = { url: baseUrl + prefix + '/orders/' + o.hash + '/pay', description: 'Kellari order ' + o.hash.slice(0, 12), mimeType: 'application/json' };
     const sigHeader = req.get('PAYMENT-SIGNATURE');
     if (!sigHeader) {
       const pr = { x402Version: 2, error: 'Payment required', resource, accepts: [reqs] };
@@ -139,7 +195,10 @@ export function storeRouter({ baseUrl }) {
       const v = await fac().verify(payload, reqs);
       tm.verify_ms = Date.now() - t0;
       if (!v.isValid) return res.status(402).json({ error: 'payment invalid: ' + v.invalidReason });
-      if (v.payer !== o.buyer_owner) return res.status(403).json({ error: 'payer is not the account that consented' });
+      if (!naive && v.payer !== o.agent_wallet && v.payer !== o.human) {
+        const why = 'payer ' + v.payer + ' is neither the person who consented nor the buyer agent\'s wallet';
+        return res.status(403).json({ error: why, refusal_tx: await refuse(o, why) });
+      }
       const s = await fac().settle(payload, reqs);
       if (!s.success) return res.status(402).json({ error: 'settlement failed: ' + (s.errorReason || '') });
       o.payment_tx = s.transaction;
@@ -155,7 +214,7 @@ export function storeRouter({ baseUrl }) {
       }
       tm.record_ms = Date.now() - t0 - tm.verify_ms - tm.settle_ms;
       o.vaa_tx = anchorTx; o.status = 'paid';
-      o.receipt = { order_id: o.hash, status: 'paid', total_eur: o.order.total_eur, amount_ccd: Number(amount) / 1e6, min_age: o.minAge, payer: v.payer, sponsor: STORE.sponsor, payment_tx: s.transaction, vra_tx: o.vra_tx || null, record_tx: anchorTx, record_kind: o.audit ? 'VAA' : 'receipt', timings: tm };
+      o.receipt = { order_id: o.hash, status: 'paid', store_mode: naive ? 'naive' : 'ikaraja', lines: o.order.lines, total_eur: o.order.total_eur, amount_ccd: Number(amount) / 1e6, min_age: o.minAge, payer: v.payer, human: o.human, sponsor: STORE.sponsor, payment_tx: s.transaction, vra_tx: o.vra_tx || null, record_tx: anchorTx, record_kind: o.audit ? 'VAA' : 'receipt', timings: tm };
       fs.appendFile(LOG, JSON.stringify({ at: new Date().toISOString(), ...o.receipt }) + '\n', () => {});
       res.set('PAYMENT-RESPONSE', encodePaymentResponseHeader(s));
       res.json(o.receipt);
@@ -166,7 +225,10 @@ export function storeRouter({ baseUrl }) {
   r.get('/orders/:id', (req, res) => {
     const o = orders.get(req.params.id);
     if (!o) return res.status(404).json({ error: 'no such order' });
-    res.json({ order_id: o.hash, status: o.status, min_age: o.minAge, order: o.order, vra_tx: o.vra_tx, receipt: o.receipt || null, audit_record: o.audit_json ? JSON.parse(o.audit_json) : null });
+    res.json({ order_id: o.hash, status: o.status, min_age: o.minAge, order: o.order, vra_tx: o.vra_tx, refusal_tx: o.refusal_tx || null, receipt: o.receipt || null, audit_record: o.audit_json ? JSON.parse(o.audit_json) : null });
   });
-  return r;
+  return { router: r, ops: { quote, openOrder, presentation }, prefix };
 }
+
+// Back-compat for scripts that mount the store directly.
+export const storeRouter = ({ baseUrl }) => createStore({ baseUrl }).router;

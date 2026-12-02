@@ -21,6 +21,9 @@ for (const p of PERSONAS) {
   p.age = ageOn(dob, new Date());
 }
 export const byId = Object.fromEntries(PERSONAS.map((p) => [p.id, p]));
+// The operator of the open shopping agent. That agent acts for anyone who signs consent from their own Concordium wallet;
+// it pays from this account, its own test budget. Identity issued by the testnet identity provider (attributes we chose).
+export const OPERATOR = { id: 'operator', name: 'Open agent operator', idx: 4, agent: 'shopper-open', account: read('account-4-0.json').address };
 
 function ageOn(dob, d) {
   const y = +dob.slice(0, 4), m = +dob.slice(4, 6), dd = +dob.slice(6, 8);

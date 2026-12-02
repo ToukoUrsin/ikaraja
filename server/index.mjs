@@ -9,46 +9,98 @@ const BASE_URL = process.env.BASE_URL || 'https://hk-concordium-trusted-age.fly.
 const agents = JSON.parse(fs.readFileSync(new URL('../data/agents.json', import.meta.url), 'utf8'));
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', true);
 app.use('/agents', express.static(new URL('../public/agents', import.meta.url).pathname, { etag: true, maxAge: 0, setHeaders: (res) => res.set('access-control-allow-origin', '*') }));
 app.use(express.static(new URL('../public', import.meta.url).pathname, { maxAge: '5m' }));
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
 app.get('/healthz', (req, res) => res.send('ok'));
 app.get('/about', (req, res) => res.redirect('https://github.com/ToukoUrsin/ikaraja'));
 export default app;
 const api = express.Router();
 const ready = (async () => {
-  const [{ storeRouter, STORE }, { runShopper }, { PERSONAS, byId: personaById }, { stats, SOURCE }] = await Promise.all([import('./store.mjs'), import('./shopper.mjs'), import('./wallet.mjs'), import('./catalogue.mjs')]);
-  mount({ storeRouter, STORE, runShopper, PERSONAS, personaById, stats, SOURCE });
+  const [{ createStore, STORE }, { a2aRouter, INTERNAL }, { runShopper, ATTACKS }, { PERSONAS, byId: personaById, OPERATOR }, { stats, SOURCE }, { grpc, SDK }] = await Promise.all([import('./store.mjs'), import('./a2a.mjs'), import('./shopper.mjs'), import('./wallet.mjs'), import('./catalogue.mjs'), import('./chain.mjs')]);
+  mount({ INTERNAL, createStore, STORE, a2aRouter, runShopper, ATTACKS, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK });
 })();
 app.use(async (req, res, next) => { try { await ready; next(); } catch (e) { res.status(503).json({ error: 'starting up failed: ' + e.message }); } }, api);
+// Malformed JSON and other errors answer in JSON, not an HTML stack page.
+app.use((err, req, res, next) => { if (res.headersSent) return next(err); res.status(err.status || 500).json({ error: err.type === 'entity.parse.failed' ? 'The request body is not valid JSON.' : String(err.message || err) }); });
 
-function mount({ storeRouter, STORE, runShopper, PERSONAS, personaById, stats, SOURCE }) {
-api.use('/store', storeRouter({ baseUrl: BASE_URL }));
+// Simple per-IP limiter: every order opened costs the store a testnet transaction, so nobody gets to spam them.
+let INTERNAL = null;
+function limiter(max, windowMs) {
+  const hits = new Map();
+  setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (now - v[0] > windowMs) hits.delete(k); }, 60000).unref();
+  return (req, res, next) => {
+    if (INTERNAL && req.get('x-ikaraja-internal') === INTERNAL) return next();
+    const ip = req.get('fly-client-ip') || req.ip || 'x'; const now = Date.now();
+    const v = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+    if (v.length >= max) return res.status(429).json({ error: 'Too many runs from your address. Try again in a few minutes.' });
+    v.push(now); hits.set(ip, v); next();
+  };
+}
+
+function mount({ INTERNAL: internal, createStore, STORE, a2aRouter, runShopper, ATTACKS, PERSONAS, personaById, OPERATOR, stats, SOURCE, grpc, SDK }) {
+INTERNAL = internal;
+const store = createStore({ baseUrl: BASE_URL });
+const naive = createStore({ baseUrl: BASE_URL, naive: true });
+const orderLimit = limiter(40, 60 * 60 * 1000);
+api.post(['/store/orders', '/naive-store/orders', '/a2a/store', '/a2a/naive-store'], orderLimit);
+api.use('/store', store.router);
+api.use('/naive-store', naive.router);
+api.use('/a2a/store', a2aRouter(store));
+api.use('/a2a/naive-store', a2aRouter(naive));
 
 const numbers = (() => { try { return JSON.parse(fs.readFileSync(new URL('../numbers.json', import.meta.url), 'utf8')); } catch { return null; } })();
+const card = (slug) => ({ card: BASE_URL + '/agents/' + slug + '.json', badge: agents[slug].token_address, token_id: agents[slug].token_id });
 api.get('/api/state', (req, res) => res.json({
-  personas: PERSONAS.map((p) => ({ id: p.id, name: p.name, age: p.age, note: p.note, account: p.account, agent: { card: BASE_URL + '/agents/' + p.agent + '.json', badge: agents[p.agent].token_address, token_id: agents[p.agent].token_id } })),
-  store: { name: 'Kellari', card: BASE_URL + '/agents/store.json', impostor: BASE_URL + '/agents/impostor-store.json', badge: STORE.badge, token_id: STORE.token_id, account: STORE.account, sponsor: STORE.sponsor },
-  catalogue: { ...stats(), source: SOURCE }, numbers,
+  personas: PERSONAS.map((p) => ({ id: p.id, name: p.name, age: p.age, note: p.note, account: p.account, agent: card(p.agent) })),
+  open_agent: { ...card(OPERATOR.agent), account: OPERATOR.account },
+  store: { name: 'Kellari', card: BASE_URL + '/agents/store.json', impostor: BASE_URL + '/agents/impostor-store.json', a2a: BASE_URL + '/a2a/store', badge: STORE.badge, token_id: STORE.token_id, account: STORE.account, sponsor: STORE.sponsor },
+  attacks: ATTACKS, catalogue: { ...stats(), source: SOURCE }, numbers,
 }));
 
-// Runs: POST starts one, GET /events streams it (SSE), POST /consent answers the human-consent step.
+// Runs: POST starts one (returns id + token), GET /events streams it (SSE), POST /consent and /presentation answer the human
+// steps; both need the run's token, so only the page that started a run can answer for it.
 const runs = new Map();
-api.post('/api/runs', express.json({ limit: '10kb' }), (req, res) => {
-  const { persona, text, store, force, client_key } = req.body || {};
-  const p = personaById[persona];
+let live = 0;
+const runLimit = limiter(30, 60 * 60 * 1000);
+api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res) => {
+  const { persona, account, text, store: which = 'store', mode = 'ikaraja', attack = null, force, client_key } = req.body || {};
   const t = String(text || '').trim();
-  if (!p) return res.status(400).json({ error: 'Pick a persona.' });
+  const wallet = persona === 'wallet';
+  const p = wallet ? null : personaById[persona];
+  if (!wallet && !p) return res.status(400).json({ error: 'Pick who is shopping.' });
   if (!t) return res.status(400).json({ error: 'Tell the agent what to buy.' });
   if (t.length > 300) return res.status(400).json({ error: 'Keep it under 300 characters.' });
-  if (client_key) for (const [id, r] of runs) if (r.client_key === client_key) return res.json({ id });
-  const id = crypto.randomBytes(8).toString('hex');
-  const run = { id, client_key, events: [], subs: new Set(), consent: null, done: false, created: Date.now() };
+  if (!['store', 'impostor'].includes(which)) return res.status(400).json({ error: 'Unknown store agent.' });
+  if (!['ikaraja', 'naive'].includes(mode)) return res.status(400).json({ error: 'Unknown store mode.' });
+  if (attack && !ATTACKS[attack]) return res.status(400).json({ error: 'Unknown attack.' });
+  if (wallet && attack) return res.status(400).json({ error: 'Attacks run with the demo personas, not your own wallet.' });
+  if (wallet) {
+    try { await grpc.getAccountInfo(SDK.AccountAddress.fromBase58(String(account || ''))); }
+    catch { return res.status(400).json({ error: 'That account is not on Concordium testnet. Switch your wallet to testnet and pick an account with an identity.' }); }
+  }
+  if (client_key) for (const [id, r] of runs) if (r.client_key === client_key) return res.json({ id, token: r.token });
+  if (live >= 6) return res.status(503).json({ error: 'The demo is busy with other runs. Try again in a minute.' });
+  const id = crypto.randomBytes(8).toString('hex'), token = crypto.randomBytes(16).toString('hex');
+  const run = { id, token, client_key, text: t, events: [], subs: new Set(), waiting: null, done: false, created: Date.now() };
   runs.set(id, run);
-  const emit = (e) => { run.events.push(e); for (const s of run.subs) s.write('data: ' + JSON.stringify(e) + '\n\n'); if (e.kind === 'done' || e.kind === 'stop' || e.kind === 'error') { run.done = true; for (const s of run.subs) s.end(); } };
-  const waitConsent = () => new Promise((resolve) => { run.consent = resolve; setTimeout(() => { if (run.consent) { run.consent = null; resolve(false); } }, 10 * 60 * 1000); });
-  const storeCardUrl = BASE_URL + (store === 'impostor' ? '/agents/impostor-store.json' : '/agents/store.json');
-  runShopper({ persona: p, text: t, storeCardUrl, baseUrl: BASE_URL, emit, waitConsent, force: !!force }).catch((e) => { console.error(e); emit({ kind: 'error', reason: String(e.message || e) }); });
-  res.json({ id });
+  live++;
+  const end = () => { if (!run.done) { run.done = true; live--; for (const s of run.subs) s.end(); } };
+  const emit = (e) => { run.events.push(e); for (const s of run.subs) s.write('data: ' + JSON.stringify(e) + '\n\n'); if (e.kind === 'done' || e.kind === 'stop' || e.kind === 'error') end(); };
+  const waitHuman = (kind) => new Promise((resolve) => {
+    const timer = setTimeout(() => { if (run.waiting?.kind === kind) { run.waiting = null; resolve({ timeout: true }); } }, 10 * 60 * 1000);
+    run.waiting = { kind, resolve: (v) => { clearTimeout(timer); run.waiting = null; resolve(v); } };
+  });
+  const storeCardUrl = BASE_URL + (which === 'impostor' ? '/agents/impostor-store.json' : '/agents/store.json');
+  runShopper({ text: t, persona: p, account: wallet ? String(account) : null, mode, attack, storeCardUrl, baseUrl: BASE_URL, emit, waitHuman, force: !!force })
+    .catch((e) => { console.error(e); emit({ kind: 'error', reason: String(e.message || e) }); });
+  res.json({ id, token });
+});
+api.get('/api/runs/:id', (req, res) => {
+  const run = runs.get(req.params.id);
+  if (!run) return res.status(404).json({ error: 'Run not found.' });
+  res.json({ id: run.id, text: run.text, done: run.done, waiting: run.waiting?.kind || null });
 });
 api.get('/api/runs/:id/events', (req, res) => {
   const run = runs.get(req.params.id);
@@ -61,12 +113,15 @@ api.get('/api/runs/:id/events', (req, res) => {
   const ka = setInterval(() => res.write(': ka\n\n'), 15000);
   req.on('close', () => { clearInterval(ka); run.subs.delete(res); });
 });
-api.post('/api/runs/:id/consent', express.json(), (req, res) => {
+const answer = (kind, pick) => [express.json({ limit: '200kb' }), (req, res) => {
   const run = runs.get(req.params.id);
   if (!run) return res.status(404).json({ error: 'Run not found.' });
-  if (!run.consent) return res.status(409).json({ error: 'Nothing is waiting for consent.' });
-  const f = run.consent; run.consent = null; f(req.body?.approve === true);
+  if (req.body?.token !== run.token) return res.status(403).json({ error: 'Only the page that started this run can answer it.' });
+  if (run.waiting?.kind !== kind) return res.status(409).json({ error: 'Nothing is waiting for that answer.' });
+  run.waiting.resolve(pick(req.body));
   res.json({ ok: true });
-});
+}];
+api.post('/api/runs/:id/consent', ...answer('consent', (b) => ({ approve: b.approve === true, signature: b.signature })));
+api.post('/api/runs/:id/presentation', ...answer('proof', (b) => (b.presentation ? { presentation: b.presentation } : { error: String(b.error || 'declined').slice(0, 200) })));
 setInterval(() => { const now = Date.now(); for (const [id, r] of runs) if (now - r.created > 60 * 60 * 1000) runs.delete(id); }, 60000).unref();
 }

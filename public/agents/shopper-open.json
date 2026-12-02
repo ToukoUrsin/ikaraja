@@ -1,0 +1,69 @@
+{
+  "name": "Open shopping agent",
+  "description": "Open shopping agent run by the operator of the Ikäraja testnet demo. It acts for any person who signs consent to one exact order with their own Concordium wallet; that person proves their age from their own wallet, and the agent pays from its own wallet. Before it pays any store it checks the store agent badge on the Concordium Agent Registry.",
+  "url": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-open.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "shop_for_wallet_holder",
+      "name": "Shop for whoever consents",
+      "description": "Acts for any person who signs consent to one exact order with their own Concordium wallet. That person proves age from their own wallet; the agent pays from its own wallet.",
+      "tags": [
+        "shopping",
+        "x402",
+        "per-order-consent"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9WArx3XqDRJ4Eqeovb",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9WArx3XqDRJ4Eqeovb",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "provider": {
+    "organization": "Ikäraja testnet demo",
+    "url": "https://hk-concordium-trusted-age.fly.dev"
+  },
+  "documentationUrl": "https://hk-concordium-trusted-age.fly.dev/about",
+  "registrations": [
+    {
+      "agentId": 1657,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}

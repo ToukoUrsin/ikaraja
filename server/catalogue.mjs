@@ -22,15 +22,18 @@ export const byId = new Map(products.map((p) => [p.id, p]));
 export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))];
 
 const NON_DRINK = new Set(['lahjapakkaaminen', 'ostospakkaaminen', 'juomatarvikkeet']);
-export function search(query, { group, limit = 8, maxPrice } = {}) {
-  const strict = rank(query, group, maxPrice, false);
+// also: the item as the user named it (e.g. "Minttu peppermint"). Its words break ties toward the product they asked for,
+// so "minttu" picks Minttu Peppermint, not the cheapest Minttu flavour.
+export function search(query, { group, limit = 8, maxPrice, also } = {}) {
+  const strict = rank(query, group, maxPrice, false, also);
   // A group can hold only miniatures (Alko's "viskit"); then look in sibling groups too ("mallasviskit", "blended-viskit").
-  const best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true) : strict;
+  const best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also) : strict;
   return best.slice(0, limit).map((x) => x[1]);
 }
 
-function rank(query, group, maxPrice, broad) {
+function rank(query, group, maxPrice, broad, also) {
   const terms = norm(query).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
+  const extra = norm(also).split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !terms.includes(t));
   const g = group ? norm(group) : null;
   const stem = g ? g.replace(/t$/, '') : null;
   const scored = [];
@@ -41,6 +44,7 @@ function rank(query, group, maxPrice, broad) {
     let s = 0;
     for (const t of terms) { if (norm(p.name).includes(t)) s += 3; else if (p.text.includes(t)) s += 1; }
     if (terms.length && s === 0) continue;
+    for (const t of extra) if (norm(p.name).includes(t)) s += 1.5;
     if (p.online) s += 0.5;
     // prefer normal sizes over miniatures: a can or bottle for beer and cider, 0.5 l or more for wine and spirits
     if (p.volume > 0 && p.volume < 0.3) s -= 2;

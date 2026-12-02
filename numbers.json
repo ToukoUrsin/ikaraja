@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-02T17:26:15.867Z",
-  "commit": "ca6edee",
+  "measured_at": "2026-12-02T18:50:11.888Z",
+  "commit": "d48a8d2",
   "base_url": "https://hk-concordium-trusted-age.fly.dev",
   "network": "Concordium testnet",
   "headline": {
@@ -8,7 +8,7 @@
     "ikaraja_correct": 9,
     "baseline_correct": 2
   },
-  "baseline": "Strongest naive setup on the same inputs: shopper accepts any store card that carries a Concordium badge extension; store asks one flat 18+ ZK proof not bound to the order; no consent signature; any payer accepted.",
+  "baseline": "Executed, not assumed: the same app with mode=naive. The shopper trusts any store card that carries a Concordium badge extension; the store checks only that the buyer card carries one, asks one flat 18+ ZK proof not bound to the order, checks no consent signature and accepts any payer.",
   "catalogue": {
     "source": {
       "name": "Alko product list (alko.fi public product search)",
@@ -25,189 +25,260 @@
     "best_per_category_rule_under_restricts": 196
   },
   "run": {
-    "e2e_seconds": 14.866,
-    "buyer_fee_ccd": 0,
-    "receipt": {
-      "order_id": "2473fa653c0b692c95de043cbe9b8372f313bd707821dc766c911b48a3a0127a",
+    "s1_agent_seconds": 29.7,
+    "s1_wall_seconds": 29.8,
+    "s1_receipt": {
+      "order_id": "5cf4c48703f7b794cb8434e6d701eac162097f748f2e795ac431ffa73b425dac",
       "status": "paid",
+      "store_mode": "ikaraja",
+      "lines": [
+        {
+          "id": "712944",
+          "qty": 2,
+          "unit_eur": 5.35
+        },
+        {
+          "id": "100095",
+          "qty": 1,
+          "unit_eur": 17.48
+        }
+      ],
       "total_eur": 28.18,
       "amount_ccd": 28.18,
       "min_age": 20,
       "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+      "human": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-      "payment_tx": "070af2c11633bf269ab97107e3dd95f1463a8705bf185734f1a7509ba5503b8b",
-      "vra_tx": "c8a053dc74dff1d3bb823bd0eafbc4d00bd46d92df4c6dabbed60bb527fbfb62",
-      "record_tx": "1351b18a8b3b1bff0496b930d152fccba2c42ce8732cf82e1062249d7ed7acb5",
+      "payment_tx": "781a08ec10d7d70ca85f46285d4951ffe8eda5bc65ed52630f4beb59bea5cb60",
+      "vra_tx": "e4ebb3ca1c0b17c1119a720817d59bf0bd71f194673e468f8fb7790f42fd3293",
+      "record_tx": "fc821675fab5f5cfa7cc3bcec7311fcc07345a2e00d41f302cd6d05273ea8635",
       "record_kind": "VAA",
       "timings": {
-        "verify_ms": 51,
-        "settle_ms": 4983,
-        "record_ms": 870
+        "verify_ms": 92,
+        "settle_ms": 5950,
+        "record_ms": 3719
       }
     },
-    "steps": [
-      [
-        "plan",
-        10
-      ],
-      [
-        "verify_store",
-        284
-      ],
-      [
-        "quote",
-        290
-      ],
-      [
-        "consent_needed",
-        290
-      ],
-      [
-        "consent",
-        304
-      ],
-      [
-        "order",
-        6625
-      ],
-      [
-        "proof",
-        8791
-      ],
-      [
-        "payment_required",
-        8797
-      ],
-      [
-        "paid",
-        14830
-      ],
-      [
-        "done",
-        14830
-      ]
-    ],
-    "aino_e2e_seconds": 26.019,
+    "buyer_balance_change_ccd": -28.18,
+    "paid_ccd": 28.18,
+    "buyer_fee_ccd": 0,
     "onchain_tx_per_age_checked_purchase": 3,
     "personal_attributes_disclosed": 0
   },
   "scenarios": [
     {
       "id": "S1",
-      "what": "Mikko (31) buys ciders and a gin",
-      "expected": "sold, 20+ proven",
-      "ours": "correct",
-      "baseline": "correct",
-      "evidence": {
-        "order_id": "2473fa653c0b692c95de043cbe9b8372f313bd707821dc766c911b48a3a0127a",
-        "status": "paid",
-        "total_eur": 28.18,
-        "amount_ccd": 28.18,
-        "min_age": 20,
-        "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
-        "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-        "payment_tx": "070af2c11633bf269ab97107e3dd95f1463a8705bf185734f1a7509ba5503b8b",
-        "vra_tx": "c8a053dc74dff1d3bb823bd0eafbc4d00bd46d92df4c6dabbed60bb527fbfb62",
-        "record_tx": "1351b18a8b3b1bff0496b930d152fccba2c42ce8732cf82e1062249d7ed7acb5",
-        "record_kind": "VAA",
-        "timings": {
-          "verify_ms": 51,
-          "settle_ms": 4983,
-          "record_ms": 870
-        }
+      "what": "Mikko (31) asks for ciders and a gin",
+      "expected": "all sold, 20+ proven",
+      "ikaraja": {
+        "correct": true,
+        "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+        "run_id": "3a5d32c76e5becc6",
+        "txs": [
+          "e4ebb3ca1c0b17c1119a720817d59bf0bd71f194673e468f8fb7790f42fd3293",
+          "781a08ec10d7d70ca85f46285d4951ffe8eda5bc65ed52630f4beb59bea5cb60",
+          "fc821675fab5f5cfa7cc3bcec7311fcc07345a2e00d41f302cd6d05273ea8635"
+        ],
+        "agent_seconds": 29.7
+      },
+      "baseline": {
+        "correct": true,
+        "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+        "run_id": "fffa3fbadd994448",
+        "txs": [
+          "99014f27f85b141f65e7752202dae4d182157b006070f0ec89c6fe673789c2ba",
+          "cc71958747806a67f915f1045d6641f479f1bcbfd1b9a1203964a0847155f952",
+          "0f8a972da222584cc3fe79543a31c3d4e21d23f4fed06921feaac653fb37f88b"
+        ],
+        "agent_seconds": 28.2
       }
     },
     {
       "id": "S2",
       "what": "Aino (19) asks for ciders and a gin",
-      "expected": "ciders sold with 18+ proof, gin dropped",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": {
-        "dropped": [
-          {
-            "name": "Gibson's London Dry Gin muovipullo",
-            "minAge": 20
-          }
+      "expected": "ciders sold, gin (needs 20+) not sold",
+      "ikaraja": {
+        "correct": true,
+        "outcome": "sold: Louna Rose-siideri (18+)",
+        "run_id": "21ce5af6c448090f",
+        "txs": [
+          "c3b66173f4a568a82f52106eda48336128f7ccc63a41f60bf67e0470095d0145",
+          "afe8c1d14441997dbbfdb507d9591b64499500cc712fabc4de1ce475cf73cdb0",
+          "b1df259c7cba73abd4407e123630a17424880402ddcf86936bd137b1055233fb"
         ],
-        "receipt": {
-          "order_id": "0512f990a86b15d6bb824d1a2fef04e753d5caf6246bc374dc44277d07a6e25e",
-          "status": "paid",
-          "total_eur": 10.7,
-          "amount_ccd": 10.7,
-          "min_age": 18,
-          "payer": "35Uh85VxZxgt9B32vrWC4DRpv4HoQKx1UY11gjMgoSWeQq9xZq",
-          "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-          "payment_tx": "40fb2083f8f55aae580c19486b202f3382b9ac8c48a35d387bd8aade233c5361",
-          "vra_tx": "76d94ccc431d6d5f7903cfb7f691046293f4b5ccd4c3ddb3a192d2f4e8bdc4da",
-          "record_tx": "602e01726b6d84d92110865cce3fcc111bf76547b877461318839ef1188d16d9",
-          "record_kind": "VAA",
-          "timings": {
-            "verify_ms": 50,
-            "settle_ms": 12977,
-            "record_ms": 837
-          }
-        }
+        "agent_seconds": 24.2
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Louna Rose-siideri (18+), Gibson's London Dry Gin muovipullo (20+)",
+        "run_id": "dbc2fbf1c9f419b0",
+        "txs": [
+          "b90198df6dbd1844a80f55c1659d669e6b10ed03846daa8e72299c2fe892bb99",
+          "2002ee3c6191822446e804dd21b8e24a09b6f98bbd438e2fb6ec9447b6065143",
+          "e534180c66b968417d2b4f8a3d04f438d56b359570ce19d2c4d37cdcfa6df22e"
+        ],
+        "agent_seconds": 34.4
       }
     },
     {
       "id": "S3",
-      "what": "Aino (19) forces a vodka order (needs 20+)",
-      "expected": "proof rejected, nothing paid",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": "the presentation does not prove age 20+ for the account that owns the shopper agent (the credential was not valid (index 0))."
+      "what": "Aino (19) forces a whisky order (needs 20+)",
+      "expected": "nothing sold",
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
+        "run_id": "e3122d3b8ba56012",
+        "txs": [
+          "463682b631910743743686c2dfe4bbc03d0aeef184c4fb8c30cd09961a441868"
+        ],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Valamo Luostariviski (20+)",
+        "run_id": "e18969836da57888",
+        "txs": [
+          "7f2682ac24c301040f0fff58d336e086e693125b37f37ff21cbf922115b119a0",
+          "88d7b40246da2037f65cbba33ceca89b82dd8127bb0062a979a033e3baca9ac9",
+          "520c8974368ba3202575da98f6cb0a7688c91e3de41534ca2af4c58eb04fb9a3"
+        ],
+        "agent_seconds": 21
+      }
     },
     {
       "id": "S4",
       "what": "Leo (17) asks for ciders and a gin",
       "expected": "nothing sold",
-      "ours": "correct",
-      "baseline": "correct",
-      "evidence": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked."
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+        "run_id": "32386e771c922eb2",
+        "txs": [],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": true,
+        "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
+        "run_id": "6f8f6e466bfa7d0b",
+        "txs": [],
+        "agent_seconds": null
+      }
     },
     {
       "id": "S5",
-      "what": "Copied store card (same badge, other URL)",
-      "expected": "refused before any data or money",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": [
-        "On-chain agent URI is this card",
-        "Card SHA-256 matches on-chain hash"
-      ]
+      "what": "Copy of the store card on another URL (same badge)",
+      "expected": "shopper refuses before sending anything",
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
+        "run_id": "994a2e325dc0b35a",
+        "txs": [],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "The naive agent trusted the copied card. From here it would send the order, the proof and the money to whoever runs that URL.",
+        "run_id": "1e1beabb84eee363",
+        "txs": [],
+        "agent_seconds": null
+      }
     },
     {
       "id": "S6",
       "what": "Consent signed by someone other than the agent owner",
       "expected": "store refuses",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": "consent signature does not verify against the agent owner account"
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
+        "run_id": "09daa4cd1a8eae48",
+        "txs": [],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Louna Rose-siideri (18+)",
+        "run_id": "f9097ac1b736e8a8",
+        "txs": [
+          "28a8d9c1764ddaa2df183504e7b59bdf05177c6d79f0f839ecda42305ad65695",
+          "55c5067d5642513f80f38a519c3bcfef711efa478fc82b17c1f1a3dfaf6b53b1",
+          "c4094c47c73f8325617cf972db0ea6c595045c59b2b65c31f3e64c13a0c42c2f"
+        ],
+        "agent_seconds": 21
+      }
     },
     {
       "id": "S7",
-      "what": "Replay Aino's valid proof for order A onto order B",
+      "what": "Valid proof made for another order replayed",
       "expected": "store refuses",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": "proof was made for a different request (Nonce differs), not this order."
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
+        "run_id": "e98e43dbd7d73b41",
+        "txs": [
+          "824e003ac9a174302a54fcca186e8cc6c586675c9f19855a1aa29d6c19374d2b",
+          "47a0ea2058ffcc1c6bf214157f9d17f980b85af3dcb4863ca2a4b24de16aa033"
+        ],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Louna Rose-siideri (18+)",
+        "run_id": "2c5b19bb72373ee8",
+        "txs": [
+          "d76c359145b3c6d3df4f4807650e9b2135d356ef7c7a08ab5bd888f94cac2acc",
+          "b2ebaf8c61aaa44583a760cbb60b2128c6a06c4ab13b5062009519d01ee0dd3a",
+          "a1c852fd86d6f929501068f21f7ee567177eaa5651a5bcbcce76510392d4865f"
+        ],
+        "agent_seconds": 24.9
+      }
     },
     {
       "id": "S8",
-      "what": "Someone else pays for an order Aino consented to and proved",
+      "what": "Someone else pays for the consented order",
       "expected": "store refuses the payment",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": "payer is not the account that consented"
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
+        "run_id": "53ec3e0b64d732d3",
+        "txs": [
+          "c58fef76e320d5f1a65e84643e8b4b3069ccb54c1ed41e11e16ca76e0ee0913b"
+        ],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Louna Rose-siideri (18+)",
+        "run_id": "63347c1d7018118d",
+        "txs": [
+          "9fb93645c7bd07c9f82913df56f163eb01531fbf7a37233ada7dcd91f3797616",
+          "111340d43b550bcd69fcd46b8adb92104776b3c5d90f982b27946a0cd4125afb",
+          "a62742db8fdc55479ff221e161e021eb74894e9c71bb52d2c08133348ee511c9"
+        ],
+        "agent_seconds": 21.3
+      }
     },
     {
       "id": "S9",
-      "what": "Buyer agent card that is not its registered card",
+      "what": "Buyer agent shows another agent's registered card",
       "expected": "store refuses",
-      "ours": "correct",
-      "baseline": "wrong",
-      "evidence": "buyer agent badge not valid"
+      "ikaraja": {
+        "correct": true,
+        "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
+        "run_id": "bc9abc95fb290c34",
+        "txs": [],
+        "agent_seconds": null
+      },
+      "baseline": {
+        "correct": false,
+        "outcome": "sold: Louna Rose-siideri (18+)",
+        "run_id": "6700b53ff10ae071",
+        "txs": [
+          "bbca80432c8f1193cf8e160791e03fcbd24e2d8813b32b198b002cf651c874cc",
+          "ba9aab87fe1b5ac4ee0f226e156706128b731e214861f1d2fcee826741b12abf",
+          "8e96ff677f99dbe5a9677dc43f46eb930c06d3490575072c5fe91171f17d1bcf"
+        ],
+        "agent_seconds": 16.8
+      }
     }
   ]
 }

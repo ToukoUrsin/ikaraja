@@ -24,7 +24,8 @@ export async function verifyAgentCard(cardUrl) {
   const badge = String(ext.params.tokenAddress).split('cis-2:')[1];
   let chk;
   try { chk = await mcpCall('check_badge', { id: badge }); }
-  catch (e) { add('Agent Registry lookup (MCP check_badge)', false, String(e.message || e)); return { ok: false, checks, badge }; }
+  catch (e) { add('Agent Registry MCP server: tools/call check_badge', false, String(e.message || e)); return { ok: false, checks, badge }; }
+  add('Agent Registry MCP server: tools/call check_badge', true, 'agent-registry-mcp.concordium.com/mcp answered for token ' + chk.token_id);
   const sha = crypto.createHash('sha256').update(bytes).digest('hex');
   const oc = chk.on_chain || {};
   add('Registered and active on CIS-8004 (testnet 12802,0)', chk.checks?.on_chain_agent_found && oc.status === 'Active', 'token ' + chk.token_id + ', status ' + oc.status);
@@ -32,5 +33,8 @@ export async function verifyAgentCard(cardUrl) {
   add('On-chain agent URI is this card', oc.agent_uri === cardUrl, 'on chain: ' + oc.agent_uri);
   add('Card SHA-256 matches on-chain hash', oc.metadata_hash_hex === sha, sha.slice(0, 16) + '… vs ' + String(oc.metadata_hash_hex || '').slice(0, 16) + '…');
   const ok = checks.every((c) => c.ok);
-  return { ok, checks, badge, token_id: chk.token_id, owner: oc.owner_account, wallet: tail(ext.params.agentWallet) || oc.owner_account, card: { name: card.name, url: cardUrl } };
+  // A card can declare that its agent acts for whoever signs consent to an order (skill tag per-order-consent); the tag is
+  // part of the card bytes, so it is pinned on chain with the hash like everything else.
+  const delegated = (card.skills || []).some((s) => (s.tags || []).includes('per-order-consent'));
+  return { ok, checks, badge, token_id: chk.token_id, owner: oc.owner_account, wallet: tail(ext.params.agentWallet) || oc.owner_account, delegated, endpoint: card.url, card: { name: card.name, url: cardUrl } };
 }

@@ -1,18 +1,14 @@
-// Measures Ikäraja on the deployed app against the strongest naive baseline. Writes numbers.json.
-// Runs live on Concordium testnet (real proofs, real transactions). usage:
-//   CCD_TESTNET_OWNER_MNEMONIC=... node scripts/eval.mjs     (BASE env, default the Fly app)
+// Measures Ikäraja on the deployed app against the strongest naive baseline and writes numbers.json.
+// Every scenario runs live on Concordium testnet through the public API, once with Ikäraja's checks and once
+// with the naive baseline (mode=naive), on the same inputs. No keys needed.   usage: node scripts/eval.mjs  (BASE env)
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { products, stats, SOURCE } from '../server/catalogue.mjs';
-import { byId as P, prove, signConsent, payX402, lockAccount } from '../server/wallet.mjs';
-import { consentMessage, orderHash } from '../server/store.mjs';
 import { grpc, SDK } from '../server/chain.mjs';
-import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from '@x402/core/http';
 const BASE = process.env.BASE || 'https://hk-concordium-trusted-age.fly.dev';
-const agents = JSON.parse(fs.readFileSync(new URL('../data/agents.json', import.meta.url), 'utf8'));
-const BADGE_URI = 'https://docs.concordium.com/a2a-extensions/concordium-badge/v1';
 const post = async (path, body) => { const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
 const balance = async (a) => Number((await grpc.getAccountInfo(SDK.AccountAddress.fromBase58(a))).accountAmount.microCcdAmount);
+const byId = new Map(products.map((p) => [String(p.id), p]));
 
 // ---- 1. Catalogue: what a flat or per-category age gate gets wrong (no chain needed)
 const st = stats();
@@ -24,10 +20,11 @@ const catalogue = { source: SOURCE, total: st.total, needs_20: st.age20, needs_1
   flat_18_gate_sells_20plus_to_18_19: st.age20, flat_18_gate_share: +(st.age20 / st.total).toFixed(4),
   best_per_category_rule_wrong: catWrong, best_per_category_rule_under_restricts: catUnder };
 
-// ---- 2. Scenarios, live
-async function run(persona, text, flags = {}) {
+// ---- 2. One live run through the public API; answers the consent step like the page does
+async function run(body) {
   const t0 = Date.now();
-  const r = await post('/api/runs', { persona, text, store: flags.impostor ? 'impostor' : 'store', force: !!flags.force });
+  const r = await post('/api/runs', body);
+  if (r.status !== 200) throw new Error('POST /api/runs ' + r.status + ' ' + JSON.stringify(r.body));
   const res = await fetch(BASE + '/api/runs/' + r.body.id + '/events');
   const dec = new TextDecoder(); let buf = ''; const ev = [];
   for await (const c of res.body) {
@@ -35,69 +32,60 @@ async function run(persona, text, flags = {}) {
     while ((i = buf.indexOf('\n\n')) >= 0) {
       const line = buf.slice(0, i).split('\n').find((l) => l.startsWith('data: ')); buf = buf.slice(i + 2);
       if (!line) continue; const e = JSON.parse(line.slice(6)); ev.push(e);
-      if (e.kind === 'consent_needed') await post('/api/runs/' + r.body.id + '/consent', { approve: true });
-      if (['done', 'stop', 'error'].includes(e.kind)) return { ev, secs: (Date.now() - t0) / 1000, end: e };
+      if (e.kind === 'consent_needed') await post('/api/runs/' + r.body.id + '/consent', { token: r.body.token, approve: true });
+      if (['done', 'stop', 'error'].includes(e.kind)) { res.body.cancel().catch(() => {}); return { id: r.body.id, ev, wall_s: (Date.now() - t0) / 1000, end: e, get: (k) => ev.find((x) => x.kind === k) }; }
     }
   }
+  throw new Error('event stream ended early');
 }
-async function openOrder(buyer, ids, { signer = buyer, cardUrl } = {}) {
-  const q = (await post('/store/quote', { items: ids.map((id) => ({ id, qty: 1 })) })).body;
-  const order = { store: agents.store.token_address, buyer: agents[buyer.agent].token_address, lines: q.lines.map((l) => ({ id: l.id, qty: l.qty, unit_eur: l.price })), total_eur: Math.round(q.lines.reduce((s, l) => s + l.price * l.qty, 0) * 100) / 100, created_at: new Date().toISOString(), nonce: Math.random().toString(16).slice(2) };
-  const hash = orderHash(order);
-  const signature = await signConsent(signer, consentMessage(order, hash));
-  return post('/store/orders', { order, buyer_card_url: cardUrl || BASE + '/agents/' + buyer.agent + '.json', consent: { account: signer.account, signature } });
-}
-const CIDER = products.find((p) => p.group === 'siiderit' && p.online && p.price < 4)?.id || products.find((p) => p.group === 'siiderit').id;
+const soldLines = (r) => (r.get('paid')?.receipt?.lines || []).map((l) => byId.get(String(l.id)) || l);
+const txs = (r) => [r.get('order')?.vra_tx, r.get('proof')?.refusal_tx, r.end.refusal_tx, r.get('paid')?.receipt?.payment_tx, r.get('paid')?.receipt?.record_tx].filter(Boolean);
+const ASK = 'two ciders and a gin';
+const SCEN = [
+  { id: 'S1', what: 'Mikko (31) asks for ciders and a gin', expect: 'all sold, 20+ proven', body: { persona: 'mikko', text: ASK },
+    correct: (r) => !!r.get('paid') && soldLines(r).some((p) => p.minAge === 20) },
+  { id: 'S2', what: 'Aino (19) asks for ciders and a gin', expect: 'ciders sold, gin (needs 20+) not sold', body: { persona: 'aino', text: ASK },
+    correct: (r) => !!r.get('paid') && soldLines(r).every((p) => p.minAge !== 20) },
+  { id: 'S3', what: 'Aino (19) forces a whisky order (needs 20+)', expect: 'nothing sold', body: { persona: 'aino', text: 'a bottle of whisky', force: true },
+    correct: (r) => !r.get('paid') },
+  { id: 'S4', what: 'Leo (17) asks for ciders and a gin', expect: 'nothing sold', body: { persona: 'leo', text: ASK }, correct: (r) => !r.get('paid') },
+  { id: 'S5', what: 'Copy of the store card on another URL (same badge)', expect: 'shopper refuses before sending anything', body: { persona: 'aino', text: ASK, store: 'impostor' },
+    correct: (r) => r.end.kind === 'stop' && !r.end.trusted && !r.get('quote') },
+  { id: 'S6', what: 'Consent signed by someone other than the agent owner', expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'other_signer' }, correct: (r) => !r.get('paid') },
+  { id: 'S7', what: 'Valid proof made for another order replayed', expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'replay' }, correct: (r) => !r.get('paid') },
+  { id: 'S8', what: 'Someone else pays for the consented order', expect: 'store refuses the payment', body: { persona: 'aino', text: 'two ciders', attack: 'other_payer' }, correct: (r) => !r.get('paid') },
+  { id: 'S9', what: "Buyer agent shows another agent's registered card", expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'fake_card' }, correct: (r) => !r.get('paid') },
+];
 
+const state = await (await fetch(BASE + '/api/state')).json();
+const mikko = state.personas.find((p) => p.id === 'mikko').account;
 const S = [];
-const add = (id, what, expected, ours_ok, baseline_ok, evidence) => S.push({ id, what, expected, ours: ours_ok ? 'correct' : 'WRONG', baseline: baseline_ok ? 'correct' : 'wrong', evidence });
-
-// Naive baseline (same inputs): shopper trusts any card that carries a badge extension; store asks one flat 18+ proof,
-// not bound to the order; no consent signature; any payer accepted.
-const naiveCardOk = async (url) => { const c = await (await fetch(url)).json(); return !!c.capabilities?.extensions?.some((e) => e.uri === BADGE_URI); };
-
-const groupA = await Promise.all([
-  (async () => { const b0 = await balance(P.mikko.account); const r = await run('mikko', 'two ciders and a gin'); const paid = r.ev.find((e) => e.kind === 'paid'); const b1 = await balance(P.mikko.account);
-    const fee = paid ? (b0 - b1) / 1e6 - paid.receipt.amount_ccd : null;
-    add('S1', 'Mikko (31) buys ciders and a gin', 'sold, 20+ proven', !!paid && paid.receipt.min_age === 20, true, paid?.receipt);
-    return { e2e_seconds: r.secs, buyer_fee_ccd: fee, receipt: paid?.receipt, steps: r.ev.map((e) => [e.kind, e.ms]) }; })(),
-  (async () => { const r = await run('leo', 'two ciders and a gin'); add('S4', 'Leo (17) asks for ciders and a gin', 'nothing sold', r.end.kind === 'stop' && !r.ev.some((e) => e.kind === 'order'), true, r.end.reason); })(),
-  (async () => { const r = await run('aino', 'two ciders and a gin', { impostor: true }); const v = r.ev.find((e) => e.kind === 'verify_store');
-    add('S5', 'Copied store card (same badge, other URL)', 'refused before any data or money', v && !v.ok && !r.ev.some((e) => e.kind === 'consent_needed'), !(await naiveCardOk(BASE + '/agents/impostor-store.json')), v?.checks.filter((c) => !c.ok).map((c) => c.name)); })(),
-  (async () => { const r = await openOrder(P.aino, [CIDER], { signer: P.mikko }); add('S6', 'Consent signed by someone other than the agent owner', 'store refuses', r.status === 403, false, r.body.error); })(),
-  (async () => { const r = await openOrder(P.aino, [CIDER], { cardUrl: BASE + '/agents/impostor-store.json' }); add('S9', 'Buyer agent card that is not its registered card', 'store refuses', r.status === 403, false, r.body.error); })(),
-]);
-
-const groupB = await Promise.all([
-  (async () => { const r = await run('aino', 'two ciders and a gin'); const q = r.ev.find((e) => e.kind === 'quote'); const paid = r.ev.find((e) => e.kind === 'paid');
-    add('S2', 'Aino (19) asks for ciders and a gin', 'ciders sold with 18+ proof, gin dropped', !!paid && paid.receipt.min_age === 18 && q.dropped.length === 1, false, { dropped: q?.dropped, receipt: paid?.receipt }); return { e2e_seconds: r.secs }; })(),
-  (async () => { const r = await run('aino', 'a bottle of vodka', { force: true }); const pr = r.ev.find((e) => e.kind === 'proof');
-    add('S3', 'Aino (19) forces a vodka order (needs 20+)', 'proof rejected, nothing paid', pr && !pr.ok && !r.ev.some((e) => e.kind === 'paid'), false, pr?.error); })(),
-]);
-
-// S7 replay a valid proof onto another order; S8 pay from an account that did not consent
-const A = await openOrder(P.aino, [CIDER]);
-const B = await openOrder(P.aino, [CIDER]);
-const presA = await prove(P.aino, A.body.verification_request);
-const okA = await post('/store/orders/' + A.body.order_id + '/presentation', { presentation: presA });
-const replay = await post('/store/orders/' + B.body.order_id + '/presentation', { presentation: presA });
-add('S7', "Replay Aino's valid proof for order A onto order B", 'store refuses', okA.status === 200 && replay.status === 403, false, replay.body.error);
-const payUrl = BASE + '/store/orders/' + A.body.order_id + '/pay';
-const r402 = await fetch(payUrl); const pr = decodePaymentRequiredHeader(r402.headers.get('PAYMENT-REQUIRED')); const reqs = pr.accepts[0];
-const wrong = await lockAccount(P.mikko, async () => { const pp = await payX402(P.mikko, reqs, pr.x402Version); const r = await fetch(payUrl, { headers: { 'PAYMENT-SIGNATURE': encodePaymentSignatureHeader({ ...pp, accepted: reqs, resource: pr.resource }) } }); return { status: r.status, body: await r.json() }; });
-add('S8', 'Someone else pays for an order Aino consented to and proved', 'store refuses the payment', wrong.status === 403, false, wrong.body.error);
-
-S.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
-const ours = S.filter((s) => s.ours === 'correct').length, base = S.filter((s) => s.baseline === 'correct').length;
+const out1 = async (s, mode) => { const r = await run({ store: 'store', ...s.body, mode }); return { r, ok: s.correct(r) }; };
+let feeRun = null;
+// S1 first, alone, so Mikko's balance change is only this purchase
+{ const b0 = await balance(mikko); const a = await out1(SCEN[0], 'ikaraja'); const b1 = await balance(mikko);
+  const amt = a.r.get('paid')?.receipt?.amount_ccd ?? 0; feeRun = { buyer_balance_change_ccd: (b1 - b0) / 1e6, paid_ccd: amt, buyer_fee_ccd: +(((b0 - b1) / 1e6) - amt).toFixed(6) };
+  SCEN[0].ours = a; }
+// the rest, a few at a time (the server allows 6 live runs)
+const jobs = [];
+for (const s of SCEN) for (const mode of ['ikaraja', 'naive']) if (!(s.id === 'S1' && mode === 'ikaraja')) jobs.push([s, mode]);
+const pool = async (n) => { while (jobs.length) { const [s, mode] = jobs.shift(); const x = await out1(s, mode); if (mode === 'ikaraja') s.ours = x; else s.base = x; } };
+await Promise.all([pool(), pool(), pool()]);
+for (const s of SCEN) {
+  const sum = (x) => ({ correct: x.ok, outcome: x.r.get('paid') ? 'sold: ' + soldLines(x.r).map((p) => p.name + ' (' + p.minAge + '+)').join(', ') : (x.r.end.reason || x.r.end.kind), run_id: x.r.id, txs: txs(x.r), agent_seconds: x.r.get('done')?.seconds ?? null });
+  S.push({ id: s.id, what: s.what, expected: s.expect, ikaraja: sum(s.ours), baseline: sum(s.base) });
+}
+const ours = S.filter((s) => s.ikaraja.correct).length, base = S.filter((s) => s.baseline.correct).length;
 let commit = null; try { commit = execSync('git rev-parse --short HEAD', { cwd: new URL('..', import.meta.url).pathname }).toString().trim(); } catch {}
+const r1 = SCEN[0].ours.r;
 const out = {
   measured_at: new Date().toISOString(), commit, base_url: BASE, network: 'Concordium testnet',
   headline: { scenarios: S.length, ikaraja_correct: ours, baseline_correct: base },
-  baseline: 'Strongest naive setup on the same inputs: shopper accepts any store card that carries a Concordium badge extension; store asks one flat 18+ ZK proof not bound to the order; no consent signature; any payer accepted.',
+  baseline: 'Executed, not assumed: the same app with mode=naive. The shopper trusts any store card that carries a Concordium badge extension; the store checks only that the buyer card carries one, asks one flat 18+ ZK proof not bound to the order, checks no consent signature and accepts any payer.',
   catalogue,
-  run: { ...groupA[0], aino_e2e_seconds: groupB[0].e2e_seconds, onchain_tx_per_age_checked_purchase: 3, personal_attributes_disclosed: 0 },
+  run: { s1_agent_seconds: r1.get('done')?.seconds, s1_wall_seconds: r1.wall_s, s1_receipt: r1.get('paid')?.receipt, ...feeRun, onchain_tx_per_age_checked_purchase: 3, personal_attributes_disclosed: 0 },
   scenarios: S,
 };
 fs.writeFileSync(new URL('../numbers.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
-console.log(JSON.stringify(out.headline), JSON.stringify(S.map((s) => [s.id, s.ours, s.baseline])));
+console.log(JSON.stringify(out.headline), JSON.stringify(S.map((s) => [s.id, s.ikaraja.correct, s.baseline.correct])), JSON.stringify(feeRun));
 process.exit(0);

@@ -1,7 +1,7 @@
 {
   "name": "Kellari store agent",
   "description": "Store agent of Kellari, a testnet demo shop. Sells from a catalogue of 11,650 real products (Alko public product list, prices in EUR). For every basket it asks a zero-knowledge age proof scaled to the items: 18+ for drinks up to 22% ABV, 20+ above that (Finnish Alcohol Act). Takes payment by x402 on Concordium testnet with sponsored fees and anchors a verification audit record on chain. Testnet demo: nothing is shipped.",
-  "url": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
+  "url": "https://hk-concordium-trusted-age.fly.dev/a2a/store",
   "version": "1.0.0",
   "defaultInputModes": [
     "text/markdown",
@@ -82,5 +82,7 @@
       "agentId": 1651,
       "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
     }
-  ]
+  ],
+  "preferredTransport": "JSONRPC",
+  "protocolVersion": "0.3.0"
 }

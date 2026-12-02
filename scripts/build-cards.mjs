@@ -5,6 +5,7 @@ import { mcpCall, updateContract, waitFinal, signerFor } from '../server/chain.m
 const BASE = process.env.BASE_URL;
 const agents = JSON.parse(fs.readFileSync('data/agents.json', 'utf8'));
 const persona = { 'shopper-aino': 'Aino', 'shopper-mikko': 'Mikko', 'shopper-leo': 'Leo' };
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const provider = { organization: 'Ikäraja testnet demo', url: BASE };
 const desc = {
   store: 'Store agent of Kellari, a testnet demo shop. Sells from a catalogue of 11,650 real products (Alko public product list, prices in EUR). For every basket it asks a zero-knowledge age proof scaled to the items: 18+ for drinks up to 22% ABV, 20+ above that (Finnish Alcohol Act). Takes payment by x402 on Concordium testnet with sponsored fees and anchors a verification audit record on chain. Testnet demo: nothing is shipped.',
@@ -18,20 +19,34 @@ const skills = {
   shopper: [
     { id: 'shop', name: 'Shop for my human', description: 'Turns a request into a basket, checks the store agent badge, gets consent, proves age, pays.', tags: ['shopping', 'x402'] },
   ],
+  open: [
+    { id: 'shop_for_wallet_holder', name: 'Shop for whoever consents', description: 'Acts for any person who signs consent to one exact order with their own Concordium wallet. That person proves age from their own wallet; the agent pays from its own wallet.', tags: ['shopping', 'x402', 'per-order-consent'] },
+  ],
 };
+const openDesc = 'Open shopping agent run by the operator of the Ikäraja testnet demo. It acts for any person who signs consent to one exact order with their own Concordium wallet; that person proves their age from their own wallet, and the agent pays from its own wallet. Before it pays any store it checks the store agent badge on the Concordium Agent Registry.';
 for (const [slug, a] of Object.entries(agents)) {
+  if (ONLY && !ONLY.includes(slug)) continue;
   if (a.metadata_hash && !process.env.FORCE) { console.log('skip', slug); continue; }
-  const isStore = slug === 'store';
+  const isStore = slug === 'store', isOpen = slug === 'shopper-open';
   const card = await mcpCall('build_agent_card', {
     name: a.name,
-    description: isStore ? desc.store : 'Shopping agent acting for ' + persona[slug] + ', a testnet persona identified by the Concordium testnet identity provider. Before it pays any store it checks the store agent badge on the Concordium Agent Registry, asks ' + persona[slug] + ' to consent to the exact basket, proves age with a zero-knowledge proof and pays over x402.',
+    description: isStore ? desc.store : isOpen ? openDesc : 'Shopping agent acting for ' + persona[slug] + ', a testnet persona identified by the Concordium testnet identity provider. Before it pays any store it checks the store agent badge on the Concordium Agent Registry, asks ' + persona[slug] + ' to consent to the exact basket, proves age with a zero-knowledge proof and pays over x402.',
     agent_uri: a.agent_uri, owner_account: a.owner, token_id: a.token_id,
-    skills: isStore ? skills.store : skills.shopper, provider, documentation_url: BASE + '/about',
+    skills: isStore ? skills.store : isOpen ? skills.open : skills.shopper, provider, documentation_url: BASE + '/about',
   });
-  const bytes = Buffer.from(card.agent_card_json, 'utf8');
+  let json = card.agent_card_json;
+  if (isStore) {
+    // The store answers A2A JSON-RPC (message/send) at its own endpoint; the card URL stays the registered agent_uri.
+    const c = JSON.parse(json);
+    Object.assign(c, { url: BASE + '/a2a/store', preferredTransport: 'JSONRPC', protocolVersion: '0.3.0' });
+    json = JSON.stringify(c, null, 2);
+  } else if (JSON.parse(json).metadata_hash_hex) throw new Error('unexpected');
+  const bytes = Buffer.from(json, 'utf8');
   const hash = crypto.createHash('sha256').update(bytes).digest('hex');
-  if (hash !== card.metadata_hash_hex) throw new Error('hash mismatch ' + slug);
+  if (!isStore && hash !== card.metadata_hash_hex) throw new Error('hash mismatch ' + slug);
   fs.writeFileSync('public/agents/' + slug + '.json', bytes);
+  // The impostor is a byte-for-byte copy of the store card on another URL.
+  if (isStore) fs.writeFileSync('public/agents/impostor-store.json', bytes);
   const b = await mcpCall('build_set_agent_uri', { token_id: a.token_id, metadata_hash_hex: hash, sender: a.owner });
   const h = await updateContract(a.owner, signerFor(a.idx, 0), { index: b.contract_address.index, receiveName: b.receive_name, parameterHex: b.parameter_hex, energy: b.suggested_energy || 30000 });
   await waitFinal(h);
