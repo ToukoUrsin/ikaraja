@@ -1,5 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const EXP = 'https://ccdexplorer.io/testnet';
 const txLink = (h, label) => h ? '<a href="' + EXP + '/transaction/' + esc(h) + '" target="_blank" rel="noopener">' + esc(label || h.slice(0, 10) + '…' + h.slice(-6)) + '</a>' : '';
 const acctLink = (a) => a ? '<a href="' + EXP + '/account/' + esc(a) + '" target="_blank" rel="noopener">' + esc(a.slice(0, 6) + '…' + a.slice(-4)) + '</a>' : '';
@@ -32,7 +33,7 @@ async function init() {
   const c = state.catalogue;
   if (c && c.total) $('#fact').innerHTML = '<strong>' + c.age20.toLocaleString('en') + '</strong> of <strong>' + c.total.toLocaleString('en') + '</strong> real Alko products are over 22% ABV, so Finnish law sets the age limit at 20, not 18. A flat "18+" gate sells all of them to 18- and 19-year-olds.';
   const h = state.numbers?.headline;
-  if (h) { const f2 = $('#fact2'); f2.hidden = false; f2.innerHTML = 'Measured live on testnet: Ikäraja handles <strong>' + h.ikaraja_correct + ' of ' + h.scenarios + '</strong> age and attack scenarios; the naive baseline, run on the same inputs, <strong>' + h.baseline_correct + ' of ' + h.scenarios + '</strong>. Try any of them below. <a href="https://github.com/ToukoUrsin/ikaraja/blob/main/numbers.json">Results</a>'; }
+  if (h) { const f2 = $('#fact2'); f2.hidden = false; f2.innerHTML = 'Measured live on testnet: Ikäraja handles <strong>' + h.ikaraja_correct + ' of ' + h.scenarios + '</strong> age and attack scenarios' + (h.repeats_per_scenario > 1 ? ' (each run ' + h.repeats_per_scenario + ' times, every run counted)' : '') + '; the naive baseline, run on the same inputs, <strong>' + h.baseline_correct + ' of ' + h.scenarios + '</strong>. Try any of them below. <a href="https://github.com/ToukoUrsin/ikaraja/blob/main/numbers.json">Results</a>'; }
   $('#links').innerHTML = 'On chain: store agent ' + acctLink(state.store.account) + ' (badge ' + esc(state.store.badge) + ', <a href="' + esc(state.store.card) + '" target="_blank" rel="noopener">A2A card</a>), fee sponsor ' + acctLink(state.store.sponsor) + ', open shopping agent ' + acctLink(state.open_agent?.account) + ' (<a href="' + esc(state.open_agent?.card) + '" target="_blank" rel="noopener">card</a>).';
   $('#runForm').addEventListener('submit', submit);
   $('#ask').value = sessionStorage.getItem('ask') || '';
@@ -72,7 +73,7 @@ async function submit(e) {
     const body = { persona: persona.id, text, store: f.get('store'), mode: f.get('mode'), attack: f.get('attack') || null, force: $('#force').checked, client_key: crypto.randomUUID?.() || String(Math.random()) };
     if (persona.id === 'wallet') {
       const api = await findWallet();
-      if (!api) throw new Error('No Concordium Wallet found in this browser. Install it, set it to testnet, then reload.');
+      if (!api) throw new Error('No Concordium Wallet found in this browser. To use your own: install Concordium Wallet for Chrome, switch it to Testnet, create an identity with Concordium\'s testnet identity provider and an account, then reload. The open agent pays, so your account needs no CCD.');
       body.account = await api.connect().catch((x) => { throw new Error('Your wallet did not connect: ' + (x?.message || x)); });
       if (!body.account) throw new Error('Your wallet did not share an account. Open it, pick a testnet account and try again.');
     }
@@ -115,7 +116,7 @@ async function follow(id, again = false) {
     es.close();
     // A dropped stream (phone switching networks, a proxy timeout) reconnects by itself: the server replays the run from the start.
     fetch('/api/runs/' + id).then((r) => {
-      if (r.status === 404) { setBusy(false); clearPending(); add('bad', 'This run is gone', '<p>The demo server restarted or the run is over an hour old. Start a new one above.</p>'); }
+      if (r.status === 404) { setBusy(false); clearPending(); $('#logTitle').textContent = 'Run not found'; add('bad', 'This run is gone', '<p>The demo server restarted or the run is over an hour old. Start a new one above.</p>'); }
       else if (retries++ < 8) setTimeout(() => follow(id, true), Math.min(1000 * retries, 5000));
       else { setBusy(false); clearPending(); add('bad', 'Connection lost', '<p>Reload the page to pick the run up again.</p>'); }
     }, () => (retries++ < 8 ? setTimeout(() => follow(id, true), Math.min(1000 * retries, 5000)) : null));
@@ -147,7 +148,7 @@ function render(ev, runId, seen) {
   const who = ev.wallet || persona?.id === 'wallet' ? 'your wallet' : esc(persona?.name || 'the buyer');
   if (k === 'plan') {
     add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.</p>' +
-      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>' + (ev.unmatched?.length ? '<p class="meta">Not found in the Alko catalogue, left out: ' + ev.unmatched.map(esc).join(', ') + '.</p>' : '') + (ev.capped?.length ? '<p class="meta">At most 12 of one item per order: ' + ev.capped.map(esc).join(', ') + ' capped at 12.</p>' : '') + (ev.budget ? '<p class="meta">Your budget: ' + eur(ev.budget) + '.</p>' : ''), ev.ms);
+      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l' + (p.label && !fold(p.name).includes(fold(p.label)) ? ' · for “' + esc(p.label) + '”' : '') + '</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>' + (ev.unmatched?.length ? '<p class="meta">Not found in the Alko catalogue, left out: ' + ev.unmatched.map(esc).join(', ') + '.</p>' : '') + (ev.capped?.length ? '<p class="meta">At most 12 of one item per order: ' + ev.capped.map(esc).join(', ') + ' capped at 12.</p>' : '') + (ev.budget ? '<p class="meta">Your budget: ' + eur(ev.budget) + '.</p>' : ''), ev.ms);
     pending('Checking the store agent\'s badge');
   } else if (k === 'verify_store') {
     add(ev.ok ? '' : 'bad', ev.mode === 'naive' ? (ev.ok ? 'Naive check: the card has a badge' : 'Naive check failed') : ev.ok ? 'Store agent is the real Kellari' : 'Store agent failed the badge check', checks(ev.checks), ev.ms);

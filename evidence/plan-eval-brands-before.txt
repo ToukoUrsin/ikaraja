@@ -1,0 +1,18 @@
+Brand set against the deployed app before the brand fix (commit 06231b7), 2026-12-02T21:43:54.755Z
+ok   b a bottle of Jägermeister
+FAIL b a bottle of Minttu  <- picked Minttu Twist Karamel
+FAIL b Aperol for spritz  <- picked Glitter Spritz Aperitivo
+FAIL b six original long drinks  <- picked Original Long Drink Light Grapefruit tölkki
+FAIL b one Jägermeister 0.5 l  <- picked Jägermeister Orange
+ok   b a bottle of Koskenkorva
+ok   b two Lapin Kulta
+ok   b a Baileys
+ok   b Bombay Sapphire gin
+ok   b Moët champagne
+ok   b Captain Morgan spiced rum
+ok   b Absolut vodka
+FAIL b a bottle of Hennessy  <- picked Hienoa Cognac VS muovipullo
+ok   b a bottle of Jaloviina
+ok   b Karhu beer, six cans
+ok   b Smirnoff
+tuned 0/0, held out 0/0, brands 11/16

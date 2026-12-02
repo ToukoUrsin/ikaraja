@@ -105,9 +105,10 @@ export function createStore({ baseUrl, naive = false }) {
     } else {
       const buyer = await verifyAgentCard(buyer_card_url); lap('buyer_badge_ms');
       buyerChecks = buyer.checks;
-      if (!buyer.ok || buyer.badge !== order.buyer) return no(403, buyer.ok ? 'the buyer card is a different agent than the order names' : 'buyer agent badge not valid', { checks: buyer.checks });
+      if (!buyer.ok) return no(403, 'buyer agent badge not valid', { checks: buyer.checks });
+      if (buyer.badge !== order.buyer) return no(403, 'the buyer card is a different agent than the order names', { checks: [...buyer.checks, { name: 'Card belongs to the agent this order names', ok: false, detail: 'card: ' + buyer.badge + ', order: ' + order.buyer }] });
       // A personal agent acts only for its owner. An agent whose registered card declares per-order consent acts for whoever signs.
-      if (consent.account !== buyer.owner && !buyer.delegated) return no(403, 'consent is not signed by the account that owns this personal agent');
+      if (consent.account !== buyer.owner && !buyer.delegated) return no(403, 'consent is not signed by the account that owns this personal agent', { checks: [...buyer.checks, { name: 'Consent signed by the agent owner', ok: false, detail: 'signed by ' + consent.account + ', owner ' + buyer.owner }] });
       let info;
       try { info = await grpc.getAccountInfo(AccountAddress.fromBase58(consent.account)); } catch { return no(403, 'the consenting account is not on Concordium testnet'); }
       const okSig = await verifyMessageSignature(consentMessage(order, hash), consent.signature, info).catch(() => false); lap('consent_ms');

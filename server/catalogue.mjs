@@ -22,13 +22,32 @@ export const products = raw.rows.map(([id, name, abv, price, volume, main, group
 export const byId = new Map(products.map((p) => [p.id, p]));
 export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))];
 
+// Brand words lead product names ("Jägermeister", "Minttu", "Koskenkorva"); descriptors do not ("dark", "dry", "red").
+// A word is a brand word when it is not a category word and at least 30% of the names that hold it start with it.
+const PACK = new Set(['tolkki', 'muovipullo', 'pullo', 'pack', 'pkt', 'lasipullo', 'hanapakkaus', 'pussi', 'box', 'x']);
+const baseName = (p) => p.nameWords.filter((w) => !PACK.has(w) && !/^\d+(pack|pk)?$/.test(w));
+const inName = {}, leads = {}, family = {};
+const catWords = new Set();
+for (const p of products) {
+  for (const w of new Set(p.nameWords)) inName[w] = (inName[w] || 0) + 1;
+  leads[p.nameWords[0]] = (leads[p.nameWords[0]] || 0) + 1;
+  const b = baseName(p).join(' '); family[b] = (family[b] || 0) + 1;
+  for (const w of norm(p.group + ' ' + p.main).split(/[^a-z0-9]+/)) if (w) catWords.add(w);
+}
+const isCategory = (t) => [...catWords].some((c) => c.startsWith(t) || (c.length >= 5 && t.startsWith(c)));
+export const brandTerms = (s) => [...new Set(words(s))].filter((t) => t.length >= 4 && (leads[t] || 0) / (inName[t] || 1) >= 0.3 && !isCategory(t));
+// does this product carry the brand the person named?
+export const hasBrand = (p, brands) => !brands.length || brands.some((b) => p.nameWords.includes(b));
+
 const NON_DRINK = new Set(['lahjapakkaaminen', 'ostospakkaaminen', 'juomatarvikkeet']);
 // also: the item as the user named it (e.g. "Minttu peppermint"). Its words break ties toward the product they asked for,
 // so "minttu" picks Minttu Peppermint, not the cheapest Minttu flavour.
-export function search(query, { group, limit = 8, maxPrice, also, single = false } = {}) {
+export function search(query, { group, limit = 8, maxPrice, also, single = false, cheap = false } = {}) {
   const strict = rank(query, group, maxPrice, false, also, single);
   // A group can hold only miniatures (Alko's "viskit"); then look in sibling groups too ("mallasviskit", "blended-viskit").
-  const best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also, single) : strict;
+  let best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true, also, single) : strict;
+  // cheap: the person gave a budget, so take the cheapest of the near-best matches
+  if (cheap && best.length) { const top = best[0][0]; best = best.filter((x) => x[0] >= top - 1).sort((a, b) => a[1].price - b[1].price); }
   return best.slice(0, limit).map((x) => x[1]);
 }
 
@@ -69,7 +88,14 @@ function rank(query, group, maxPrice, broad, also, single) {
     if (!g && NON_DRINK.has(p.group)) continue;
     scored.push([s, p]);
   }
-  scored.sort((a, b) => b[0] - a[0] || a[1].price - b[1].price);
+  // A named brand ("a bottle of Minttu") means the brand's own product: the closest name (fewest words the person did not say),
+  // then the one Alko stocks in the most sizes (the flagship), then price. Generic requests ("a gin") stay cheapest-first.
+  const said = new Set([...terms, ...extra]);
+  if (terms.some((t) => brandTerms(t).length) || extra.some((t) => brandTerms(t).length)) {
+    const left = (p) => baseName(p).filter((w) => !said.has(w) && ![...said].some((t) => w.startsWith(t))).length;
+    const lead = (p) => (said.has(p.nameWords[0]) ? 0 : 1); // "Minttu" means Minttu's own bottle, not "Koskenkorva Minttu"
+    scored.sort((a, b) => b[0] - a[0] || lead(a[1]) - lead(b[1]) || left(a[1]) - left(b[1]) || family[baseName(b[1]).join(' ')] - family[baseName(a[1]).join(' ')] || a[1].price - b[1].price);
+  } else scored.sort((a, b) => b[0] - a[0] || a[1].price - b[1].price);
   return scored;
 }
 

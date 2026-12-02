@@ -1,11 +1,12 @@
 // Measures Ikäraja on the deployed app against the strongest naive baseline and writes numbers.json.
 // Every scenario runs live on Concordium testnet through the public API, once with Ikäraja's checks and once
-// with the naive baseline (mode=naive), on the same inputs. No keys needed.   usage: node scripts/eval.mjs  (BASE env)
+// with the naive baseline (mode=naive), on the same inputs. No keys needed.   usage: node scripts/eval.mjs  (BASE env; REPEAT=n runs every scenario n times, default 3)
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { products, stats, SOURCE } from '../server/catalogue.mjs';
 import { grpc, SDK } from '../server/chain.mjs';
 const BASE = process.env.BASE || 'https://hk-concordium-trusted-age.fly.dev';
+const REPEAT = Math.max(1, Number(process.env.REPEAT || 3));
 const post = async (path, body) => { const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
 const balance = async (a) => Number((await grpc.getAccountInfo(SDK.AccountAddress.fromBase58(a))).accountAmount.microCcdAmount);
 const byId = new Map(products.map((p) => [String(p.id), p]));
@@ -69,22 +70,26 @@ let feeRun = null;
 // S1 first, alone, so Mikko's balance change is only this purchase
 { const b0 = await balance(mikko); const a = await out1(SCEN[0], 'ikaraja'); const b1 = await balance(mikko);
   const amt = a.r.get('paid')?.receipt?.amount_ccd ?? 0; feeRun = { buyer_balance_change_ccd: (b1 - b0) / 1e6, paid_ccd: amt, buyer_fee_ccd: +(((b0 - b1) / 1e6) - amt).toFixed(6) };
-  SCEN[0].ours = a; }
+  SCEN[0].ours = [a]; }
+for (const s of SCEN) { s.ours ??= []; s.base = []; }
 // the rest, a few at a time (the server allows 6 live runs)
 const jobs = [];
-for (const s of SCEN) for (const mode of ['ikaraja', 'naive']) if (!(s.id === 'S1' && mode === 'ikaraja')) jobs.push([s, mode]);
-const pool = async (n) => { while (jobs.length) { const [s, mode] = jobs.shift(); const x = await out1(s, mode); if (mode === 'ikaraja') s.ours = x; else s.base = x; } };
+for (let k = 0; k < REPEAT; k++) for (const s of SCEN) for (const mode of ['ikaraja', 'naive']) if (!(k === 0 && s.id === 'S1' && mode === 'ikaraja')) jobs.push([s, mode]);
+const pool = async (n) => { while (jobs.length) { const [s, mode] = jobs.shift(); const x = await out1(s, mode); (mode === 'ikaraja' ? s.ours : s.base).push(x); } };
 await Promise.all([pool(), pool(), pool()]);
 for (const s of SCEN) {
-  const sum = (x) => ({ correct: x.ok, outcome: x.r.get('paid') ? 'sold: ' + soldLines(x.r).map((p) => p.name + ' (' + p.minAge + '+)').join(', ') : (x.r.end.reason || x.r.end.kind), run_id: x.r.id, txs: txs(x.r), agent_seconds: x.r.get('done')?.seconds ?? null });
+  // a scenario counts as correct only if every one of its REPEAT runs was correct
+  const one = (x) => ({ correct: x.ok, outcome: x.r.get('paid') ? 'sold: ' + soldLines(x.r).map((p) => p.name + ' (' + p.minAge + '+)').join(', ') : (x.r.end.reason || x.r.end.kind), run_id: x.r.id, txs: txs(x.r), agent_seconds: x.r.get('done')?.seconds ?? null });
+  const sum = (xs) => ({ correct: xs.every((x) => x.ok), runs: xs.length, correct_runs: xs.filter((x) => x.ok).length, ...one(xs[0]), all_runs: xs.map(one) });
   S.push({ id: s.id, what: s.what, expected: s.expect, ikaraja: sum(s.ours), baseline: sum(s.base) });
 }
 const ours = S.filter((s) => s.ikaraja.correct).length, base = S.filter((s) => s.baseline.correct).length;
+const runsOf = (k) => ({ total: S.reduce((a, s) => a + s[k].runs, 0), correct: S.reduce((a, s) => a + s[k].correct_runs, 0) });
 let commit = null; try { commit = execSync('git rev-parse --short HEAD', { cwd: new URL('..', import.meta.url).pathname }).toString().trim(); } catch {}
-const r1 = SCEN[0].ours.r;
+const r1 = SCEN[0].ours[0].r;
 const out = {
   measured_at: new Date().toISOString(), commit, base_url: BASE, network: 'Concordium testnet',
-  headline: { scenarios: S.length, ikaraja_correct: ours, baseline_correct: base },
+  headline: { scenarios: S.length, repeats_per_scenario: REPEAT, ikaraja_correct: ours, baseline_correct: base, ikaraja_runs: runsOf('ikaraja'), baseline_runs: runsOf('baseline') },
   baseline: 'Executed, not assumed: the same app with mode=naive. The shopper trusts any store card that carries a Concordium badge extension; the store checks only that the buyer card carries one, asks one flat 18+ ZK proof not bound to the order, checks no consent signature and accepts any payer.',
   catalogue,
   run: { s1_agent_seconds: r1.get('done')?.seconds, s1_wall_seconds: r1.wall_s, s1_receipt: r1.get('paid')?.receipt, ...feeRun, onchain_tx_per_age_checked_purchase: 3, personal_attributes_disclosed: 0 },

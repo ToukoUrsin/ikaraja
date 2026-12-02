@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { plan } from './llm.mjs';
 export { plan };
-import { search, byId as products, publicProduct } from './catalogue.mjs';
+import { search, byId as products, publicProduct, brandTerms, hasBrand } from './catalogue.mjs';
 import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { canProve, prove, signConsent, payX402, lockAccount, byId as personas, OPERATOR } from './wallet.mjs';
 import { consentMessage, orderHash } from './store.mjs';
@@ -42,18 +42,32 @@ export function matchPlan(pl) {
     const single = it.qty > 1;
     if (leftOut.has(norm(it.label))) continue; // the planner both planned it and left it out: leave it out
     const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined };
-    // The planner's group is the strongest signal ("alcohol-free sparkling" must stay alcohol-free), so stay inside it first:
-    // (query, group), then (the user's words, group), then the group's best normal product; only then drop the group.
-    const hit = search(it.query, { ...o, group: it.group, also: it.label })[0]
-      || (it.group ? search(it.label, { ...o, group: it.group })[0] : null)
-      || (it.group && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
-      || (!it.group ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
-    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty }); else unmatched.push(it.label);
+    // A named brand must be the brand: "Jägermeister" may never become another bitter (that can also move the order to a
+    // lower age limit). Candidates without the brand are skipped, and if the catalogue has none, the item is left out.
+    const brands = brandTerms(it.label + ' ' + (it.query || ''));
+    const ok = (p) => (p && hasBrand(p, brands) ? p : null);
+    // The planner's group is the strongest signal for generic asks ("alcohol-free sparkling" must stay alcohol-free), so stay
+    // inside it first: (query, group), then (the user's words, group), then the group's best normal product; only then drop the group.
+    // A brand is searched across all groups before the group fallback (Alko files Aperol under "ready to drink").
+    const hit = ok(search(it.query, { ...o, group: it.group, also: it.label })[0])
+      || (it.group ? ok(search(it.label, { ...o, group: it.group })[0]) : null)
+      || (brands.length ? ok(search(it.label + ' ' + (it.query || ''), o)[0]) : null)
+      || (it.group && !brands.length && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
+      || (!it.group && !brands.length ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
+    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty, it, brands }); else unmatched.push(it.label);
   }
+  // A budget was given and the basket is over it: swap generic items for the cheapest of their near-best matches.
+  const budget0 = Number(pl.budget_eur) || null;
+  const total = () => lines.reduce((s, l) => s + products.get(l.id).price * l.qty, 0);
+  if (budget0 && total() > budget0) for (const l of lines) {
+    if (l.brands.length) continue;
+    const c = search(l.it.query || l.label, { limit: 1, single: l.qty > 1, group: l.it.group, also: l.label, cheap: true })[0];
+    if (c && c.price < products.get(l.id).price) l.id = c.id;
+  }
+  for (const l of lines) { delete l.it; delete l.brands; }
   unmatched.push(...(pl.left_out || []));
   const capped = pl.items.filter((i) => i.capped).map((i) => i.label);
-  const budget = Number(pl.budget_eur) || null;
-  return { lines, unmatched, capped, budget };
+  return { lines, unmatched, capped, budget: budget0 };
 }
 
 export async function runShopper({ text, persona = null, account = null, mode = 'ikaraja', attack = null, storeCardUrl, baseUrl, emit, waitHuman, force = false }) {
