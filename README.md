@@ -22,7 +22,7 @@ Why the 18/20 split matters: **2,059 of 11,650** products in Alko's public produ
 | S8 someone else pays for Aino's order | store refuses | accepted |
 | S9 buyer agent card that is not its registered card | store refuses | accepted |
 
-Other measured facts (same run): buyer pays **0 CCD** in fees (balance drop equals the price; the store's sponsor pays), **0** personal attributes disclosed to the store (only the statement "born on or before date X"), **3** transactions per age-checked purchase (proof request, payment, audit record). A full purchase takes about 20 to 55 s on testnet, almost all of it waiting for finality.
+Other measured facts (same run): buyer pays **0 CCD** in fees (balance drop equals the price; the store's sponsor pays), **0** personal attributes disclosed to the store (only the statement "born on or before date X"), **3** transactions per age-checked purchase (proof request, payment, audit record). In this run Mikko's purchase took 15 s and Aino's 26 s from request to receipt; across our runs a purchase took 15 to 55 s, almost all of it waiting for finality.
 
 Reproduce: create your own testnet identities and accounts (`scripts/setup/`), register agents (`scripts/register-agents.mjs`, `scripts/build-cards.mjs`), deploy, then `CCD_TESTNET_OWNER_MNEMONIC=... node scripts/eval.mjs` (set `BASE` to your URL). `node scripts/e2e.mjs mikko "two ciders and a gin"` runs one purchase through the public API.
 
@@ -64,7 +64,7 @@ Limit: from 3 Jan 2027 the person receiving a delivery must also show the courie
 
 ## Limits and findings
 
-- **Testnet speed:** each on-chain step waits for finality; one purchase takes 20 to 55 s.
+- **Testnet speed:** each on-chain step waits for finality; one purchase takes 15 to 55 s.
 - **SDK finding:** in `@concordium/web-sdk` 12.1.0, `VerificationAuditRecordV1.createChecked` calls its async `compareContexts` without awaiting it (`lib/esm/wasm/VerifiablePresentationV1/audit-record.js`, line 270). A presentation made for one request therefore passes against another, and the rejected promise surfaces as an unhandled rejection. The store compares the given context items and the anchor block hash itself (`sameContext` in `server/store.mjs`); scenario S7 tests it.
 - The public testnet gRPC node sometimes answers HTTP 502; client calls are retried.
 - Personas and keys for the demo live on the server; this is a testnet demo, not a custody design.

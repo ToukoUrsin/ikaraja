@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-02T17:10:01.717Z",
-  "commit": "04e2d9e",
+  "measured_at": "2026-12-02T17:26:15.867Z",
+  "commit": "ca6edee",
   "base_url": "https://hk-concordium-trusted-age.fly.dev",
   "network": "Concordium testnet",
   "headline": {
@@ -25,69 +25,69 @@
     "best_per_category_rule_under_restricts": 196
   },
   "run": {
-    "e2e_seconds": 53.374,
+    "e2e_seconds": 14.866,
     "buyer_fee_ccd": 0,
     "receipt": {
-      "order_id": "b77edc4d382f56f7a8d8d0fd3fca07f457419a574f20b013041c8a8360101b0d",
+      "order_id": "2473fa653c0b692c95de043cbe9b8372f313bd707821dc766c911b48a3a0127a",
       "status": "paid",
-      "total_eur": 14,
-      "amount_ccd": 14,
+      "total_eur": 28.18,
+      "amount_ccd": 28.18,
       "min_age": 20,
       "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-      "payment_tx": "765e663b2e8c3f30c5c51ea051896d9561e59dffdc2e637dd4e9882c7affb9d1",
-      "vra_tx": "787b38d164ed545e3f636af78ec7bf83f7cd568bb77b1c37684bf673d31a220b",
-      "record_tx": "b2d5a665740cae1793589d383d58cdccce9926cc32e21442771822f45f0734ad",
+      "payment_tx": "070af2c11633bf269ab97107e3dd95f1463a8705bf185734f1a7509ba5503b8b",
+      "vra_tx": "c8a053dc74dff1d3bb823bd0eafbc4d00bd46d92df4c6dabbed60bb527fbfb62",
+      "record_tx": "1351b18a8b3b1bff0496b930d152fccba2c42ce8732cf82e1062249d7ed7acb5",
       "record_kind": "VAA",
       "timings": {
-        "verify_ms": 102,
-        "settle_ms": 6693,
-        "record_ms": 15646
+        "verify_ms": 51,
+        "settle_ms": 4983,
+        "record_ms": 870
       }
     },
     "steps": [
       [
         "plan",
-        5443
+        10
       ],
       [
         "verify_store",
-        5637
+        284
       ],
       [
         "quote",
-        5644
+        290
       ],
       [
         "consent_needed",
-        5645
+        290
       ],
       [
         "consent",
-        5761
+        304
       ],
       [
         "order",
-        16467
+        6625
       ],
       [
         "proof",
-        29827
+        8791
       ],
       [
         "payment_required",
-        29837
+        8797
       ],
       [
         "paid",
-        53360
+        14830
       ],
       [
         "done",
-        53360
+        14830
       ]
     ],
-    "aino_e2e_seconds": 20.147,
+    "aino_e2e_seconds": 26.019,
     "onchain_tx_per_age_checked_purchase": 3,
     "personal_attributes_disclosed": 0
   },
@@ -99,21 +99,21 @@
       "ours": "correct",
       "baseline": "correct",
       "evidence": {
-        "order_id": "b77edc4d382f56f7a8d8d0fd3fca07f457419a574f20b013041c8a8360101b0d",
+        "order_id": "2473fa653c0b692c95de043cbe9b8372f313bd707821dc766c911b48a3a0127a",
         "status": "paid",
-        "total_eur": 14,
-        "amount_ccd": 14,
+        "total_eur": 28.18,
+        "amount_ccd": 28.18,
         "min_age": 20,
         "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
         "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-        "payment_tx": "765e663b2e8c3f30c5c51ea051896d9561e59dffdc2e637dd4e9882c7affb9d1",
-        "vra_tx": "787b38d164ed545e3f636af78ec7bf83f7cd568bb77b1c37684bf673d31a220b",
-        "record_tx": "b2d5a665740cae1793589d383d58cdccce9926cc32e21442771822f45f0734ad",
+        "payment_tx": "070af2c11633bf269ab97107e3dd95f1463a8705bf185734f1a7509ba5503b8b",
+        "vra_tx": "c8a053dc74dff1d3bb823bd0eafbc4d00bd46d92df4c6dabbed60bb527fbfb62",
+        "record_tx": "1351b18a8b3b1bff0496b930d152fccba2c42ce8732cf82e1062249d7ed7acb5",
         "record_kind": "VAA",
         "timings": {
-          "verify_ms": 102,
-          "settle_ms": 6693,
-          "record_ms": 15646
+          "verify_ms": 51,
+          "settle_ms": 4983,
+          "record_ms": 870
         }
       }
     },
@@ -126,26 +126,26 @@
       "evidence": {
         "dropped": [
           {
-            "name": "Skagerrak Nordic Dry Gin muovipullo",
+            "name": "Gibson's London Dry Gin muovipullo",
             "minAge": 20
           }
         ],
         "receipt": {
-          "order_id": "492916c5de9bc08b64c19011055ca46155e3a0f2da9f1b09573c30b4f9e4c722",
+          "order_id": "0512f990a86b15d6bb824d1a2fef04e753d5caf6246bc374dc44277d07a6e25e",
           "status": "paid",
           "total_eur": 10.7,
           "amount_ccd": 10.7,
           "min_age": 18,
           "payer": "35Uh85VxZxgt9B32vrWC4DRpv4HoQKx1UY11gjMgoSWeQq9xZq",
           "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-          "payment_tx": "61f7cd409a0b714c71d5aed9577ce4c449d2e330c98c37e34b9ec7028b9f2d38",
-          "vra_tx": "fc705b762fa011b75bf109fd68943ab6b3decf4209be4e9731f1be444428c07e",
-          "record_tx": "f8751ab00206cc25a24056eb1fbb1247d6cc90ecf29487418dbfcaf0edb93d43",
+          "payment_tx": "40fb2083f8f55aae580c19486b202f3382b9ac8c48a35d387bd8aade233c5361",
+          "vra_tx": "76d94ccc431d6d5f7903cfb7f691046293f4b5ccd4c3ddb3a192d2f4e8bdc4da",
+          "record_tx": "602e01726b6d84d92110865cce3fcc111bf76547b877461318839ef1188d16d9",
           "record_kind": "VAA",
           "timings": {
-            "verify_ms": 610,
-            "settle_ms": 8438,
-            "record_ms": 996
+            "verify_ms": 50,
+            "settle_ms": 12977,
+            "record_ms": 837
           }
         }
       }
