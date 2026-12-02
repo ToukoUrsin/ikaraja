@@ -148,7 +148,7 @@ function render(ev, runId, seen) {
       '<table class="lines">' + ev.lines.map((l) => '<tr class="' + (dropped.some((d) => d.name === l.name) ? 'out' : '') + '"><td>' + l.qty + ' × ' + esc(l.name) + ageTag(l.minAge) + '</td><td>' + eur(l.price * l.qty) + '</td></tr>').join('') + '</table>', ev.ms);
   } else if (k === 'consent_needed') {
     const live = !!token;
-    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(ev.name || persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Answered in the page that started this run.</p>') + '</div>', ev.ms);
+    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(ev.name || persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Only the page that started this run can answer this.</p>') + '</div>', ev.ms);
     li.querySelectorAll('.consent button').forEach((b) => b.addEventListener('click', async () => {
       li.querySelectorAll('.consent button').forEach((x) => (x.disabled = true));
       const approve = b.classList.contains('yes');
@@ -183,7 +183,7 @@ function render(ev, runId, seen) {
     };
     li.querySelector('.yes').addEventListener('click', ask);
     li.querySelector('.no').addEventListener('click', () => send({ error: 'declined' }));
-    if (!token) li.querySelector('.btns').outerHTML = '<p class="meta">Answered in the page that started this run.</p>';
+    if (!token) li.querySelector('.btns').outerHTML = '<p class="meta">Only the page that started this run can answer this.</p>';
     answeredLater(seen, ev, li);
   } else if (k === 'proof') {
     $('#steps .step.ask')?.classList.remove('wait', 'ask');
