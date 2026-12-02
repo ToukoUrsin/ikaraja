@@ -86,7 +86,7 @@ function render(ev, runId) {
   clearPending();
   const k = ev.kind;
   if (k === 'plan') {
-    add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords' : 'Planned by the language model') + ' against the Alko catalogue.' + (ev.note ? ' ' + esc(ev.note) : '') + '</p>' +
+    add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.' + (ev.note ? ' ' + esc(ev.note) : '') + '</p>' +
       '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>', ev.ms);
     pending('Checking the store agent\'s badge');
   } else if (k === 'verify_store') {
