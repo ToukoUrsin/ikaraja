@@ -57,14 +57,16 @@ export async function runShopper({ persona, text, storeCardUrl, baseUrl, emit, w
   const or = await fetch(storeApi + '/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ order, buyer_card_url: myCard, consent: { account: persona.account, signature } }) });
   const oj = await or.json();
   if (!or.ok) return step('stop', { reason: 'Store refused the order: ' + oj.error });
-  step('order', { order_id: oj.order_id, min_age: oj.min_age, vra_tx: oj.vra_tx, buyer_checks: oj.buyer_checks });
+  step('order', { order_id: oj.order_id, min_age: oj.min_age, vra_tx: oj.vra_tx, buyer_checks: oj.buyer_checks, timings: oj.timings });
 
   // Prove age in zero knowledge, bound to this order
   if (oj.verification_request) {
+    const tp = Date.now();
     const pres = await prove(persona, oj.verification_request);
+    const prove_ms = Date.now() - tp;
     const pr = await fetch(storeApi + '/orders/' + oj.order_id + '/presentation', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ presentation: pres }) });
     const pj = await pr.json();
-    step('proof', { ok: pr.ok, statement: pj.statement, error: pj.error, bytes: JSON.stringify(pres).length });
+    step('proof', { ok: pr.ok, statement: pj.statement, error: pj.error, bytes: JSON.stringify(pres).length, timings: { prove_ms, ...(pj.timings || {}) } });
     if (!pr.ok) return step('stop', { reason: 'Store rejected the proof: ' + pj.error });
   }
 

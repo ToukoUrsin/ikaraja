@@ -69,10 +69,11 @@ export function storeRouter({ baseUrl }) {
       if (!order.lines?.length || Math.abs(total - order.total_eur) > 0.01) return res.status(409).json({ error: 'total mismatch' });
       const hash = orderHash(order);
       if (orders.has(hash)) return res.status(409).json({ error: 'order already opened', order_id: hash });
-      const buyer = await verifyAgentCard(buyer_card_url);
+      const T0 = Date.now(), tm = {}; const lap = (k) => { tm[k] = Date.now() - T0 - Object.values(tm).reduce((a, b) => a + b, 0); };
+      const buyer = await verifyAgentCard(buyer_card_url); lap('buyer_badge_ms');
       if (!buyer.ok || buyer.badge !== order.buyer) return res.status(403).json({ error: 'buyer agent badge not valid', checks: buyer.checks });
       const info = await grpc.getAccountInfo(AccountAddress.fromBase58(buyer.owner));
-      const okSig = await verifyMessageSignature(consentMessage(order, hash), consent.signature, info);
+      const okSig = await verifyMessageSignature(consentMessage(order, hash), consent.signature, info); lap('consent_ms');
       if (!okSig) return res.status(403).json({ error: 'consent signature does not verify against the agent owner account' });
       const o = { hash, order, minAge, buyer_owner: buyer.owner, buyer_cred: info.accountCredentials[0].value.contents.credId, consent, created: Date.now(), status: minAge ? 'proof_required' : 'payable' };
       if (minAge) {
@@ -83,12 +84,12 @@ export function storeRouter({ baseUrl }) {
           { label: 'ResourceID', context: cardUrl },
           { label: 'ContextString', context: 'order:' + hash },
         ], requested: ['BlockHash'] };
-        const request = await withAccount(STORE.account, () => VerificationRequestV1.createAndAnchor(grpc, { sender: AccountAddress.fromBase58(STORE.account), signer: signerFor(0) }, ctx, claims, { app: 'ikaraja', min_age: minAge }));
-        await waitFinal(request.transactionRef);
+        const request = await withAccount(STORE.account, () => VerificationRequestV1.createAndAnchor(grpc, { sender: AccountAddress.fromBase58(STORE.account), signer: signerFor(0) }, ctx, claims, { app: 'ikaraja', min_age: minAge })); lap('vra_send_ms');
+        await waitFinal(request.transactionRef); lap('vra_final_ms');
         o.request = request; o.vra_tx = txHex(request.transactionRef);
       }
       orders.set(hash, o);
-      res.json({ order_id: hash, min_age: minAge, status: o.status, vra_tx: o.vra_tx || null, verification_request: o.request ? o.request.toJSON() : null, buyer_checks: buyer.checks });
+      res.json({ order_id: hash, min_age: minAge, status: o.status, vra_tx: o.vra_tx || null, verification_request: o.request ? o.request.toJSON() : null, buyer_checks: buyer.checks, timings: tm });
     } catch (e) { console.error(e); res.status(500).json({ error: String(e.message || e) }); }
   });
 
@@ -103,12 +104,14 @@ export function storeRouter({ baseUrl }) {
       if (!subj.endsWith(':cred:' + o.buyer_cred)) return res.status(403).json({ error: 'proof is not from the account that owns the buyer agent' });
       // web-sdk 12.1 createChecked calls its async compareContexts without awaiting it, so a proof made for another
       // order's request still passes. Bind it ourselves: every given context item and the anchor block hash must match.
+      const T0 = Date.now();
       const bind = await sameContext(o.request, pres);
+      const bind_ms = Date.now() - T0;
       if (!bind.ok) { return res.status(403).json({ error: 'proof was made for a different request (' + bind.why + '), not this order.' }); }
       const checked = await VerificationAuditRecordV1.createChecked('ikaraja-' + o.hash.slice(0, 16), o.request, pres, grpc, NETWORK);
       if (checked.type !== 'success') { o.status = 'proof_rejected'; return res.status(403).json({ error: 'the presentation does not prove age ' + o.minAge + '+ for the account that owns the shopper agent (' + (checked.error?.message || 'invalid') + ').' }); }
       o.presentation = pres; o.audit = checked.result; o.status = 'payable';
-      res.json({ ok: true, status: o.status, statement: 'dob ≤ ' + o.request.subjectClaims[0].statements[0].upper + ' (age ≥ ' + o.minAge + ')' });
+      res.json({ ok: true, timings: { bind_ms, check_ms: Date.now() - T0 - bind_ms }, status: o.status, statement: 'dob ≤ ' + o.request.subjectClaims[0].statements[0].upper + ' (age ≥ ' + o.minAge + ')' });
     } catch (e) { console.error(e); res.status(400).json({ error: String(e.message || e) }); }
   });
 
