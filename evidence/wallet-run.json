@@ -1,0 +1,49 @@
+{
+  "measured_at": "2026-12-02T18:52:16.768Z",
+  "base_url": "https://hk-concordium-trusted-age.fly.dev",
+  "what": "A visitor (us) using the real Concordium Browser Wallet 2.12.2 (Chrome extension) on testnet, with an identity from the Concordium testnet identity provider (synthetic attributes we entered on its test form; age 24). Basket: 2 ciders + 1 gin, needs 20+.",
+  "consent_signer": "3DyL1nVohoEhfP93Aki7zBG3Ar8BgT66btNBodyHrXyE47TSmL",
+  "proof": {
+    "ok": true,
+    "statement": "born before 3 Dec 2006, so 20 or older today",
+    "bytes": 3305
+  },
+  "receipt": {
+    "order_id": "8170da8322fc007d49ed682068a2b67f5964cd7cd35a8ddccd078dc834564b84",
+    "status": "paid",
+    "store_mode": "ikaraja",
+    "lines": [
+      {
+        "id": "712944",
+        "qty": 2,
+        "unit_eur": 5.35
+      },
+      {
+        "id": "100095",
+        "qty": 1,
+        "unit_eur": 17.48
+      }
+    ],
+    "total_eur": 28.18,
+    "amount_ccd": 28.18,
+    "min_age": 20,
+    "payer": "4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW",
+    "human": "3DyL1nVohoEhfP93Aki7zBG3Ar8BgT66btNBodyHrXyE47TSmL",
+    "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+    "payment_tx": "d8aecb4d248d3fa88330a9f131420b09e2b8b1e7af218854788967d990cedd78",
+    "vra_tx": "4d5366d7c1490291249af70e180749ac7b02964ca020eaf90420773d879d12e7",
+    "record_tx": "429436c717e2ce7a1fe8d18b226000989efa678c50da21395e9add6853210ec3",
+    "record_kind": "VAA",
+    "timings": {
+      "verify_ms": 67,
+      "settle_ms": 4830,
+      "record_ms": 859
+    }
+  },
+  "done": {
+    "kind": "done",
+    "ms": 62110,
+    "seconds": 13.4,
+    "human_seconds": 48.7
+  }
+}

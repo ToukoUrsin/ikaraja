@@ -21,6 +21,7 @@ h1 em{font-style:normal;color:var(--amber-text)}
 .lede{font-size:19px;color:var(--ink-2);max-width:62ch;margin:0 0 16px}
 .fact{margin:0;padding:14px 0 0;border-top:1px solid var(--line);color:var(--ink-2);max-width:62ch}
 .fact strong{color:var(--ink);font-weight:700}
+.fact+.fact{margin-top:14px}
 .run{padding:8px 0 8px}
 fieldset{border:0;margin:0 0 22px;padding:0}
 legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;padding:0}

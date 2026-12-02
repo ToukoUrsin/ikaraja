@@ -1,0 +1,34 @@
+{
+  "measured_at": "2026-12-02T18:52:36.708Z",
+  "txs": {
+    "payment": {
+      "tx": "d8aecb4d248d3fa88330a9f131420b09e2b8b1e7af218854788967d990cedd78",
+      "energy": 635,
+      "type": "accountTransaction:transfer"
+    },
+    "age_request": {
+      "tx": "4d5366d7c1490291249af70e180749ac7b02964ca020eaf90420773d879d12e7",
+      "energy": 553,
+      "type": "accountTransaction:registerData"
+    },
+    "audit_record": {
+      "tx": "429436c717e2ce7a1fe8d18b226000989efa678c50da21395e9add6853210ec3",
+      "energy": 690,
+      "type": "accountTransaction:registerData"
+    }
+  },
+  "testnet": {
+    "euro_per_energy": 0.00002,
+    "microccd_per_euro": 419334340.3328082,
+    "sale_energy": 1878,
+    "sale_cost_eur": 0.03756,
+    "sale_cost_ccd": 15.750198
+  },
+  "mainnet": {
+    "euro_per_energy": 0.00002,
+    "microccd_per_euro": 419453994.40711206,
+    "sale_energy": 1878,
+    "sale_cost_eur": 0.03756,
+    "sale_cost_ccd": 15.754692
+  }
+}

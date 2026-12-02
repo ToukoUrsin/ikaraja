@@ -31,6 +31,8 @@ async function init() {
   $('#attack').innerHTML = '<option value="">None</option>' + Object.entries(state.attacks || {}).map(([k, v]) => '<option value="' + esc(k) + '">' + esc(v) + '</option>').join('');
   const c = state.catalogue;
   if (c && c.total) $('#fact').innerHTML = '<strong>' + c.age20.toLocaleString('en') + '</strong> of <strong>' + c.total.toLocaleString('en') + '</strong> real Alko products are over 22% ABV, so Finnish law sets the age limit at 20, not 18. A flat "18+" gate sells all of them to 18- and 19-year-olds.';
+  const h = state.numbers?.headline;
+  if (h) { const f2 = $('#fact2'); f2.hidden = false; f2.innerHTML = 'Measured live on testnet: Ikäraja handles <strong>' + h.ikaraja_correct + ' of ' + h.scenarios + '</strong> age and attack scenarios; the naive baseline, run on the same inputs, <strong>' + h.baseline_correct + ' of ' + h.scenarios + '</strong>. Try any of them below. <a href="https://github.com/ToukoUrsin/ikaraja/blob/main/numbers.json">Results</a>'; }
   $('#links').innerHTML = 'On chain: store agent ' + acctLink(state.store.account) + ' (badge ' + esc(state.store.badge) + ', <a href="' + esc(state.store.card) + '" target="_blank" rel="noopener">A2A card</a>), fee sponsor ' + acctLink(state.store.sponsor) + ', open shopping agent ' + acctLink(state.open_agent?.account) + ' (<a href="' + esc(state.open_agent?.card) + '" target="_blank" rel="noopener">card</a>).';
   $('#runForm').addEventListener('submit', submit);
   $('#ask').value = sessionStorage.getItem('ask') || '';
