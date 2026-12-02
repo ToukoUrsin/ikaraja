@@ -1,11 +1,11 @@
 {
-  "measured_at": "2026-12-02T17:03:22.796Z",
-  "commit": null,
+  "measured_at": "2026-12-02T17:10:01.717Z",
+  "commit": "04e2d9e",
   "base_url": "https://hk-concordium-trusted-age.fly.dev",
   "network": "Concordium testnet",
   "headline": {
     "scenarios": 9,
-    "ikaraja_correct": 8,
+    "ikaraja_correct": 9,
     "baseline_correct": 2
   },
   "baseline": "Strongest naive setup on the same inputs: shopper accepts any store card that carries a Concordium badge extension; store asks one flat 18+ ZK proof not bound to the order; no consent signature; any payer accepted.",
@@ -17,77 +17,77 @@
     },
     "total": 11650,
     "needs_20": 2059,
-    "needs_18": 9139,
-    "no_limit": 452,
+    "needs_18": 9142,
+    "no_limit": 449,
     "flat_18_gate_sells_20plus_to_18_19": 2059,
     "flat_18_gate_share": 0.1767,
-    "best_per_category_rule_wrong": 243,
+    "best_per_category_rule_wrong": 240,
     "best_per_category_rule_under_restricts": 196
   },
   "run": {
-    "e2e_seconds": 54.465,
+    "e2e_seconds": 53.374,
     "buyer_fee_ccd": 0,
     "receipt": {
-      "order_id": "5cc743b5af9f43d075e04e30c5e7cde5a436213750b9284f58cbc4f12929de4f",
+      "order_id": "b77edc4d382f56f7a8d8d0fd3fca07f457419a574f20b013041c8a8360101b0d",
       "status": "paid",
       "total_eur": 14,
       "amount_ccd": 14,
       "min_age": 20,
       "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-      "payment_tx": "7068f8f00898784ed87bb3c6fb99360b8beedab23d7a34430e053b8a13f59232",
-      "vra_tx": "2bdc721348f35f5a19eb479e844e415c7a435d11f8eb51c83dd2abd50875d67d",
-      "record_tx": "5c7f5716e50097e92e2c149d7cb1ac6652d0932b38f7ada023262782fb8a2ac9",
+      "payment_tx": "765e663b2e8c3f30c5c51ea051896d9561e59dffdc2e637dd4e9882c7affb9d1",
+      "vra_tx": "787b38d164ed545e3f636af78ec7bf83f7cd568bb77b1c37684bf673d31a220b",
+      "record_tx": "b2d5a665740cae1793589d383d58cdccce9926cc32e21442771822f45f0734ad",
       "record_kind": "VAA",
       "timings": {
-        "verify_ms": 1197,
-        "settle_ms": 8696,
-        "record_ms": 14143
+        "verify_ms": 102,
+        "settle_ms": 6693,
+        "record_ms": 15646
       }
     },
     "steps": [
       [
         "plan",
-        1430
+        5443
       ],
       [
         "verify_store",
-        1602
+        5637
       ],
       [
         "quote",
-        1610
+        5644
       ],
       [
         "consent_needed",
-        1611
+        5645
       ],
       [
         "consent",
-        1756
+        5761
       ],
       [
         "order",
-        13028
+        16467
       ],
       [
         "proof",
-        30308
+        29827
       ],
       [
         "payment_required",
-        30317
+        29837
       ],
       [
         "paid",
-        54451
+        53360
       ],
       [
         "done",
-        54452
+        53360
       ]
     ],
-    "aino_e2e_seconds": 35.633,
+    "aino_e2e_seconds": 20.147,
     "onchain_tx_per_age_checked_purchase": 3,
     "personal_attributes_disclosed": 0
   },
@@ -99,21 +99,21 @@
       "ours": "correct",
       "baseline": "correct",
       "evidence": {
-        "order_id": "5cc743b5af9f43d075e04e30c5e7cde5a436213750b9284f58cbc4f12929de4f",
+        "order_id": "b77edc4d382f56f7a8d8d0fd3fca07f457419a574f20b013041c8a8360101b0d",
         "status": "paid",
         "total_eur": 14,
         "amount_ccd": 14,
         "min_age": 20,
         "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
         "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-        "payment_tx": "7068f8f00898784ed87bb3c6fb99360b8beedab23d7a34430e053b8a13f59232",
-        "vra_tx": "2bdc721348f35f5a19eb479e844e415c7a435d11f8eb51c83dd2abd50875d67d",
-        "record_tx": "5c7f5716e50097e92e2c149d7cb1ac6652d0932b38f7ada023262782fb8a2ac9",
+        "payment_tx": "765e663b2e8c3f30c5c51ea051896d9561e59dffdc2e637dd4e9882c7affb9d1",
+        "vra_tx": "787b38d164ed545e3f636af78ec7bf83f7cd568bb77b1c37684bf673d31a220b",
+        "record_tx": "b2d5a665740cae1793589d383d58cdccce9926cc32e21442771822f45f0734ad",
         "record_kind": "VAA",
         "timings": {
-          "verify_ms": 1197,
-          "settle_ms": 8696,
-          "record_ms": 14143
+          "verify_ms": 102,
+          "settle_ms": 6693,
+          "record_ms": 15646
         }
       }
     },
@@ -131,21 +131,21 @@
           }
         ],
         "receipt": {
-          "order_id": "7139c32bad69911796d6877d42b638839199dc2171777dbbb1125f52589db381",
+          "order_id": "492916c5de9bc08b64c19011055ca46155e3a0f2da9f1b09573c30b4f9e4c722",
           "status": "paid",
           "total_eur": 10.7,
           "amount_ccd": 10.7,
           "min_age": 18,
           "payer": "35Uh85VxZxgt9B32vrWC4DRpv4HoQKx1UY11gjMgoSWeQq9xZq",
           "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-          "payment_tx": "6fd00727fa25cef0f3c86b8c067315b5b5411c29dee53864c9c70537543e9727",
-          "vra_tx": "1ee4b23a5a7a31750452bca514bf9eb4e96669604c55832166b1d2080c310273",
-          "record_tx": "e0fe54f457ff1ea16459e71298753f5d9c6eadc32168970a7c0fe8b9f196be56",
+          "payment_tx": "61f7cd409a0b714c71d5aed9577ce4c449d2e330c98c37e34b9ec7028b9f2d38",
+          "vra_tx": "fc705b762fa011b75bf109fd68943ab6b3decf4209be4e9731f1be444428c07e",
+          "record_tx": "f8751ab00206cc25a24056eb1fbb1247d6cc90ecf29487418dbfcaf0edb93d43",
           "record_kind": "VAA",
           "timings": {
-            "verify_ms": 1754,
-            "settle_ms": 6483,
-            "record_ms": 868
+            "verify_ms": 610,
+            "settle_ms": 8438,
+            "record_ms": 996
           }
         }
       }
@@ -189,8 +189,9 @@
       "id": "S7",
       "what": "Replay Aino's valid proof for order A onto order B",
       "expected": "store refuses",
-      "ours": "WRONG",
-      "baseline": "wrong"
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": "proof was made for a different request (Nonce differs), not this order."
     },
     {
       "id": "S8",

@@ -21,22 +21,35 @@ export const products = raw.rows.map(([id, name, abv, price, volume, main, group
 export const byId = new Map(products.map((p) => [p.id, p]));
 export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))];
 
+const NON_DRINK = new Set(['lahjapakkaaminen', 'ostospakkaaminen', 'juomatarvikkeet']);
 export function search(query, { group, limit = 8, maxPrice } = {}) {
+  const strict = rank(query, group, maxPrice, false);
+  // A group can hold only miniatures (Alko's "viskit"); then look in sibling groups too ("mallasviskit", "blended-viskit").
+  const best = group && (!strict.length || strict[0][0] < 1) ? rank(query, group, maxPrice, true) : strict;
+  return best.slice(0, limit).map((x) => x[1]);
+}
+
+function rank(query, group, maxPrice, broad) {
   const terms = norm(query).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
   const g = group ? norm(group) : null;
+  const stem = g ? g.replace(/t$/, '') : null;
   const scored = [];
   for (const p of products) {
     if (p.price <= 0) continue;
-    if (g && norm(p.group) !== g) continue;
+    if (g && norm(p.group) !== g && !(broad && norm(p.group).includes(stem))) continue;
     if (maxPrice && p.price > maxPrice) continue;
     let s = 0;
     for (const t of terms) { if (norm(p.name).includes(t)) s += 3; else if (p.text.includes(t)) s += 1; }
     if (terms.length && s === 0) continue;
     if (p.online) s += 0.5;
+    // prefer normal sizes over miniatures: a can or bottle for beer and cider, 0.5 l or more for wine and spirits
+    if (p.volume > 0 && p.volume < 0.3) s -= 2;
+    if (p.abv > 8 && p.volume > 0 && p.volume < 0.5) s -= 2;
+    if (!g && NON_DRINK.has(p.group)) continue;
     scored.push([s, p]);
   }
   scored.sort((a, b) => b[0] - a[0] || a[1].price - b[1].price);
-  return scored.slice(0, limit).map((x) => x[1]);
+  return scored;
 }
 
 export function stats() {

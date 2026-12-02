@@ -1,0 +1,95 @@
+{
+ "two ciders and a gin for saturday": {
+  "items": [
+   {
+    "query": "siideri",
+    "group": "siiderit",
+    "qty": 2,
+    "max_price_eur": null,
+    "label": "cider"
+   },
+   {
+    "query": "gini",
+    "group": "ginit",
+    "qty": 1,
+    "max_price_eur": null,
+    "label": "gin"
+   }
+  ],
+  "note": "Added two ciders and one gin for Saturday."
+ },
+ "a bottle of whisky for my dad": {
+  "items": [
+   {
+    "query": "viski",
+    "group": "viskit",
+    "qty": 1,
+    "max_price_eur": null,
+    "label": "whisky for dad"
+   }
+  ],
+  "note": "Selected one bottle of whisky."
+ },
+ "six lagers and a red wine under 15 euros": {
+  "items": [
+   {
+    "query": "lager",
+    "group": "oluet",
+    "qty": 6,
+    "max_price_eur": null,
+    "label": "lager beers"
+   },
+   {
+    "query": "punaviini",
+    "group": "punaviinit",
+    "qty": 1,
+    "max_price_eur": 15,
+    "label": "red wine"
+   }
+  ],
+  "note": "Six lagers and one red wine priced under €15."
+ },
+ "alcohol-free bubbly for a party": {
+  "items": [
+   {
+    "query": "alkoholiton kuohuviini",
+    "group": "alkoholittomat kuohuviinit",
+    "qty": 1,
+    "max_price_eur": null,
+    "label": "Alcohol-free bubbly"
+   }
+  ],
+  "note": "One bottle of alcohol-free sparkling wine for the party."
+ },
+ "two ciders and a gin": {
+  "items": [
+   {
+    "query": "siideri",
+    "group": "siiderit",
+    "qty": 2,
+    "max_price_eur": null,
+    "label": "cider"
+   },
+   {
+    "query": "gin",
+    "group": "ginit",
+    "qty": 1,
+    "max_price_eur": null,
+    "label": "gin"
+   }
+  ],
+  "note": "Selected two ciders and one gin."
+ },
+ "a bottle of vodka": {
+  "items": [
+   {
+    "query": "vodka",
+    "group": "vodka",
+    "qty": 1,
+    "max_price_eur": null,
+    "label": "bottle of vodka"
+   }
+  ],
+  "note": "One bottle of vodka."
+ }
+}
