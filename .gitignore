@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.secret
+secrets/
+private/
+dist/
+.DS_Store
+spike/node_modules/

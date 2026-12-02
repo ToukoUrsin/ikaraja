@@ -1,0 +1,50 @@
+// Real catalogue: Alko's public product list (11,650 products), fetched from alko.fi's public product search on 2026-12-02.
+import fs from 'node:fs';
+const raw = JSON.parse(fs.readFileSync(new URL('../data/catalogue.json', import.meta.url), 'utf8'));
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const SOURCE = { name: 'Alko product list (alko.fi public product search)', fetched_at: raw.fetched_at, url: 'https://www.alko.fi/fi/tuotteet' };
+
+// Finnish Alcohol Act 1102/2017 (Finlex, consolidated text read 2026-12-02): s.3 an alcoholic beverage is a drink with more than
+// 1.2% ABV, a strong one more than 22%; s.37 no retail sale under 18, and no strong drink under 20 (from 3.1.2027 also in delivery).
+export function minAgeFor(abv) {
+  const a = Number(abv) || 0;
+  if (a > 22) return 20;
+  if (a > 1.2) return 18;
+  return 0;
+}
+
+export const products = raw.rows.map(([id, name, abv, price, volume, main, group, country, producer, online, image]) => ({
+  id: String(id), name, abv: Number(abv) || 0, price: Number(price) || 0, volume: Number(volume) || 0,
+  main, group, country, producer, online: !!online, image,
+  minAge: minAgeFor(abv), text: norm([name, group, main, producer, country].join(' ')),
+}));
+export const byId = new Map(products.map((p) => [p.id, p]));
+export const groups = [...new Set(products.map((p) => p.group).filter(Boolean))];
+
+export function search(query, { group, limit = 8, maxPrice } = {}) {
+  const terms = norm(query).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
+  const g = group ? norm(group) : null;
+  const scored = [];
+  for (const p of products) {
+    if (p.price <= 0) continue;
+    if (g && norm(p.group) !== g) continue;
+    if (maxPrice && p.price > maxPrice) continue;
+    let s = 0;
+    for (const t of terms) { if (norm(p.name).includes(t)) s += 3; else if (p.text.includes(t)) s += 1; }
+    if (terms.length && s === 0) continue;
+    if (p.online) s += 0.5;
+    scored.push([s, p]);
+  }
+  scored.sort((a, b) => b[0] - a[0] || a[1].price - b[1].price);
+  return scored.slice(0, limit).map((x) => x[1]);
+}
+
+export function stats() {
+  const total = products.length;
+  const n20 = products.filter((p) => p.minAge === 20).length;
+  const n18 = products.filter((p) => p.minAge === 18).length;
+  const n0 = products.filter((p) => p.minAge === 0).length;
+  return { total, age20: n20, age18: n18, age0: n0 };
+}
+
+export const publicProduct = (p) => p && ({ id: p.id, name: p.name, abv: p.abv, price: p.price, volume: p.volume, group: p.group, country: p.country, minAge: p.minAge, image: p.image, url: 'https://www.alko.fi/fi/tuotteet/' + p.id });

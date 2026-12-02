@@ -1,0 +1,26 @@
+app = "hk-concordium-trusted-age"
+primary_region = "arn"
+
+[build]
+
+[env]
+  PORT = "8080"
+  BASE_URL = "https://hk-concordium-trusted-age.fly.dev"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "3s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

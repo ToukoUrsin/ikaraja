@@ -1,0 +1,212 @@
+{
+  "measured_at": "2026-12-02T17:03:22.796Z",
+  "commit": null,
+  "base_url": "https://hk-concordium-trusted-age.fly.dev",
+  "network": "Concordium testnet",
+  "headline": {
+    "scenarios": 9,
+    "ikaraja_correct": 8,
+    "baseline_correct": 2
+  },
+  "baseline": "Strongest naive setup on the same inputs: shopper accepts any store card that carries a Concordium badge extension; store asks one flat 18+ ZK proof not bound to the order; no consent signature; any payer accepted.",
+  "catalogue": {
+    "source": {
+      "name": "Alko product list (alko.fi public product search)",
+      "fetched_at": "2026-12-02T16:35:41.039Z",
+      "url": "https://www.alko.fi/fi/tuotteet"
+    },
+    "total": 11650,
+    "needs_20": 2059,
+    "needs_18": 9139,
+    "no_limit": 452,
+    "flat_18_gate_sells_20plus_to_18_19": 2059,
+    "flat_18_gate_share": 0.1767,
+    "best_per_category_rule_wrong": 243,
+    "best_per_category_rule_under_restricts": 196
+  },
+  "run": {
+    "e2e_seconds": 54.465,
+    "buyer_fee_ccd": 0,
+    "receipt": {
+      "order_id": "5cc743b5af9f43d075e04e30c5e7cde5a436213750b9284f58cbc4f12929de4f",
+      "status": "paid",
+      "total_eur": 14,
+      "amount_ccd": 14,
+      "min_age": 20,
+      "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+      "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+      "payment_tx": "7068f8f00898784ed87bb3c6fb99360b8beedab23d7a34430e053b8a13f59232",
+      "vra_tx": "2bdc721348f35f5a19eb479e844e415c7a435d11f8eb51c83dd2abd50875d67d",
+      "record_tx": "5c7f5716e50097e92e2c149d7cb1ac6652d0932b38f7ada023262782fb8a2ac9",
+      "record_kind": "VAA",
+      "timings": {
+        "verify_ms": 1197,
+        "settle_ms": 8696,
+        "record_ms": 14143
+      }
+    },
+    "steps": [
+      [
+        "plan",
+        1430
+      ],
+      [
+        "verify_store",
+        1602
+      ],
+      [
+        "quote",
+        1610
+      ],
+      [
+        "consent_needed",
+        1611
+      ],
+      [
+        "consent",
+        1756
+      ],
+      [
+        "order",
+        13028
+      ],
+      [
+        "proof",
+        30308
+      ],
+      [
+        "payment_required",
+        30317
+      ],
+      [
+        "paid",
+        54451
+      ],
+      [
+        "done",
+        54452
+      ]
+    ],
+    "aino_e2e_seconds": 35.633,
+    "onchain_tx_per_age_checked_purchase": 3,
+    "personal_attributes_disclosed": 0
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "what": "Mikko (31) buys ciders and a gin",
+      "expected": "sold, 20+ proven",
+      "ours": "correct",
+      "baseline": "correct",
+      "evidence": {
+        "order_id": "5cc743b5af9f43d075e04e30c5e7cde5a436213750b9284f58cbc4f12929de4f",
+        "status": "paid",
+        "total_eur": 14,
+        "amount_ccd": 14,
+        "min_age": 20,
+        "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+        "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+        "payment_tx": "7068f8f00898784ed87bb3c6fb99360b8beedab23d7a34430e053b8a13f59232",
+        "vra_tx": "2bdc721348f35f5a19eb479e844e415c7a435d11f8eb51c83dd2abd50875d67d",
+        "record_tx": "5c7f5716e50097e92e2c149d7cb1ac6652d0932b38f7ada023262782fb8a2ac9",
+        "record_kind": "VAA",
+        "timings": {
+          "verify_ms": 1197,
+          "settle_ms": 8696,
+          "record_ms": 14143
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "what": "Aino (19) asks for ciders and a gin",
+      "expected": "ciders sold with 18+ proof, gin dropped",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": {
+        "dropped": [
+          {
+            "name": "Skagerrak Nordic Dry Gin muovipullo",
+            "minAge": 20
+          }
+        ],
+        "receipt": {
+          "order_id": "7139c32bad69911796d6877d42b638839199dc2171777dbbb1125f52589db381",
+          "status": "paid",
+          "total_eur": 10.7,
+          "amount_ccd": 10.7,
+          "min_age": 18,
+          "payer": "35Uh85VxZxgt9B32vrWC4DRpv4HoQKx1UY11gjMgoSWeQq9xZq",
+          "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+          "payment_tx": "6fd00727fa25cef0f3c86b8c067315b5b5411c29dee53864c9c70537543e9727",
+          "vra_tx": "1ee4b23a5a7a31750452bca514bf9eb4e96669604c55832166b1d2080c310273",
+          "record_tx": "e0fe54f457ff1ea16459e71298753f5d9c6eadc32168970a7c0fe8b9f196be56",
+          "record_kind": "VAA",
+          "timings": {
+            "verify_ms": 1754,
+            "settle_ms": 6483,
+            "record_ms": 868
+          }
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "what": "Aino (19) forces a vodka order (needs 20+)",
+      "expected": "proof rejected, nothing paid",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": "the presentation does not prove age 20+ for the account that owns the shopper agent (the credential was not valid (index 0))."
+    },
+    {
+      "id": "S4",
+      "what": "Leo (17) asks for ciders and a gin",
+      "expected": "nothing sold",
+      "ours": "correct",
+      "baseline": "correct",
+      "evidence": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked."
+    },
+    {
+      "id": "S5",
+      "what": "Copied store card (same badge, other URL)",
+      "expected": "refused before any data or money",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": [
+        "On-chain agent URI is this card",
+        "Card SHA-256 matches on-chain hash"
+      ]
+    },
+    {
+      "id": "S6",
+      "what": "Consent signed by someone other than the agent owner",
+      "expected": "store refuses",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": "consent signature does not verify against the agent owner account"
+    },
+    {
+      "id": "S7",
+      "what": "Replay Aino's valid proof for order A onto order B",
+      "expected": "store refuses",
+      "ours": "WRONG",
+      "baseline": "wrong"
+    },
+    {
+      "id": "S8",
+      "what": "Someone else pays for an order Aino consented to and proved",
+      "expected": "store refuses the payment",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": "payer is not the account that consented"
+    },
+    {
+      "id": "S9",
+      "what": "Buyer agent card that is not its registered card",
+      "expected": "store refuses",
+      "ours": "correct",
+      "baseline": "wrong",
+      "evidence": "buyer agent badge not valid"
+    }
+  ]
+}

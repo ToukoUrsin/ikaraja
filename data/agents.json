@@ -1,0 +1,50 @@
+{
+  "store": {
+    "slug": "store",
+    "idx": 0,
+    "name": "Kellari store agent",
+    "owner": "2xdHk1gnneLaa24PXGFz6TkXcUPxgwFnkLUpytNBo9eqwQybpn",
+    "register_tx": "56a5771f37eb669eb77c4086a07a27a105083fad322307c0af84f2291baf88ad",
+    "token_id": 1651,
+    "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
+    "token_address": "JyP9W4J4TNqeSYdWoDVRn",
+    "metadata_hash": "a6c0a4b27f5f780470dc541b79658ae60d3e29042a2f15ed4823ed2966620fec",
+    "set_uri_tx": "b388ca005264a9431e7f6527b0ae6256c78808a8e06f17e5dd93fce14e5c400f"
+  },
+  "shopper-aino": {
+    "slug": "shopper-aino",
+    "idx": 1,
+    "name": "Aino's shopping agent",
+    "owner": "35Uh85VxZxgt9B32vrWC4DRpv4HoQKx1UY11gjMgoSWeQq9xZq",
+    "register_tx": "df76b46f61641f510f00d09b81504108f6c0643dec3bf810e4163d4a221eb1cc",
+    "token_id": 1652,
+    "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-aino.json",
+    "token_address": "JyP9W5PYPQLaGfsHPvz1r",
+    "metadata_hash": "89876ffef2913e23c0535a9cd6735b97799cd27d1011da95cbc549595bed395e",
+    "set_uri_tx": "a244a122b9efbece70640b78a50a2de3c21ca7bf3bb2658d65811cd62ce6d58d"
+  },
+  "shopper-mikko": {
+    "slug": "shopper-mikko",
+    "idx": 2,
+    "name": "Mikko's shopping agent",
+    "owner": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+    "register_tx": "e833c75c3e9e3a0fd1101db1f8573996f9d1138623dd8f8edb586fe430cc7c65",
+    "token_id": 1653,
+    "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-mikko.json",
+    "token_address": "JyP9W6V2KRqW6o78puwME",
+    "metadata_hash": "23844c492624f79f62ada02c13b5b43762953c50e8932f3ac0d25357671375b1",
+    "set_uri_tx": "b6467cdfe0af8513c27a06a44dd88325a1357ebe68aedc91a2313b5b3f53ae04"
+  },
+  "shopper-leo": {
+    "slug": "shopper-leo",
+    "idx": 3,
+    "name": "Leo's shopping agent",
+    "owner": "3x85o7J6QfoQxKejgF2rXUfpmYhUR1gLBbdrS3ogqxfe9bMbvg",
+    "register_tx": "8b8a05e5ba7671774214492fecffb5b99e1b5c4147e3a8e344837ecf2a6c7178",
+    "token_id": 1654,
+    "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-leo.json",
+    "token_address": "JyP9W7aWFTLRvvLsMGK93",
+    "metadata_hash": "95295b90db8baddb6697f5b794b34829fbdbde8ff3f318f648a5f4dbfb847cca",
+    "set_uri_tx": "88cc87502f1a4f31f14df27d99b5df7e837f1b251cf9fc3cd650d2a8fcb740b0"
+  }
+}

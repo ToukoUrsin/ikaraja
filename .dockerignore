@@ -1,0 +1,8 @@
+node_modules
+.git
+spike
+spike-x402.mjs
+scripts
+secrets
+*.md
+.env

@@ -1,0 +1,86 @@
+{
+  "name": "Kellari store agent",
+  "description": "Store agent of Kellari, a testnet demo shop. Sells from a catalogue of 11,650 real products (Alko public product list, prices in EUR). For every basket it asks a zero-knowledge age proof scaled to the items: 18+ for drinks up to 22% ABV, 20+ above that (Finnish Alcohol Act). Takes payment by x402 on Concordium testnet with sponsored fees and anchors a verification audit record on chain. Testnet demo: nothing is shipped.",
+  "url": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "quote_basket",
+      "name": "Quote a basket",
+      "description": "Prices a basket and states the legal minimum age for each item.",
+      "tags": [
+        "commerce",
+        "age-restricted"
+      ]
+    },
+    {
+      "id": "age_proof_request",
+      "name": "Request an age proof",
+      "description": "Anchors a Concordium Verify and Access request (VRA) bound to the order hash and verifies the zero-knowledge presentation.",
+      "tags": [
+        "concordium-id",
+        "zkp"
+      ]
+    },
+    {
+      "id": "checkout_x402",
+      "name": "Checkout over x402",
+      "description": "Returns HTTP 402 with Concordium exact-scheme requirements; settles a sponsored transfer.",
+      "tags": [
+        "x402",
+        "payments"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9W4J4TNqeSYdWoDVRn",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:2xdHk1gnneLaa24PXGFz6TkXcUPxgwFnkLUpytNBo9eqwQybpn"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:2xdHk1gnneLaa24PXGFz6TkXcUPxgwFnkLUpytNBo9eqwQybpn",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9W4J4TNqeSYdWoDVRn",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "provider": {
+    "organization": "Ikäraja testnet demo",
+    "url": "https://hk-concordium-trusted-age.fly.dev"
+  },
+  "documentationUrl": "https://hk-concordium-trusted-age.fly.dev/about",
+  "registrations": [
+    {
+      "agentId": 1651,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}
