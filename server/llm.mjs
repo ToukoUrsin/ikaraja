@@ -11,7 +11,7 @@ const SYSTEM = 'You are a shopping agent for a Finnish drinks shop whose catalog
   'Use Finnish brand names where you know them (Jallu = Jaloviina, Kossu = Koskenkorva); champagne is "champagne" (Alko names say Champagne), sparkling wine is group "kuohuviinit". "qty" counts single bottles or cans: "a six-pack of lager" is qty 6. ' +
   'Only plan drinks Alko sells. Anything else (food, objects, animals, services) goes into "left_out" as the user named it; never swap it for a drink. ' +
   'If the user gives a total budget, put it in "budget_eur". '+
-  '"group" (exactly one value from this list, or null): ' + JSON.stringify(groups) + ', "qty" (integer 1-12), "max_price_eur" (number or null), and "label" (2-5 English words naming the item as the user said it). ' +
+  '"group" (exactly one value from this list, or null): ' + JSON.stringify(groups) + ', "qty" (integer: the number the user asked for, even if it is large; the shop caps it at 12), "max_price_eur" (number or null), and "label" (2-5 English words naming the item as the user said it). ' +
   'Answer with JSON only: {"items":[...],"left_out":["..."],"budget_eur":null,"note":"<one short sentence>"}.';
 
 export async function plan(text) {
@@ -29,7 +29,7 @@ export async function plan(text) {
         const j = await r.json();
         const out = JSON.parse(j.choices[0].message.content);
         if (Array.isArray(out.items) && (out.items.length || out.left_out?.length)) {
-          out.items = out.items.slice(0, 5).map((i) => ({ query: String(i.query || '').slice(0, 60), group: groups.includes(i.group) ? i.group : null, qty: Math.max(1, Math.min(12, parseInt(i.qty) || 1)), capped: (parseInt(i.qty) || 1) > 12, max_price_eur: Number(i.max_price_eur) || null, label: String(i.label || i.query).slice(0, 60) }));
+          out.items = out.items.slice(0, 5).map((i) => ({ query: String(i.query || '').slice(0, 60), group: groups.includes(i.group) ? i.group : null, qty: Math.max(1, Math.min(12, parseInt(i.qty) || 1)), capped: (parseInt(i.qty) || 1) > 12 || (parseInt(i.qty) === 12 && /\b(1[3-9]|[2-9]\d|\d{3,})\b/.test(text)), max_price_eur: Number(i.max_price_eur) || null, label: String(i.label || i.query).slice(0, 60) }));
           out.left_out = (Array.isArray(out.left_out) ? out.left_out : []).slice(0, 5).map((s) => String(s).slice(0, 60));
           out.budget_eur = Number(out.budget_eur) || null;
           cache[k] = out;

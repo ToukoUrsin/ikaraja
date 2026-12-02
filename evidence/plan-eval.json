@@ -1,8 +1,8 @@
 {
- "measured_at": "2026-12-02T20:59:01.480Z",
- "base_url": "http://localhost:8099",
+ "measured_at": "2026-12-02T21:00:47.610Z",
+ "base_url": "https://hk-concordium-trusted-age.fly.dev",
  "requests": 30,
- "pass": 12,
+ "pass": 23,
  "note": "Requests and expected categories written by the builder; one run each against the live planner.",
  "results": [
   {
@@ -20,13 +20,11 @@
   },
   {
    "text": "a six-pack of lager",
-   "pass": false,
-   "why": [
-    "oluet qty 1 not 6"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [
-    "1 x Mallaskoski Riverside Lager tölkki [oluet]"
+    "6 x Mylläri Golden Lager #1 tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -36,7 +34,7 @@
    "text": "one bottle of champagne",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "1 x Baron-Fuenté Grande Réserve Champagne Brut [kuohuviinit]"
    ],
@@ -48,9 +46,9 @@
    "text": "a bottle of red wine for a pasta dinner",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]"
+    "1 x Hamina Tattoo Punaviini 2025 [punaviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -60,9 +58,9 @@
    "text": "some non-alcoholic beer, around 10 euros",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Bavaria Wit Non-Alcoholic [alkoholittomat oluet]"
+    "1 x Suomenlinnan Ton Alkoholiton Lager tölkki [alkoholittomat oluet]"
    ],
    "left_out": [],
    "budget": 10,
@@ -70,14 +68,12 @@
   },
   {
    "text": "kaksi lonkeroa ja pullo valkoviiniä",
-   "pass": false,
-   "why": [
-    "long drink qty 1 not 2",
-    "no valkoviinit"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [
-    "1 x Olvi Lonkero Greippi tölkki [long drink]"
+    "2 x Olvi Lonkero Greippi tölkki [long drink]",
+    "1 x Hamina Tattoo Valkoviini 2025 [valkoviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -89,8 +85,10 @@
    "why": [
     "no brandyt"
    ],
-   "source": "keywords",
-   "basket": [],
+   "source": "llm",
+   "basket": [
+    "1 x Jaloviina * muovipullo [maustetut viinat]"
+   ],
    "left_out": [],
    "budget": null,
    "capped": []
@@ -101,8 +99,10 @@
    "why": [
     "no viina"
    ],
-   "source": "keywords",
-   "basket": [],
+   "source": "llm",
+   "basket": [
+    "1 x Koskenkorva Viina muovipullo [vodka]"
+   ],
    "left_out": [],
    "budget": null,
    "capped": []
@@ -111,19 +111,19 @@
    "text": "a bottle of single malt whisky under 50 euros",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Poli Segretario di Stato Whisky [mallasviskit]"
+    "1 x Spey River Bourbon Cask Single Malt [mallasviskit]"
    ],
    "left_out": [],
-   "budget": 50,
+   "budget": null,
    "capped": []
   },
   {
    "text": "vodka and tonic water",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "1 x Lithuanian Vodka Classic muovipullo [vodka]",
     "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
@@ -136,7 +136,7 @@
    "text": "four IPAs",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "4 x Thornbridge Day Maker Session IPA tölkki [oluet]"
    ],
@@ -146,13 +146,11 @@
   },
   {
    "text": "prosecco for a party, three bottles",
-   "pass": false,
-   "why": [
-    "kuohuviinit qty 1 not 3"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [
-    "1 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
+    "3 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -164,10 +162,10 @@
    "why": [
     "no roseeviinit"
    ],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]",
-    "2 x Louna Rose-siideri [siiderit]"
+    "1 x Sinä & Minä Marjaroseviini [hedelmä- ja aromatisoidut viinit]",
+    "2 x Hallonmäen Villi Aito Omenasiideri [siiderit]"
    ],
    "left_out": [],
    "budget": null,
@@ -177,7 +175,7 @@
    "text": "dark rum",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "1 x Propeller Dark Rum [Tumma rommi]"
    ],
@@ -189,7 +187,7 @@
    "text": "a bottle of tequila",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "1 x Jose Cuervo Especial Silver Tequila [Tequilat]"
    ],
@@ -199,13 +197,11 @@
   },
   {
    "text": "a port wine",
-   "pass": false,
-   "why": [
-    "no portviinit"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [
-    "1 x Portada Winemaker´s Selection Red 2023 [punaviinit]"
+    "1 x Porto Cruz Pink [portviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -213,39 +209,40 @@
   },
   {
    "text": "a cream liqueur",
-   "pass": false,
-   "why": [
-    "no liköörit"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Korvapuusti Kermalikööri [liköörit]"
    ],
-   "source": "keywords",
-   "basket": [],
    "left_out": [],
    "budget": null,
    "capped": []
   },
   {
    "text": "a pony and a lawnmower",
-   "pass": false,
-   "why": [
-    "left out 0 not 2"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [],
-   "left_out": [],
+   "left_out": [
+    "a pony",
+    "a lawnmower"
+   ],
    "budget": null,
    "capped": []
   },
   {
    "text": "crisps and two beers",
-   "pass": false,
-   "why": [
-    "left out 0 not 1"
-   ],
-   "source": "keywords",
+   "pass": true,
+   "why": [],
+   "source": "llm",
    "basket": [
     "2 x Olutpaja XA Stout [oluet]"
    ],
-   "left_out": [],
+   "left_out": [
+    "crisps"
+   ],
    "budget": null,
    "capped": []
   },
@@ -253,35 +250,36 @@
    "text": "900 bottles of cognac",
    "pass": false,
    "why": [
-    "no konjakit",
     "cap not noted"
    ],
-   "source": "keywords",
-   "basket": [],
+   "source": "llm",
+   "basket": [
+    "12 x Cognac Park Mizunara [muut konjakit]"
+   ],
    "left_out": [],
    "budget": null,
    "capped": []
   },
   {
    "text": "kuusi olutta",
-   "pass": false,
-   "why": [
-    "no oluet"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "6 x Olutpaja XA Stout [oluet]"
    ],
-   "source": "keywords",
-   "basket": [],
    "left_out": [],
    "budget": null,
    "capped": []
   },
   {
    "text": "siideri",
-   "pass": false,
-   "why": [
-    "no siiderit"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Louna Rose-siideri [siiderit]"
    ],
-   "source": "keywords",
-   "basket": [],
    "left_out": [],
    "budget": null,
    "capped": []
@@ -290,14 +288,17 @@
    "text": "gin, tonic and lime",
    "pass": false,
    "why": [
-    "left out 0 not 1"
+    "extra: Koff Hard Seltzer Lemon-Lime tölkki"
    ],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "1 x Gibson's London Dry Gin muovipullo [ginit]",
-    "1 x Schweppes Indian Tonic Water tölkki [mikserit]"
+    "1 x Schweppes Indian Tonic Water tölkki [mikserit]",
+    "1 x Koff Hard Seltzer Lemon-Lime tölkki [ready to drink]"
    ],
-   "left_out": [],
+   "left_out": [
+    "lime"
+   ],
    "budget": null,
    "capped": []
   },
@@ -305,9 +306,9 @@
    "text": "a nice white wine for fish",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Tavernello White Gold kartonkitölkki [valkoviinit]"
+    "1 x Wine Art Sauvignon Blanc 2025 [valkoviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -315,14 +316,15 @@
   },
   {
    "text": "punaviiniä ja juustoa",
-   "pass": false,
-   "why": [
-    "no punaviinit",
-    "left out 0 not 1"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Hamina Tattoo Punaviini 2025 [punaviinit]"
    ],
-   "source": "keywords",
-   "basket": [],
-   "left_out": [],
+   "left_out": [
+    "juustoa"
+   ],
    "budget": null,
    "capped": []
   },
@@ -330,7 +332,7 @@
    "text": "two long drinks",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
     "2 x A. Le Coq Gin Long Drink tölkki [long drink]"
    ],
@@ -344,9 +346,9 @@
    "why": [
     "no alkoholittomat kuohuviinit"
    ],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "1 x Tsingtao Alcohol Free Lager [alkoholittomat oluet]"
+    "1 x Tarkiainen Winery Rosette Brut [hedelmäkuohuviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -356,9 +358,9 @@
    "text": "twelve cans of lager",
    "pass": true,
    "why": [],
-   "source": "keywords",
+   "source": "llm",
    "basket": [
-    "12 x Mallaskoski Riverside Lager tölkki [oluet]"
+    "12 x Mylläri Golden Lager #1 tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -368,23 +370,25 @@
    "text": "a bottle of Koskenkorva and a bottle of Minttu",
    "pass": false,
    "why": [
-    "no viina",
-    "no liköörit"
+    "no viina"
    ],
-   "source": "keywords",
-   "basket": [],
+   "source": "llm",
+   "basket": [
+    "1 x Koskenkorva Viina muovipullo [vodka]",
+    "1 x Minttu Twist Karamel [liköörit]"
+   ],
    "left_out": [],
    "budget": null,
    "capped": []
   },
   {
    "text": "bourbon",
-   "pass": false,
-   "why": [
-    "no mallasviskit"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Bulleit Bourbon [amerikkalaiset viskit]"
    ],
-   "source": "keywords",
-   "basket": [],
    "left_out": [],
    "budget": null,
    "capped": []

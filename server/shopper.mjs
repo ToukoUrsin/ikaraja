@@ -34,15 +34,20 @@ async function naiveCardCheck(url) {
 }
 
 // Plan -> catalogue lines. Shared by the agent and /api/plan (the planner check).
+const norm = (s) => String(s || '').toLowerCase().trim();
 export function matchPlan(pl) {
   const lines = [], unmatched = [];
+  const leftOut = new Set((pl.left_out || []).map(norm));
   for (const it of pl.items) {
     const single = it.qty > 1;
-    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label, single });
-    // fall back from (query, group) to the query alone, then the user's own words, then the cheapest normal product of the group
-    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label, single, maxPrice: it.max_price_eur || undefined })[0]
-      || search(it.label, { limit: 1, single, maxPrice: it.max_price_eur || undefined })[0]
-      || (it.group && pl.source !== 'keywords' ? search('', { group: it.group, limit: 1, single, maxPrice: it.max_price_eur || undefined })[0] : null);
+    if (leftOut.has(norm(it.label))) continue; // the planner both planned it and left it out: leave it out
+    const o = { limit: 1, single, maxPrice: it.max_price_eur || undefined };
+    // The planner's group is the strongest signal ("alcohol-free sparkling" must stay alcohol-free), so stay inside it first:
+    // (query, group), then (the user's words, group), then the group's best normal product; only then drop the group.
+    const hit = search(it.query, { ...o, group: it.group, also: it.label })[0]
+      || (it.group ? search(it.label, { ...o, group: it.group })[0] : null)
+      || (it.group && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
+      || (!it.group ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
     if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty }); else unmatched.push(it.label);
   }
   unmatched.push(...(pl.left_out || []));
