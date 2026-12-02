@@ -1,6 +1,7 @@
 // A2A (JSON-RPC 2.0, message/send) front for the store agent. The store card's "url" points here. Each request carries
 // one data part {skill, input}; the reply is an agent message with one data part {skill, ...result, http_status}.
-// Skills: quote_basket, open_order, age_proof_presentation. Payment stays on HTTP 402 (x402) at the pay_url open_order returns.
+// Skills: search_catalogue, quote_basket, open_order, age_proof_presentation, checkout_x402. Payment itself stays on HTTP 402
+// (x402) at the pay_url open_order returns; checkout_x402 only tells an agent where and how.
 import express from 'express';
 import crypto from 'node:crypto';
 // Calls from our own shopping agent carry this per-process token so the public rate limit does not throttle the demo itself.
@@ -10,9 +11,11 @@ export function a2aRouter(store) {
   const r = express.Router();
   r.use(express.json({ limit: '200kb' }));
   const skills = {
+    search_catalogue: (i) => store.ops.find(i),
     quote_basket: (i) => store.ops.quote(i),
     open_order: (i) => store.ops.openOrder(i),
     age_proof_presentation: (i) => store.ops.presentation(i?.order_id, i),
+    checkout_x402: (i) => store.ops.checkout(i),
   };
   r.post('/', async (req, res) => {
     const { jsonrpc, id = null, method, params } = req.body || {};

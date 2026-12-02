@@ -26,7 +26,7 @@ h1 em{font-style:normal;color:var(--amber-text)}
 fieldset{border:0;margin:0 0 22px;padding:0}
 legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;padding:0}
 .hint,.small{font-size:13.5px;color:var(--ink-3);margin:8px 0 0}
-.personas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.personas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .persona{display:flex;flex-direction:column;align-items:flex-start;appearance:none;border:1px solid var(--line);background:#fbfaf6;border-radius:12px;padding:12px 12px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
 .persona b{display:block;font-size:18px;letter-spacing:-.02em}
 .persona span{display:block;font-size:13px;color:var(--ink-3)}
@@ -38,7 +38,7 @@ legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;p
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font:500 14px/1.2 var(--sans);color:var(--ink-2);cursor:pointer}
 .chip:hover{border-color:var(--ink-3);color:var(--ink)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .seg label{cursor:pointer}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:block;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fbfaf6;font-weight:600}
@@ -50,7 +50,7 @@ legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;p
 .check input{accent-color:var(--ink);width:22px;height:22px;flex:none}
 .seg.mode{margin-top:8px}
 .pick{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-top:10px}
-.pick select{flex:1;min-height:44px;font:500 15px/1.2 var(--sans);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fbfaf6;color:var(--ink)}
+.pick select{flex:1;min-width:0;width:100%;min-height:44px;font:500 15px/1.2 var(--sans);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fbfaf6;color:var(--ink)}
 .pick select:disabled{opacity:.5}
 .persona.you{border-style:dashed}
 .persona.you[aria-checked="true"]{border-style:solid}
@@ -112,8 +112,8 @@ footer{max-width:760px;margin:0 auto;padding:26px 20px 40px;font-size:13.5px;col
   h1{font-size:36px;margin-bottom:16px}
   .lede{font-size:16px}
   .fact{font-size:15px}
-  .personas{grid-template-columns:1fr 1fr;gap:6px}
+  .personas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
   .persona{padding:10px 9px}
   .persona span{font-size:12px}
-  .seg{grid-template-columns:1fr}
+  .seg{grid-template-columns:minmax(0,1fr)}
 }

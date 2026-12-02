@@ -34,7 +34,7 @@ function limiter(max, windowMs) {
     if (INTERNAL && req.get('x-ikaraja-internal') === INTERNAL) return next();
     const ip = req.get('fly-client-ip') || req.ip || 'x'; const now = Date.now();
     const v = (hits.get(ip) || []).filter((t) => now - t < windowMs);
-    if (v.length >= max) return res.status(429).json({ error: 'Too many runs from your address. Try again in a few minutes.' });
+    if (v.length >= max) { const wait = Math.ceil((windowMs - (now - v[0])) / 1000); res.set('retry-after', String(wait)); return res.status(429).json({ error: 'Too many runs from your address. Try again in ' + Math.max(1, Math.round(wait / 60)) + ' min.' }); }
     v.push(now); hits.set(ip, v); next();
   };
 }
@@ -62,8 +62,9 @@ api.get('/api/state', (req, res) => res.json({
 // Runs: POST starts one (returns id + token), GET /events streams it (SSE), POST /consent and /presentation answer the human
 // steps; both need the run's token, so only the page that started a run can answer for it.
 const runs = new Map();
+const HUMAN_WAIT_MS = 3 * 60 * 1000;
 let live = 0;
-const runLimit = limiter(30, 60 * 60 * 1000);
+const runLimit = limiter(60, 60 * 60 * 1000);
 api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res) => {
   const { persona, account, text, store: which = 'store', mode = 'ikaraja', attack = null, force, client_key } = req.body || {};
   const t = String(text || '').trim();
@@ -83,13 +84,13 @@ api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res
   if (client_key) for (const [id, r] of runs) if (r.client_key === client_key) return res.json({ id, token: r.token });
   if (live >= 6) return res.status(503).json({ error: 'The demo is busy with other runs. Try again in a minute.' });
   const id = crypto.randomBytes(8).toString('hex'), token = crypto.randomBytes(16).toString('hex');
-  const run = { id, token, client_key, text: t, events: [], subs: new Set(), waiting: null, done: false, created: Date.now() };
+  const run = { id, token, client_key, text: t, persona: wallet ? 'wallet' : p.id, events: [], subs: new Set(), waiting: null, done: false, created: Date.now() };
   runs.set(id, run);
   live++;
   const end = () => { if (!run.done) { run.done = true; live--; for (const s of run.subs) s.end(); } };
   const emit = (e) => { run.events.push(e); for (const s of run.subs) s.write('data: ' + JSON.stringify(e) + '\n\n'); if (e.kind === 'done' || e.kind === 'stop' || e.kind === 'error') end(); };
   const waitHuman = (kind) => new Promise((resolve) => {
-    const timer = setTimeout(() => { if (run.waiting?.kind === kind) { run.waiting = null; resolve({ timeout: true }); } }, 10 * 60 * 1000);
+    const timer = setTimeout(() => { if (run.waiting?.kind === kind) { run.waiting = null; resolve({ timeout: true }); } }, HUMAN_WAIT_MS);
     run.waiting = { kind, resolve: (v) => { clearTimeout(timer); run.waiting = null; resolve(v); } };
   });
   const storeCardUrl = BASE_URL + (which === 'impostor' ? '/agents/impostor-store.json' : '/agents/store.json');
@@ -97,14 +98,17 @@ api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res
     .catch((e) => { console.error(e); emit({ kind: 'error', reason: String(e.message || e) }); });
   res.json({ id, token });
 });
+// Runs live in memory; the measured runs behind numbers.json are also kept in evidence/runs/ so their links keep working.
+const saved = (id) => { if (!/^[0-9a-f]{16}$/.test(id)) return null; try { return JSON.parse(fs.readFileSync(new URL('../evidence/runs/' + id + '.json', import.meta.url), 'utf8')); } catch { return null; } };
 api.get('/api/runs/:id', (req, res) => {
-  const run = runs.get(req.params.id);
+  const run = runs.get(req.params.id) || saved(req.params.id);
   if (!run) return res.status(404).json({ error: 'Run not found.' });
-  res.json({ id: run.id, text: run.text, done: run.done, waiting: run.waiting?.kind || null });
+  res.json({ id: run.id, text: run.text, persona: run.persona || null, done: run.done ?? true, waiting: run.waiting?.kind || null, saved: !runs.has(req.params.id) });
 });
 api.get('/api/runs/:id/events', (req, res) => {
-  const run = runs.get(req.params.id);
+  const run = runs.get(req.params.id) || saved(req.params.id);
   if (!run) return res.status(404).json({ error: 'Run not found (the demo server may have restarted). Start again.' });
+  if (!runs.has(req.params.id)) { res.set({ 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }); for (const e of run.events) res.write('data: ' + JSON.stringify(e) + '\n\n'); return res.end(); }
   res.set({ 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
   res.flushHeaders();
   for (const e of run.events) res.write('data: ' + JSON.stringify(e) + '\n\n');

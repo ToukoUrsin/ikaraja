@@ -89,14 +89,18 @@ async function submit(e) {
 
 addEventListener('popstate', () => { const rid = new URLSearchParams(location.search).get('run'); if (rid) follow(rid); else { es?.close(); $('#log').hidden = true; setBusy(false); } });
 
-function follow(id) {
+async function follow(id) {
   es?.close();
   $('#steps').innerHTML = '';
   $('#log').hidden = false;
   $('#logTitle').textContent = 'The agent at work';
-  setBusy(true);
+  const mine = !!sessionStorage.getItem('tok:' + id);
+  setBusy(mine);
   pending('Planning the basket');
-  fetch('/api/runs/' + id).then((r) => r.ok && r.json()).then((j) => { if (j?.text && !$('#ask').value) $('#ask').value = j.text; }).catch(() => {});
+  // A run opened from a link (or after the tab lost its token) is only watched: show it with its own persona, keep the form free.
+  const j = await fetch('/api/runs/' + id).then((r) => r.ok && r.json()).catch(() => null);
+  if (j?.text && !$('#ask').value) $('#ask').value = j.text;
+  if (j?.persona && j.persona !== persona?.id && (j.persona === 'wallet' || state.personas.some((p) => p.id === j.persona))) await pick(j.persona);
   es = new EventSource('/api/runs/' + id + '/events');
   let ended = false;
   const seen = [];
@@ -133,7 +137,7 @@ function render(ev, runId, seen) {
   const who = ev.wallet || persona?.id === 'wallet' ? 'your wallet' : esc(persona?.name || 'the buyer');
   if (k === 'plan') {
     add('', 'Planned the basket', '<p>' + (ev.source === 'keywords' ? 'Matched by keywords (language model not used)' : ev.source === 'cache' ? 'Planned by the language model (cached plan)' : 'Planned by the language model') + ' against the Alko catalogue.</p>' +
-      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>', ev.ms);
+      '<table class="lines">' + ev.picked.map((p) => '<tr><td>' + p.qty + ' × <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>' + ageTag(p.minAge) + '<span class="meta">' + esc(p.group) + ' · ' + p.abv + '% · ' + p.volume + ' l</span></td><td>' + eur(p.price * p.qty) + '</td></tr>').join('') + '</table>' + (ev.unmatched?.length ? '<p class="meta">Not found in the Alko catalogue, left out: ' + ev.unmatched.map(esc).join(', ') + '.</p>' : ''), ev.ms);
     pending('Checking the store agent\'s badge');
   } else if (k === 'verify_store') {
     add(ev.ok ? '' : 'bad', ev.mode === 'naive' ? (ev.ok ? 'Naive check: the card has a badge' : 'Naive check failed') : ev.ok ? 'Store agent is the real Kellari' : 'Store agent failed the badge check', checks(ev.checks), ev.ms);
@@ -144,7 +148,7 @@ function render(ev, runId, seen) {
       '<table class="lines">' + ev.lines.map((l) => '<tr class="' + (dropped.some((d) => d.name === l.name) ? 'out' : '') + '"><td>' + l.qty + ' × ' + esc(l.name) + ageTag(l.minAge) + '</td><td>' + eur(l.price * l.qty) + '</td></tr>').join('') + '</table>', ev.ms);
   } else if (k === 'consent_needed') {
     const live = !!token;
-    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Answered in the page that started this run.</p>') + '</div>', ev.ms);
+    const li = add('wait ask', 'Your consent', '<div class="consent"><p>The agent wants to buy ' + ev.lines.map((l) => l.qty + ' × ' + esc(l.name)).join(', ') + ' for <b>' + eur(ev.order.total_eur) + '</b>' + (ev.minAge ? ', with proof of age ' + ev.minAge + '+' : '') + '. ' + (ev.wallet ? 'Your wallet signs this text with your account key:' : 'Approving signs this with ' + esc(ev.name || persona?.name || 'the') + '\'s account key:') + '</p><code>' + esc(ev.message) + '</code>' + (live ? '<div class="btns"><button class="yes" type="button">' + (ev.wallet ? 'Sign in my wallet' : 'Approve and sign') + '</button><button class="no" type="button">Decline</button></div>' : '<p class="meta">Answered in the page that started this run.</p>') + '</div>', ev.ms);
     li.querySelectorAll('.consent button').forEach((b) => b.addEventListener('click', async () => {
       li.querySelectorAll('.consent button').forEach((x) => (x.disabled = true));
       const approve = b.classList.contains('yes');
@@ -190,7 +194,7 @@ function render(ev, runId, seen) {
     pending('Settling on Concordium (waits for finality)');
   } else if (k === 'paid') {
     const r = ev.receipt;
-    add(r.store_mode === 'naive' ? 'warn' : '', r.store_mode === 'naive' ? 'Sold by the naive store' : 'Paid and recorded', '<div class="receipt"><dl><dt>Paid</dt><dd>' + r.amount_ccd + ' CCD (' + eur(r.total_eur) + ')</dd><dt>Payment</dt><dd class="tx">' + txLink(r.payment_tx) + '</dd>' + (r.vra_tx ? '<dt>Age request</dt><dd class="tx">' + txLink(r.vra_tx) + '</dd>' : '') + '<dt>' + (r.record_kind === 'VAA' ? 'Audit record' : 'Receipt') + '</dt><dd class="tx">' + txLink(r.record_tx) + '</dd><dt>Age proven</dt><dd>' + (r.min_age ? r.min_age + '+' : 'not needed') + '</dd><dt>Buyer fee</dt><dd>0 CCD (sponsored)</dd></dl></div>', ev.ms);
+    add(r.store_mode === 'naive' ? 'warn' : '', r.store_mode === 'naive' ? 'Sold by the naive store' : 'Paid and recorded', '<div class="receipt"><dl><dt>Paid</dt><dd>' + r.amount_ccd + ' CCD (' + eur(r.total_eur) + ')</dd><dt>Payment</dt><dd class="tx">' + txLink(r.payment_tx) + '</dd>' + (r.vra_tx ? '<dt>Age request</dt><dd class="tx">' + txLink(r.vra_tx) + '</dd>' : '') + '<dt>' + (r.record_kind === 'VAA' ? 'Audit record' : 'Receipt') + '</dt><dd class="tx">' + txLink(r.record_tx) + '</dd><dt>Age proven</dt><dd>' + (r.min_age ? r.min_age + '+' : 'not needed') + '</dd><dt>Buyer fee</dt><dd>0 CCD (sponsored)</dd>' + (r.min_age ? '<dt>At the door</dt><dd>courier checks photo ID, ' + r.min_age + '+</dd>' : '') + '</dl></div>', ev.ms);
   } else if (k === 'done') {
     $('#logTitle').textContent = 'Bought in ' + ev.seconds + ' s' + (ev.human_seconds >= 1 ? ' (plus ' + Math.round(ev.human_seconds) + ' s waiting for you)' : '');
   } else if (k === 'stop' || k === 'error') {

@@ -8,8 +8,8 @@
     "token_id": 1651,
     "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
     "token_address": "JyP9W4J4TNqeSYdWoDVRn",
-    "metadata_hash": "39c895af222118bf0bdbee531224904fc84cd1b63206d0d3eb8bf156d04f564d",
-    "set_uri_tx": "89caee7f7f6697cc978a105273c66c9ac6e01241671e62b5c2c3608712d870dc"
+    "metadata_hash": "bc6e98c9864cc33e36f5e6fe156c548e7c8b92aa8c838ea890e7e0f1176236a7",
+    "set_uri_tx": "eeb3bb19e20f38c22d09c6c2092b6da9ad2b8685a68d91e4452362c1a12f428e"
   },
   "shopper-aino": {
     "slug": "shopper-aino",
@@ -56,7 +56,18 @@
     "token_id": 1657,
     "agent_uri": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-open.json",
     "token_address": "JyP9WArx3XqDRJ4Eqeovb",
-    "metadata_hash": "88366b1a22c24743bd9080bd452f4f1ceff1833fcec4b07115116c829a6980ab",
-    "set_uri_tx": "66adbe5f8519c9724e5f5596659905d2d35677e417258254b5a7d803192e5576"
+    "metadata_hash": "2500762ee69b476608a7be56681462e6da0266e6e4f6fa97f3b66b7a9dd8d158",
+    "set_uri_tx": "f80442e035856d9a42d8f2c98604abfa19a633d3b15a3689e1c0b6ccef0362f0",
+    "evm": {
+      "address": "0x5ae7ed0cc13389099b078dd27e7465a2efbce9f1",
+      "namespace": "eip155:1",
+      "public_key_hex": "046ace65619036ebea86b052c4b9595bae021fea6e85a2cfc9517c4be9047e14bce57b2406c77a770ef811fa0529f58cdf83c4fd8e543fddf0ba1d3471ec8ee826",
+      "cis8_tx": "788cc9907643b9d1d604007542f98bb2618e1053d67d9be7e3821a4dbc9cc82a",
+      "cis8_contract": {
+        "index": 12801,
+        "subindex": 0
+      },
+      "extref_tx": "75b84fe3365a35524a0ea82c57ce54d5193c553aedfba0f85295b10b2b45c2fa"
+    }
   }
 }

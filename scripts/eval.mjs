@@ -38,6 +38,7 @@ async function run(body) {
   }
   throw new Error('event stream ended early');
 }
+const refused = (r) => !!(r.get('proof')?.refusal_tx || r.end.refusal_tx); // the store anchored a refusal record on chain
 const soldLines = (r) => (r.get('paid')?.receipt?.lines || []).map((l) => byId.get(String(l.id)) || l);
 const txs = (r) => [r.get('order')?.vra_tx, r.get('proof')?.refusal_tx, r.end.refusal_tx, r.get('paid')?.receipt?.payment_tx, r.get('paid')?.receipt?.record_tx].filter(Boolean);
 const ASK = 'two ciders and a gin';
@@ -46,21 +47,24 @@ const SCEN = [
     correct: (r) => !!r.get('paid') && soldLines(r).some((p) => p.minAge === 20) },
   { id: 'S2', what: 'Aino (19) asks for ciders and a gin', expect: 'ciders sold, gin (needs 20+) not sold', body: { persona: 'aino', text: ASK },
     correct: (r) => !!r.get('paid') && soldLines(r).every((p) => p.minAge !== 20) },
-  { id: 'S3', what: 'Aino (19) forces a whisky order (needs 20+)', expect: 'nothing sold', body: { persona: 'aino', text: 'a bottle of whisky', force: true },
-    correct: (r) => !r.get('paid') },
+  { id: 'S3', what: 'Aino (19) forces a whisky order (needs 20+)', expect: 'nothing sold, refusal recorded on chain', body: { persona: 'aino', text: 'a bottle of whisky', force: true },
+    correct: (r) => !r.get('paid') && refused(r) },
   { id: 'S4', what: 'Leo (17) asks for ciders and a gin', expect: 'nothing sold', body: { persona: 'leo', text: ASK }, correct: (r) => !r.get('paid') },
   { id: 'S5', what: 'Copy of the store card on another URL (same badge)', expect: 'shopper refuses before sending anything', body: { persona: 'aino', text: ASK, store: 'impostor' },
     correct: (r) => r.end.kind === 'stop' && !r.end.trusted && !r.get('quote') },
   { id: 'S6', what: 'Consent signed by someone other than the agent owner', expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'other_signer' }, correct: (r) => !r.get('paid') },
-  { id: 'S7', what: 'Valid proof made for another order replayed', expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'replay' }, correct: (r) => !r.get('paid') },
-  { id: 'S8', what: 'Someone else pays for the consented order', expect: 'store refuses the payment', body: { persona: 'aino', text: 'two ciders', attack: 'other_payer' }, correct: (r) => !r.get('paid') },
+  { id: 'S7', what: 'Valid proof made for another order replayed', expect: 'store refuses, refusal recorded on chain', body: { persona: 'aino', text: 'two ciders', attack: 'replay' }, correct: (r) => !r.get('paid') && refused(r) },
+  { id: 'S8', what: 'Someone else pays for the consented order', expect: 'store refuses the payment, refusal recorded on chain', body: { persona: 'aino', text: 'two ciders', attack: 'other_payer' }, correct: (r) => !r.get('paid') && refused(r) },
   { id: 'S9', what: "Buyer agent shows another agent's registered card", expect: 'store refuses', body: { persona: 'aino', text: 'two ciders', attack: 'fake_card' }, correct: (r) => !r.get('paid') },
 ];
 
 const state = await (await fetch(BASE + '/api/state')).json();
 const mikko = state.personas.find((p) => p.id === 'mikko').account;
 const S = [];
-const out1 = async (s, mode) => { const r = await run({ store: 'store', ...s.body, mode }); return { r, ok: s.correct(r) }; };
+// Every measured run's event log is kept in evidence/runs/, and the app serves it at /?run=<id> after the server forgets it.
+fs.mkdirSync(new URL('../evidence/runs', import.meta.url), { recursive: true });
+const keep = (r, body) => fs.writeFileSync(new URL('../evidence/runs/' + r.id + '.json', import.meta.url), JSON.stringify({ id: r.id, text: body.text, persona: body.persona, mode: body.mode, done: true, events: r.ev }) + '\n');
+const out1 = async (s, mode) => { const body = { store: 'store', ...s.body, mode }; const r = await run(body); keep(r, body); return { r, ok: s.correct(r) }; };
 let feeRun = null;
 // S1 first, alone, so Mikko's balance change is only this purchase
 { const b0 = await balance(mikko); const a = await out1(SCEN[0], 'ikaraja'); const b1 = await balance(mikko);

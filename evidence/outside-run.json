@@ -1,0 +1,378 @@
+{
+  "what": "Open shopping agent run outside the store's server, against the deployed store over its public A2A endpoint",
+  "started_at": "2026-12-02T20:08:47.026Z",
+  "host": "a machine outside the store server (the builder's box, not Fly)",
+  "store": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
+  "human": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+  "text": "two ciders and a gin",
+  "events": [
+    {
+      "kind": "plan",
+      "ms": 11,
+      "source": "cache",
+      "items": [
+        "cider",
+        "gin"
+      ],
+      "unmatched": [],
+      "picked": [
+        {
+          "id": "712944",
+          "name": "Louna Rose-siideri",
+          "abv": 5.5,
+          "price": 5.35,
+          "volume": 0.33,
+          "group": "siiderit",
+          "country": "Suomi",
+          "minAge": 18,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/712944/louna-rose-siideri.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/712944",
+          "qty": 2,
+          "label": "cider"
+        },
+        {
+          "id": "100095",
+          "name": "Gibson's London Dry Gin muovipullo",
+          "abv": 37.5,
+          "price": 17.48,
+          "volume": 0.5,
+          "group": "ginit",
+          "country": "Englanti",
+          "minAge": 20,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/100095/gibsons-london-dry-gin-muovipullo.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/100095",
+          "qty": 1,
+          "label": "gin"
+        }
+      ]
+    },
+    {
+      "kind": "verify_store",
+      "ms": 542,
+      "ok": true,
+      "checks": [
+        {
+          "name": "Agent card fetched",
+          "ok": true,
+          "detail": "https://hk-concordium-trusted-age.fly.dev/agents/store.json"
+        },
+        {
+          "name": "Card carries a Concordium badge",
+          "ok": true,
+          "detail": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9W4J4TNqeSYdWoDVRn"
+        },
+        {
+          "name": "Agent Registry MCP server: tools/call check_badge",
+          "ok": true,
+          "detail": "agent-registry-mcp.concordium.com/mcp answered for token 1651"
+        },
+        {
+          "name": "Registered and active on CIS-8004 (testnet 12802,0)",
+          "ok": true,
+          "detail": "token 1651, status Active"
+        },
+        {
+          "name": "Badge valid per Agent Registry",
+          "ok": true,
+          "detail": "no issues"
+        },
+        {
+          "name": "On-chain agent URI is this card",
+          "ok": true,
+          "detail": "on chain: https://hk-concordium-trusted-age.fly.dev/agents/store.json"
+        },
+        {
+          "name": "Card SHA-256 matches on-chain hash",
+          "ok": true,
+          "detail": "bc6e98c9864cc33e… vs bc6e98c9864cc33e…"
+        }
+      ],
+      "badge": "JyP9W4J4TNqeSYdWoDVRn",
+      "owner": "2xdHk1gnneLaa24PXGFz6TkXcUPxgwFnkLUpytNBo9eqwQybpn",
+      "card": "https://hk-concordium-trusted-age.fly.dev/agents/store.json",
+      "mode": "ikaraja"
+    },
+    {
+      "kind": "quote",
+      "ms": 558,
+      "rule": "Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.",
+      "lines": [
+        {
+          "id": "712944",
+          "name": "Louna Rose-siideri",
+          "abv": 5.5,
+          "price": 5.35,
+          "volume": 0.33,
+          "group": "siiderit",
+          "country": "Suomi",
+          "minAge": 18,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/712944/louna-rose-siideri.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/712944",
+          "qty": 2
+        },
+        {
+          "id": "100095",
+          "name": "Gibson's London Dry Gin muovipullo",
+          "abv": 37.5,
+          "price": 17.48,
+          "volume": 0.5,
+          "group": "ginit",
+          "country": "Englanti",
+          "minAge": 20,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/100095/gibsons-london-dry-gin-muovipullo.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/100095",
+          "qty": 1
+        }
+      ],
+      "forced": false,
+      "wallet": true,
+      "dropped": [],
+      "endpoint": "https://hk-concordium-trusted-age.fly.dev/a2a/store"
+    },
+    {
+      "kind": "consent_needed",
+      "ms": 559,
+      "order": {
+        "store": "JyP9W4J4TNqeSYdWoDVRn",
+        "buyer": "JyP9WArx3XqDRJ4Eqeovb",
+        "lines": [
+          {
+            "id": "712944",
+            "qty": 2,
+            "unit_eur": 5.35
+          },
+          {
+            "id": "100095",
+            "qty": 1,
+            "unit_eur": 17.48
+          }
+        ],
+        "total_eur": 28.18,
+        "created_at": "2026-12-02T20:08:47.585Z",
+        "nonce": "3419bd3a561dbca1"
+      },
+      "hash": "58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c",
+      "message": "Ikaraja consent v1. I let my agent JyP9WArx3XqDRJ4Eqeovb buy order 58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c from JyP9W4J4TNqeSYdWoDVRn for 28.18 EUR.",
+      "minAge": 20,
+      "lines": [
+        {
+          "id": "712944",
+          "name": "Louna Rose-siideri",
+          "abv": 5.5,
+          "price": 5.35,
+          "volume": 0.33,
+          "group": "siiderit",
+          "country": "Suomi",
+          "minAge": 18,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/712944/louna-rose-siideri.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/712944",
+          "qty": 2
+        },
+        {
+          "id": "100095",
+          "name": "Gibson's London Dry Gin muovipullo",
+          "abv": 37.5,
+          "price": 17.48,
+          "volume": 0.5,
+          "group": "ginit",
+          "country": "Englanti",
+          "minAge": 20,
+          "image": "https://images.alko.fi/images/t_img_160x192/cdn/100095/gibsons-london-dry-gin-muovipullo.jpg",
+          "url": "https://www.alko.fi/fi/tuotteet/100095",
+          "qty": 1
+        }
+      ],
+      "wallet": true,
+      "account": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+      "name": "You"
+    },
+    {
+      "kind": "consent",
+      "ms": 644,
+      "signer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+      "hash": "58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c",
+      "attack": null
+    },
+    {
+      "kind": "order",
+      "ms": 6511,
+      "order_id": "58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c",
+      "min_age": 20,
+      "vra_tx": "ec5650ee677be22b96e5be33e74f2640592172278f27d1068468ba07a5c31e2b",
+      "buyer_checks": [
+        {
+          "name": "Agent card fetched",
+          "ok": true,
+          "detail": "https://hk-concordium-trusted-age.fly.dev/agents/shopper-open.json"
+        },
+        {
+          "name": "Card carries a Concordium badge",
+          "ok": true,
+          "detail": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9WArx3XqDRJ4Eqeovb"
+        },
+        {
+          "name": "Agent Registry MCP server: tools/call check_badge",
+          "ok": true,
+          "detail": "agent-registry-mcp.concordium.com/mcp answered for token 1657"
+        },
+        {
+          "name": "Registered and active on CIS-8004 (testnet 12802,0)",
+          "ok": true,
+          "detail": "token 1657, status Active"
+        },
+        {
+          "name": "Badge valid per Agent Registry",
+          "ok": true,
+          "detail": "no issues"
+        },
+        {
+          "name": "On-chain agent URI is this card",
+          "ok": true,
+          "detail": "on chain: https://hk-concordium-trusted-age.fly.dev/agents/shopper-open.json"
+        },
+        {
+          "name": "Card SHA-256 matches on-chain hash",
+          "ok": true,
+          "detail": "2500762ee69b4766… vs 2500762ee69b4766…"
+        },
+        {
+          "name": "Ethereum identity bound to the owner (CIS-8 External Key Registry)",
+          "ok": true,
+          "detail": "0x5ae7ed0cc13389099b078dd27e7465a2efbce9f1 (eip155:1) -> 4n5qMVndKY…, owner_of_key"
+        },
+        {
+          "name": "Consent signature over this exact order",
+          "ok": true,
+          "detail": "signed by the person it acts for 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk"
+        }
+      ],
+      "timings": {
+        "buyer_badge_ms": 483,
+        "consent_ms": 50,
+        "vra_send_ms": 88,
+        "vra_final_ms": 5231
+      },
+      "attack": null
+    },
+    {
+      "kind": "proof_needed",
+      "ms": 6512,
+      "request": {
+        "type": "ConcordiumVerificationRequestV1",
+        "context": {
+          "type": "ConcordiumUnfilledContextInformationV1",
+          "given": [
+            {
+              "label": "Nonce",
+              "context": "f7d526a1c7ebbe768d1d9ab8aeda898596c7d9bd7da2ee6b8f6fc65053e4a09a"
+            },
+            {
+              "label": "ConnectionID",
+              "context": "58b028fe764238c2864ed6b0a7e33bae"
+            },
+            {
+              "label": "ResourceID",
+              "context": "https://hk-concordium-trusted-age.fly.dev/agents/store.json"
+            },
+            {
+              "label": "ContextString",
+              "context": "order:58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c"
+            }
+          ],
+          "requested": [
+            "BlockHash"
+          ]
+        },
+        "subjectClaims": [
+          {
+            "type": "identity",
+            "source": [
+              "accountCredential"
+            ],
+            "statements": [
+              {
+                "type": "AttributeInRange",
+                "attributeTag": "dob",
+                "lower": "18000101",
+                "upper": "20061203"
+              }
+            ],
+            "issuers": [
+              "did:ccd:testnet:idp:0"
+            ]
+          }
+        ],
+        "transactionRef": "ec5650ee677be22b96e5be33e74f2640592172278f27d1068468ba07a5c31e2b"
+      },
+      "min_age": 20,
+      "account": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk"
+    },
+    {
+      "kind": "proof",
+      "ms": 8872,
+      "ok": true,
+      "statement": "born before 3 Dec 2006, so 20 or older today",
+      "refusal_tx": null,
+      "replayed": false,
+      "bytes": 3305,
+      "timings": {
+        "bind_ms": 51,
+        "check_ms": 760
+      }
+    },
+    {
+      "kind": "payment_required",
+      "ms": 8884,
+      "amount_ccd": 28.18,
+      "asset": "CCD",
+      "payTo": "2xdHk1gnneLaa24PXGFz6TkXcUPxgwFnkLUpytNBo9eqwQybpn",
+      "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+      "payToMatchesBadge": true,
+      "payer": "4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW",
+      "payer_is_agent": true,
+      "attack": null
+    },
+    {
+      "kind": "paid",
+      "ms": 14842,
+      "receipt": {
+        "order_id": "58b028fe764238c2864ed6b0a7e33bae0ea51fbe2253762658cb894ee916588c",
+        "status": "paid",
+        "store_mode": "ikaraja",
+        "lines": [
+          {
+            "id": "712944",
+            "qty": 2,
+            "unit_eur": 5.35
+          },
+          {
+            "id": "100095",
+            "qty": 1,
+            "unit_eur": 17.48
+          }
+        ],
+        "total_eur": 28.18,
+        "amount_ccd": 28.18,
+        "min_age": 20,
+        "payer": "4n5qMVndKYtrUSkSwVEPBe1rb2ae7PEsbsp4FFJkhHUwoLwvkW",
+        "human": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
+        "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
+        "payment_tx": "e8de21d88970350e1a6407b2fc13a2c1a667e7f0dbc257566bb2a7b62d03b988",
+        "vra_tx": "ec5650ee677be22b96e5be33e74f2640592172278f27d1068468ba07a5c31e2b",
+        "record_tx": "4571439e55a4dd1916b758d35cdf4bb96a39226716537601374661278463e65c",
+        "record_kind": "VAA",
+        "timings": {
+          "verify_ms": 46,
+          "settle_ms": 4918,
+          "record_ms": 854
+        }
+      }
+    },
+    {
+      "kind": "done",
+      "ms": 14843,
+      "seconds": 13.2,
+      "human_seconds": 1.6
+    }
+  ]
+}

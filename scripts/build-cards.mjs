@@ -12,9 +12,11 @@ const desc = {
 };
 const skills = {
   store: [
-    { id: 'quote_basket', name: 'Quote a basket', description: 'Prices a basket and states the legal minimum age for each item.', tags: ['commerce', 'age-restricted'] },
-    { id: 'age_proof_request', name: 'Request an age proof', description: 'Anchors a Concordium Verify and Access request (VRA) bound to the order hash and verifies the zero-knowledge presentation.', tags: ['concordium-id', 'zkp'] },
-    { id: 'checkout_x402', name: 'Checkout over x402', description: 'Returns HTTP 402 with Concordium exact-scheme requirements; settles a sponsored transfer.', tags: ['x402', 'payments'] },
+    { id: 'search_catalogue', name: 'Search the catalogue', description: 'A2A message/send with one data part {skill, input}. Input {query, max_price_eur?, limit?}. Returns products with id, name, ABV, price and the legal minimum age.', tags: ['commerce', 'catalogue'] },
+    { id: 'quote_basket', name: 'Quote a basket', description: 'Input {items:[{id, qty}]}. Prices the basket and states the legal minimum age of each item (18+, or 20+ over 22% ABV).', tags: ['commerce', 'age-restricted'] },
+    { id: 'open_order', name: 'Open an order', description: 'Input {order, buyer_card_url, consent:{account, signature}}. Checks the buyer agent badge and the human consent signed over the exact order, anchors a Concordium Verify and Access request bound to the order hash, returns verification_request and pay_url.', tags: ['concordium-id', 'agent-registry', 'consent'] },
+    { id: 'age_proof_presentation', name: 'Present the age proof', description: 'Input {order_id, presentation}. Verifies the zero-knowledge presentation against the anchored request and the consenting account. A refusal is anchored on chain.', tags: ['concordium-id', 'zkp'] },
+    { id: 'checkout_x402', name: 'Checkout over x402', description: 'Input {order_id}. Returns pay_url; GET it for HTTP 402 with Concordium exact-scheme requirements, then pay with PAYMENT-SIGNATURE. Fees are sponsored; the store anchors a verification audit record.', tags: ['x402', 'payments'] },
   ],
   shopper: [
     { id: 'shop', name: 'Shop for my human', description: 'Turns a request into a basket, checks the store agent badge, gets consent, proves age, pays.', tags: ['shopping', 'x402'] },
@@ -33,6 +35,7 @@ for (const [slug, a] of Object.entries(agents)) {
     description: isStore ? desc.store : isOpen ? openDesc : 'Shopping agent acting for ' + persona[slug] + ', a testnet persona identified by the Concordium testnet identity provider. Before it pays any store it checks the store agent badge on the Concordium Agent Registry, asks ' + persona[slug] + ' to consent to the exact basket, proves age with a zero-knowledge proof and pays over x402.',
     agent_uri: a.agent_uri, owner_account: a.owner, token_id: a.token_id,
     skills: isStore ? skills.store : isOpen ? skills.open : skills.shopper, provider, documentation_url: BASE + '/about',
+    ...(a.evm ? { external_reference: { kind: 'Cis8', namespace: a.evm.namespace, identifier: a.evm.address } } : {}),
   });
   let json = card.agent_card_json;
   if (isStore) {

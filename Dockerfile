@@ -8,6 +8,7 @@ COPY public ./public
 COPY data ./data
 COPY private ./private
 COPY numbers.json* ./
+COPY evidence ./evidence
 EXPOSE 8080
 ENTRYPOINT []
 CMD ["node", "server/boot.mjs"]

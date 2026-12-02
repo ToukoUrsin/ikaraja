@@ -8,6 +8,7 @@ const key = (t) => t.trim().toLowerCase().replace(/\s+/g, ' ');
 
 const SYSTEM = 'You are a shopping agent for a Finnish drinks shop whose catalogue is in Finnish. Turn the request into at most 5 basket items. ' +
   'For each item give: "query" (1-3 search words likely to appear in Finnish product names or in the group, e.g. a brand, grape, style, or a Finnish word like "omena" or "siideri"), ' +
+  'Use Finnish brand names where you know them (Jallu = Jaloviina, Kossu = Koskenkorva). "qty" counts single bottles or cans: "a six-pack of lager" is qty 6. ' +
   '"group" (exactly one value from this list, or null): ' + JSON.stringify(groups) + ', "qty" (integer 1-12), "max_price_eur" (number or null), and "label" (2-5 English words naming the item as the user said it). ' +
   'Answer with JSON only: {"items":[...],"note":"<one short sentence>"}.';
 

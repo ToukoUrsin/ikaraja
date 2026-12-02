@@ -6,7 +6,7 @@ import express from 'express';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { SDK, grpc, signerFor, privKeyHex, withAccount, registerData, json, txHex, NETWORK, waitFinal } from './chain.mjs';
-import { byId as products, publicProduct } from './catalogue.mjs';
+import { byId as products, publicProduct, search } from './catalogue.mjs';
 import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { ExactConcordiumScheme as Facilitator } from '@x402/concordium/exact/facilitator';
 import { ExactConcordiumScheme as X402Server } from '@x402/concordium/exact/server';
@@ -56,7 +56,9 @@ export function createStore({ baseUrl, naive = false }) {
   // An on-chain record of a refused sale: order hash, the age request it answered, and why. No personal data.
   async function refuse(o, reason) {
     if (naive || o.refusal_tx) return o.refusal_tx || null;
-    try { o.refusal_tx = await registerData(STORE.account, signerFor(0), Buffer.from(JSON.stringify({ t: 'ikaraja-refusal-v1', order: o.hash, vra: o.vra_tx || null, reason }))); }
+    // A register-data blob holds at most 256 bytes: order hash + request tx (64 hex each) + a short reason code.
+    const code = /not from the account/.test(reason) ? 'proof_not_from_signer' : /different request/.test(reason) ? 'proof_for_other_order' : /^payer/.test(reason) ? 'wrong_payer' : 'age_proof_failed';
+    try { o.refusal_tx = await registerData(STORE.account, signerFor(0), Buffer.from(JSON.stringify({ t: 'ikaraja-refusal-v1', order: o.hash, vra: o.vra_tx || null, reason: code }))); }
     catch (e) { console.error('refusal record failed', e.message); }
     return o.refusal_tx || null;
   }
@@ -64,12 +66,15 @@ export function createStore({ baseUrl, naive = false }) {
   // 1. Quote: price lines and state the legal minimum age of each item.
   async function quote(body) {
     const lines = [];
-    for (const it of (Array.isArray(body?.items) ? body.items : []).slice(0, 10)) {
+    if (!Array.isArray(body?.items) || !body.items.length) return no(400, 'items is required: [{"id":"<Alko product id>","qty":1}]; find ids with skill search_catalogue');
+    const unknown = [];
+    for (const it of body.items.slice(0, 10)) {
       const p = products.get(String(it?.id));
-      if (!p) continue;
+      if (!p) { unknown.push(String(it?.id)); continue; }
       lines.push({ ...publicProduct(p), minAge: ageFor(p), qty: Math.max(1, Math.min(12, parseInt(it.qty) || 1)) });
     }
-    return ok({ store: STORE.badge, lines, rule: naive ? 'Naive store: one 18+ check for anything alcoholic.' : 'Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.' });
+    if (!lines.length) return no(404, 'no known product ids: ' + unknown.join(', '));
+    return ok({ store: STORE.badge, lines, unknown, rule: naive ? 'Naive store: one 18+ check for anything alcoholic.' : 'Finnish Alcohol Act 1102/2017 s.37: no alcoholic drink (over 1.2% ABV) under 18, no strong drink (over 22% ABV) under 20.' });
   }
 
   // 2. Open an order: buyer badge + consent by the human; anchor the age-proof request if needed.
@@ -227,7 +232,20 @@ export function createStore({ baseUrl, naive = false }) {
     if (!o) return res.status(404).json({ error: 'no such order' });
     res.json({ order_id: o.hash, status: o.status, min_age: o.minAge, order: o.order, vra_tx: o.vra_tx, refusal_tx: o.refusal_tx || null, receipt: o.receipt || null, audit_record: o.audit_json ? JSON.parse(o.audit_json) : null });
   });
-  return { router: r, ops: { quote, openOrder, presentation }, prefix };
+  // Outside agents find product ids here; the catalogue is public.
+  async function find(body) {
+    const q = String(body?.query || '').slice(0, 80);
+    if (!q.trim()) return no(400, 'query is required, e.g. {"query":"gin"}');
+    const hits = search(q, { limit: Math.max(1, Math.min(20, parseInt(body?.limit) || 8)), maxPrice: Number(body?.max_price_eur) || undefined });
+    return ok({ products: hits.map((p) => ({ ...publicProduct(p), minAge: ageFor(p) })) });
+  }
+  // x402 runs on plain HTTP at pay_url; this skill only tells an agent where and how.
+  async function checkout(body) {
+    const o = orders.get(String(body?.order_id));
+    if (!o) return no(404, 'no such order');
+    return ok({ order_id: o.hash, status: o.status, pay_url: baseUrl + prefix + '/orders/' + o.hash + '/pay', how: 'GET pay_url: HTTP 402 with a PAYMENT-REQUIRED header (x402 v2, Concordium exact scheme, fee sponsored by the store). Sign the transfer and GET again with PAYMENT-SIGNATURE.' });
+  }
+  return { router: r, ops: { quote, openOrder, presentation, find, checkout }, prefix };
 }
 
 // Back-compat for scripts that mount the store directly.

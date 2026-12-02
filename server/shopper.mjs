@@ -45,13 +45,14 @@ export async function runShopper({ text, persona = null, account = null, mode = 
 
   // Plan
   const pl = await plan(text);
-  const lines = [];
+  const lines = [], unmatched = [];
   for (const it of pl.items) {
-    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label });
-    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label })[0];
-    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty });
+    const single = it.qty > 1;
+    const hits = search(it.query, { group: it.group, maxPrice: it.max_price_eur || undefined, limit: 1, also: it.label, single });
+    const hit = hits[0] || search(it.query || it.label, { limit: 1, also: it.label, single })[0];
+    if (hit) lines.push({ label: it.label, id: hit.id, qty: it.qty }); else unmatched.push(it.label);
   }
-  step('plan', { source: pl.source, items: pl.items.map((i) => i.label), picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
+  step('plan', { source: pl.source, items: pl.items.map((i) => i.label), unmatched, picked: lines.map((l) => ({ ...publicProduct(products.get(l.id)), qty: l.qty, label: l.label })) });
   if (!lines.length) return step('stop', { reason: 'Nothing in the catalogue matched. Try "two ciders and a gin".' });
 
   // Check the store agent before talking business
@@ -77,9 +78,9 @@ export async function runShopper({ text, persona = null, account = null, mode = 
   const hash = orderHash(order);
   const message = consentMessage(order, hash);
   const minAge = Math.max(0, ...keep.map((l) => l.minAge));
-  step('consent_needed', { order, hash, message, minAge, lines: keep, wallet, account });
+  step('consent_needed', { order, hash, message, minAge, lines: keep, wallet, account, name });
   const c = await ask('consent', { message, account });
-  if (c.timeout) return step('stop', { reason: 'No answer for 10 minutes, so the agent gave up. Nothing was signed or paid.' });
+  if (c.timeout) return step('stop', { reason: 'No answer for 3 minutes, so the agent gave up. Nothing was signed or paid.' });
   if (!c.approve) return step('stop', { reason: (wallet ? 'You' : name) + ' declined. Nothing was signed or paid.' });
   let signature, signer;
   if (wallet) { signature = c.signature; signer = account; }
@@ -107,7 +108,7 @@ export async function runShopper({ text, persona = null, account = null, mode = 
     if (wallet) {
       step('proof_needed', { request: oj.body.verification_request, min_age: oj.body.min_age, account });
       const w = await ask('proof', {});
-      if (w.timeout) return step('stop', { reason: 'Your wallet did not answer for 10 minutes. Nothing was paid.' });
+      if (w.timeout) return step('stop', { reason: 'Your wallet did not answer for 3 minutes. Nothing was paid.' });
       if (!w.presentation) return step('stop', { reason: 'Your wallet did not make the proof (' + (w.error || 'declined') + '). Nothing was paid.' });
       pres = w.presentation;
     } else pres = decoyPres || await prove(persona, oj.body.verification_request);

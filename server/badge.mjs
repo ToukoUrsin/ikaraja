@@ -3,6 +3,9 @@
 // on-chain metadata_hash == SHA-256 of the bytes we fetched. A copied badge on another URL fails.
 import crypto from 'node:crypto';
 import { mcpCall } from './chain.mjs';
+import { secp256k1 } from '@noble/curves/secp256k1';
+import { keccak_256 } from '@noble/hashes/sha3';
+const ethAddress = (hex) => { const p = secp256k1.ProjectivePoint.fromHex(hex).toRawBytes(false); return '0x' + Buffer.from(keccak_256(p.subarray(1))).subarray(-20).toString('hex'); };
 export const BADGE_URI = 'https://docs.concordium.com/a2a-extensions/concordium-badge/v1';
 const tail = (s) => String(s || '').split(':').pop();
 
@@ -32,9 +35,20 @@ export async function verifyAgentCard(cardUrl) {
   add('Badge valid per Agent Registry', chk.badge_valid === true, (chk.issues || []).map((i) => i.message).join('; ') || 'no issues');
   add('On-chain agent URI is this card', oc.agent_uri === cardUrl, 'on chain: ' + oc.agent_uri);
   add('Card SHA-256 matches on-chain hash', oc.metadata_hash_hex === sha, sha.slice(0, 16) + '… vs ' + String(oc.metadata_hash_hex || '').slice(0, 16) + '…');
+  // An agent that also lives on another chain carries a CIS-8 external reference: check the key is still bound to its owner.
+  let evm = null;
+  try {
+    const ao = await mcpCall('agent_of', { token_id: chk.token_id });
+    const er = ao?.external_reference;
+    if (er?.kind === 'Cis8' && er.key?.public_key_hex) {
+      const b = await mcpCall('owner_of_key', { external_key: er.key });
+      evm = { address: ethAddress(er.key.public_key_hex), namespace: er.key.namespace };
+      add('Ethereum identity bound to the owner (CIS-8 External Key Registry)', b?.owner === oc.owner_account && b?.status === 'Active', evm.address + ' (' + evm.namespace + ') -> ' + String(b?.owner || 'no binding').slice(0, 10) + '…, owner_of_key');
+    }
+  } catch (e) { add('External reference lookup (agent_of, owner_of_key)', false, String(e.message || e)); }
   const ok = checks.every((c) => c.ok);
   // A card can declare that its agent acts for whoever signs consent to an order (skill tag per-order-consent); the tag is
   // part of the card bytes, so it is pinned on chain with the hash like everything else.
   const delegated = (card.skills || []).some((s) => (s.tags || []).includes('per-order-consent'));
-  return { ok, checks, badge, token_id: chk.token_id, owner: oc.owner_account, wallet: tail(ext.params.agentWallet) || oc.owner_account, delegated, endpoint: card.url, card: { name: card.name, url: cardUrl } };
+  return { ok, checks, badge, token_id: chk.token_id, owner: oc.owner_account, wallet: tail(ext.params.agentWallet) || oc.owner_account, delegated, evm, endpoint: card.url, card: { name: card.name, url: cardUrl } };
 }
