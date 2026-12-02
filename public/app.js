@@ -8,7 +8,9 @@ const ageTag = (a) => '<span class="age a' + a + '">' + (a ? a + '+' : 'any age'
 const fmtMs = (ms) => (ms / 1000).toFixed(1) + ' s';
 const CHIPS = ['Two ciders and a gin for Saturday', 'A bottle of whisky for my dad', 'Six lagers and a red wine under 15 euros', 'Alcohol-free bubbly for a party'];
 
-let state = null, persona = null, es = null, busy = false;
+let state = null, persona = null, es = null, busy = false, followLog = false;
+// New steps scroll into view while a run goes, until the reader scrolls on their own.
+for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, () => { followLog = false; }, { passive: true });
 
 async function init() {
   try { state = await (await fetch('/api/state')).json(); } catch { $('#formErr').hidden = false; $('#formErr').textContent = 'The demo server did not answer. Reload in a moment.'; return; }
@@ -68,8 +70,10 @@ function follow(id) {
     es.close(); setBusy(false); clearPending();
     fetch('/api/runs/' + id + '/events').then((r) => { if (r.status === 404) add('bad', 'This run is gone', '<p>The demo server restarted or the run is over an hour old. Start a new one above.</p>'); else add('bad', 'Connection lost', '<p>Reload the page to pick the run up again.</p>'); });
   };
-  $('#log').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('#log').scrollIntoView({ behavior: smooth(), block: 'start' });
+  followLog = true;
 }
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 function clearPending() { $('#steps .step.wait')?.remove(); }
 function pending(title) { clearPending(); add('wait', title, ''); }
@@ -78,6 +82,7 @@ function add(cls, title, html, ms) {
   li.className = 'step ' + cls;
   li.innerHTML = '<span class="dot" aria-hidden="true"></span><h3><span>' + esc(title) + '</span>' + (ms != null ? '<time>' + fmtMs(ms) + '</time>' : '') + '</h3>' + html;
   $('#steps').appendChild(li);
+  if (followLog) requestAnimationFrame(() => li.scrollIntoView({ behavior: smooth(), block: 'nearest' }));
   return li;
 }
 const checks = (cs) => '<ul class="checks">' + cs.map((c) => '<li class="' + (c.ok ? 'ok' : 'no') + '"><i>' + (c.ok ? '✓' : '✕') + '</i><span>' + esc(c.name) + (c.detail ? '<small>' + esc(c.detail) + '</small>' : '') + '</span></li>').join('') + '</ul>';
