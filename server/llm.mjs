@@ -14,7 +14,7 @@ const SYSTEM = 'You are a shopping agent for a Finnish drinks shop whose catalog
   '"group" (exactly one value from this list, or null): ' + JSON.stringify(groups) + ', "qty" (integer: the number the user asked for, even if it is large; the shop caps it at 12), "max_price_eur" (number or null), and "label" (2-5 English words naming the item as the user said it). ' +
   'Answer with JSON only: {"items":[...],"left_out":["..."],"budget_eur":null,"note":"<one short sentence>"}.';
 
-export async function plan(text) {
+export async function plan(text, retried = false) {
   const k = key(text);
   if (cache[k]) return { ...cache[k], source: 'cache' };
   const base = process.env.OPENAI_BASE_URL, apiKey = process.env.OPENAI_API_KEY;
@@ -25,6 +25,9 @@ export async function plan(text) {
         headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
         body: JSON.stringify({ model: 'gpt-6-luna', response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: text.slice(0, 500) }] }),
       });
+      if (!r.ok) console.error('planner LLM', r.status, (await r.clone().text()).slice(0, 200));
+      // The relay allows 30 calls a minute; wait once for a short retry-after instead of dropping to keywords.
+      if (r.status === 429 && Number(r.headers.get('retry-after')) <= 6 && !retried) { await new Promise((ok) => setTimeout(ok, Number(r.headers.get('retry-after')) * 1000 + 200)); return plan(text, true); }
       if (r.ok) {
         const j = await r.json();
         const out = JSON.parse(j.choices[0].message.content);
@@ -37,7 +40,7 @@ export async function plan(text) {
           return { ...out, source: 'llm' };
         }
       }
-    } catch (e) { /* fall through */ }
+    } catch (e) { console.error('planner LLM', e.message); }
   }
   return { ...fallback(text), source: 'keywords' };
 }
