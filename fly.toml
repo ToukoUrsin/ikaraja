@@ -17,11 +17,12 @@ primary_region = "arn"
   min_machines_running = 0
 
   [[http_service.checks]]
-    grace_period = "5s"
-    interval = "30s"
+    grace_period = "10s"
+    interval = "60s"
     method = "GET"
     path = "/healthz"
-    timeout = "3s"
+    # a ZK proof keeps the one shared CPU busy for a few seconds; that is not an unhealthy server
+    timeout = "15s"
 
 [[vm]]
   size = "shared-cpu-1x"

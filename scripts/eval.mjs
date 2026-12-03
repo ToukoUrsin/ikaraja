@@ -76,7 +76,9 @@ for (const s of SCEN) { s.ours ??= []; s.base = []; }
 const jobs = [];
 for (let k = 0; k < REPEAT; k++) for (const s of SCEN) for (const mode of ['ikaraja', 'naive']) if (!(k === 0 && s.id === 'S1' && mode === 'ikaraja')) jobs.push([s, mode]);
 const pool = async (n) => { while (jobs.length) { const [s, mode] = jobs.shift(); const x = await out1(s, mode); (mode === 'ikaraja' ? s.ours : s.base).push(x); } };
-await Promise.all([pool(), pool(), pool()]);
+// One run at a time by default: the demo server is one shared CPU, and each run makes zero-knowledge proofs on it.
+const CONC = Math.max(1, Number(process.env.CONC) || 1);
+await Promise.all(Array.from({ length: CONC }, () => pool()));
 for (const s of SCEN) {
   // a scenario counts as correct only if every one of its REPEAT runs was correct
   const one = (x) => ({ correct: x.ok, outcome: x.r.get('paid') ? 'sold: ' + soldLines(x.r).map((p) => p.name + ' (' + p.minAge + '+)').join(', ') : (x.r.end.reason || x.r.end.kind), run_id: x.r.id, txs: txs(x.r), agent_seconds: x.r.get('done')?.seconds ?? null });

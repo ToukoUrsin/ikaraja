@@ -11,6 +11,8 @@ export const EXPLORER = 'https://ccdexplorer.io/testnet';
 // The public testnet node sometimes answers HTTP 502 (gRPC UNAVAILABLE). Retry every promise-returning client call a few
 // times. Patched on the prototype so the x402 client and facilitator, which build their own clients, get it too.
 const TRANSIENT = (e) => /UNAVAILABLE|HTTP status code 50[234]/.test(String(e?.code) + ' ' + String(e?.message));
+// A read that ran out of time is asked again too; a send is not, so a transaction is never sent twice.
+const SLOW = (e) => /DEADLINE_EXCEEDED|Deadline exceeded/i.test(String(e?.code) + ' ' + String(e?.message));
 for (let proto = ConcordiumGRPCNodeClient.prototype; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
   for (const k of Object.getOwnPropertyNames(proto)) {
     const d = Object.getOwnPropertyDescriptor(proto, k);
@@ -23,7 +25,7 @@ for (let proto = ConcordiumGRPCNodeClient.prototype; proto && proto !== Object.p
         let err;
         for (let i = 0; i < 5; i++) {
           try { return await (i === 0 ? first : fn.apply(this, args)); }
-          catch (e) { err = e; if (!TRANSIENT(e)) throw e; await new Promise((r) => setTimeout(r, 300 * (i + 1))); }
+          catch (e) { err = e; if (!TRANSIENT(e) && !(SLOW(e) && !/^send/.test(k) && i < 2)) throw e; await new Promise((r) => setTimeout(r, 300 * (i + 1))); }
         }
         throw err;
       })();
