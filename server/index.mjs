@@ -82,7 +82,7 @@ api.get('/api/plan', planLimit, async (req, res) => {
 const runs = new Map();
 const HUMAN_WAIT_MS = 3 * 60 * 1000;
 let live = 0;
-const runLimit = limiter(120, 60 * 60 * 1000);
+const runLimit = limiter(200, 60 * 60 * 1000); // the full eval is 81 runs
 api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res) => {
   const { persona, account, text, store: which = 'store', mode = 'ikaraja', attack = null, force, client_key } = req.body || {};
   const t = String(text || '').trim();
