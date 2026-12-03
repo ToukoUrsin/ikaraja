@@ -37,7 +37,14 @@ export async function verifyAgentCard(cardUrl) {
   if (!add('Card carries a Concordium badge', !!ext, ext ? ext.params?.tokenAddress : 'no badge extension')) return { ok: false, checks, card: { name: card.name } };
   const badge = String(ext.params.tokenAddress).split('cis-2:')[1];
   let chk;
-  try { chk = await mcpCall('check_badge', { id: badge }); }
+  // The registry fetches the card itself; when this one-CPU server is busy making a proof, that fetch can time out. Ask again.
+  try {
+    for (let i = 1; ; i++) {
+      chk = await mcpCall('check_badge', { id: badge });
+      if (chk.badge_valid === true || i >= 3 || !(chk.issues || []).some((x) => /could not fetch card/i.test(x.message || ''))) break;
+      await new Promise((ok) => setTimeout(ok, 1500 * i));
+    }
+  }
   catch (e) { add('Agent Registry MCP server: tools/call check_badge', false, String(e.message || e)); return { ok: false, checks, badge }; }
   add('Agent Registry MCP server: tools/call check_badge', true, 'agent-registry-mcp.concordium.com/mcp answered for token ' + chk.token_id);
   const sha = crypto.createHash('sha256').update(bytes).digest('hex');
