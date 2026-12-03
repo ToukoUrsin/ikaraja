@@ -46,7 +46,9 @@ export async function a2aSend(url, skill, input, contextId) {
     method: 'POST', signal: AbortSignal.timeout(120000), headers: { 'content-type': 'application/json', 'x-ikaraja-internal': INTERNAL },
     body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'message/send', params: { message: { kind: 'message', role: 'user', messageId: crypto.randomUUID(), contextId, parts: [{ kind: 'data', data: { skill, input } }] } } }),
   });
-  const j = await r.json();
+  const t = await r.text();
+  let j;
+  try { j = JSON.parse(t); } catch { throw new Error('the store agent did not answer ' + skill + ' (HTTP ' + r.status + (t ? ', not JSON' : ', empty reply') + ')'); }
   if (j.error) throw new Error('A2A ' + skill + ': ' + j.error.message);
   const d = j.result?.parts?.find((p) => p.kind === 'data')?.data || {};
   const { http_status: status = 200, skill: _s, ...body } = d;

@@ -2,7 +2,19 @@
 // (MCP check_badge) for the on-chain record, and require: active agent, on-chain agent_uri == the URL we fetched,
 // on-chain metadata_hash == SHA-256 of the bytes we fetched. A copied badge on another URL fails.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { mcpCall, fetchRetry } from './chain.mjs';
+
+// A card this server itself serves is read from its own copy (the same bytes /agents/ sends), so a busy server never times
+// out fetching itself; any other card comes over HTTPS.
+const SELF = (process.env.BASE_URL || 'https://hk-concordium-trusted-age.fly.dev') + '/agents/';
+export async function cardBytes(url) {
+  const name = url.startsWith(SELF) ? url.slice(SELF.length) : null;
+  if (name && /^[a-z0-9-]+\.json$/.test(name)) return fs.readFileSync(new URL('../public/agents/' + name, import.meta.url));
+  const r = await fetchRetry(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { keccak_256 } from '@noble/hashes/sha3';
 const ethAddress = (hex) => { const p = secp256k1.ProjectivePoint.fromHex(hex).toRawBytes(false); return '0x' + Buffer.from(keccak_256(p.subarray(1))).subarray(-20).toString('hex'); };
@@ -14,8 +26,7 @@ export async function verifyAgentCard(cardUrl) {
   const add = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); return !!ok; };
   let bytes, card;
   try {
-    const r = await fetchRetry(cardUrl, { headers: { accept: 'application/json' } });
-    bytes = Buffer.from(await r.arrayBuffer());
+    bytes = await cardBytes(cardUrl);
     card = JSON.parse(bytes.toString('utf8'));
   } catch (e) {
     add('Agent card fetched', false, String(e.message || e));
