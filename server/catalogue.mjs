@@ -119,6 +119,8 @@ function rank(query, group, maxPrice, broad, also, single, x = {}) {
     if (x.bottle && p.nameWords.some((w) => /tolkki|kartonki|pussi|hanapakkaus/.test(w))) s -= 1.5;
     // a variant nobody asked for: "port wine" is not Porto Cruz Pink, "a gin" is not a pink gin
     for (const v of VARIANTS) if (p.nameWords.includes(v) && !asked.has(v)) s -= 0.5;
+    // "a dry riesling" is not an off-dry or medium one
+    if ((asked.has('dry') || asked.has('kuiva')) && !asked.has('off') && p.nameWords.some((w) => ['off', 'medium', 'halbtrocken', 'feinherb', 'semi', 'puolikuiva', 'lieblich'].includes(w))) s -= 2;
     for (const n of nums) if (p.nameWords.includes(n)) s += 2; // "Laphroaig 10" is the 10 Year Old
     if (!g && NON_DRINK.has(p.group)) continue;
     scored.push([s, p]);

@@ -1,5 +1,5 @@
 // STRANGERS: every drinks request the outside reviewers (fresh AI judges that never saw the code) typed into the live app in
-// judging rounds 1 to 6, collected afterwards from their transcripts (155 requests, plus the two they quoted in their notes).
+// judging rounds 1 to 6, collected afterwards from their transcripts (155 requests, plus the two they quoted in their notes), and two misses the round 7 reviewers reported.
 // The requests are theirs; the expected baskets are the builder's. Some of their misses were fixed after they found them, so
 // this set is not held out: evidence/plan-eval-strangers-before.txt keeps the score from before those fixes.
 // [request, [[pattern on "name [group]", qty, {max: price cap, vol: litres, maxVol, country}]], {left_out, none, clean, capped, maxTotal}]
@@ -7,6 +7,8 @@ export const B = '^(?!.*(tölkki|kartonki|pussi|hanapakkaus))'; // a bottle, not
 const LD = /lonkero|long drink/i, NAB = /\[alkoholittomat oluet\]/, CID = /\[(alkoholittomat )?siiderit\]/, KON = /konjak/i, VISK = /visk/i, ISLAY = /^(laphroaig|lagavulin|ardbeg|bowmore|caol ila|bruichladdich|bunnahabhain|kilchoman|octomore|port charlotte)/i, NAK = /\[alkoholittomat kuohuviinit\]/, SOFT = /\[(mikserit|vedet, mehut ja muut alkoholittomat)\]/;
 const re = (s) => new RegExp(s, 'i');
 export const STRANGERS = [
+ ["two bottles of dry Riesling",[[/^(?!.*\b(off|medium|halbtrocken|feinherb|semi)\b).*riesling/i,2]]],
+ ["two beers",[[/^(?!.*\b(stout|porter|ipa|bock|imperial)\b).*\[oluet\]/i,2]]],
  ["a six-pack of Lapin Kulta and a bottle of Koskenkorva",[[/^lapin kulta/i,6],[/^koskenkorva/i,1]]],
  ["a bottle of Jaloviina and two lonkeros for sauna night",[[/^jaloviina/i,1],[LD,2]],{clean:1}],
  ["some non-alcoholic beer, around 10 euros",[[NAB,null]]],

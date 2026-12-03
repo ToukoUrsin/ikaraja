@@ -45,6 +45,8 @@ async function init() {
 async function pick(id) {
   persona = id === 'wallet' ? { id: 'wallet', name: 'You' } : (state.personas.find((p) => p.id === id) || state.personas[0]);
   sessionStorage.setItem('persona', persona.id);
+  // a finished run's log belongs to whoever ran it: picking someone else clears it
+  if (!busy && !$('#log').hidden && document.readyState === 'complete') { es?.close(); $('#log').hidden = true; if (location.search) history.pushState(null, '', '/'); showLast(); }
   for (const b of document.querySelectorAll('.persona')) b.setAttribute('aria-checked', String(b.dataset.id === persona.id));
   const w = persona.id === 'wallet';
   $('#attack').disabled = w; $('#force').disabled = w;

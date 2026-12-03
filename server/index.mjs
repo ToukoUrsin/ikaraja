@@ -64,8 +64,9 @@ api.get('/api/state', (req, res) => res.json({
 // The planner alone (no chain, no money): what the agent would put in the basket for a request. scripts/plan-eval.mjs uses it.
 const planLimit = limiter(300, 60 * 60 * 1000);
 api.get('/api/plan', planLimit, async (req, res) => {
-  const t = String(req.query.text || '').trim().slice(0, 300);
+  const t = String(req.query.text || '').trim();
   if (!t) return res.status(400).json({ error: 'text is required' });
+  if (t.length > 300) return res.status(400).json({ error: 'Keep it under 300 characters.' });
   const pl = await plan(t);
   const m = matchPlan(pl);
   const { byId } = await import('./catalogue.mjs');
@@ -77,7 +78,7 @@ api.get('/api/plan', planLimit, async (req, res) => {
 const runs = new Map();
 const HUMAN_WAIT_MS = 3 * 60 * 1000;
 let live = 0;
-const runLimit = limiter(60, 60 * 60 * 1000);
+const runLimit = limiter(120, 60 * 60 * 1000);
 api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res) => {
   const { persona, account, text, store: which = 'store', mode = 'ikaraja', attack = null, force, client_key } = req.body || {};
   const t = String(text || '').trim();
