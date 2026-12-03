@@ -37,6 +37,8 @@ export function a2aRouter(store) {
     } catch (e) { console.error(e); fail(-32603, 'Internal error: ' + (e.message || e)); }
   });
   r.all('/', (req, res) => res.status(405).json({ error: 'POST a JSON-RPC 2.0 message/send request' }));
+  // A body that is not JSON gets the JSON-RPC parse error, not the app's plain error.
+  r.use((err, req, res, next) => (err.type === 'entity.parse.failed' ? res.json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error: the body is not valid JSON' } }) : next(err)));
   return r;
 }
 

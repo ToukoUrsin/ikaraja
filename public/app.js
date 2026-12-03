@@ -93,7 +93,7 @@ async function submit(e) {
 
 addEventListener('popstate', () => { const rid = new URLSearchParams(location.search).get('run'); if (rid) follow(rid); else { es?.close(); $('#log').hidden = true; setBusy(false); showLast(); } });
 // Back from a run: the run goes on on the server, so offer the way back to it.
-function showLast() { const id = sessionStorage.getItem('lastRun'), el = $('#last'); if (!id || !el) return; el.hidden = false; el.innerHTML = 'Your last run goes on without this page. <a href="?run=' + encodeURIComponent(id) + '">Open it again</a>.'; el.querySelector('a').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '?run=' + id); el.hidden = true; follow(id); }; }
+async function showLast() { const id = sessionStorage.getItem('lastRun'), el = $('#last'); if (!id || !el) return; const st = await fetch('/api/runs/' + encodeURIComponent(id)).then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!st) return; el.hidden = false; el.innerHTML = (st.done ? 'Your last run has finished.' : 'Your last run goes on without this page.') + ' <a href="?run=' + encodeURIComponent(id) + '">Open it again</a>.'; el.querySelector('a').onclick = (e) => { e.preventDefault(); history.pushState(null, '', '?run=' + id); el.hidden = true; follow(id); }; }
 
 // The token that lets this browser answer a run's consent; kept across reloads and new tabs.
 const tok = (id) => localStorage.getItem('tok:' + id) || sessionStorage.getItem('tok:' + id);
@@ -160,7 +160,7 @@ function render(ev, runId, seen) {
     if (ev.ok) pending('Asking for a quote over A2A');
   } else if (k === 'quote') {
     const dropped = ev.dropped || [];
-    add('', 'Got a quote', '<p>' + esc(ev.rule) + ' <span class="meta">A2A message/send, skill quote_basket.</span></p>' + (dropped.length ? '<p>The wallet checked locally and ' + who + ' cannot prove the age for ' + dropped.length + ' item' + (dropped.length > 1 ? 's' : '') + ', so the agent drops ' + (dropped.length > 1 ? 'them' : 'it') + ' before asking for the age proof. The store quoted the whole basket but never learns why an item was dropped or anything about the person.</p>' : '') + (ev.forced ? '<p>Wallet check skipped: the whole basket goes to the store.</p>' : '') + (ev.wallet ? '<p>Your wallet tells the agent nothing about you, so the whole basket goes to the store and your wallet answers its age request.</p>' : '') +
+    add('', 'Got a quote', '<p>' + esc(ev.rule) + ' <span class="meta">A2A message/send, skill quote_basket.</span></p>' + (dropped.length ? '<p>The wallet checked locally and ' + who + ' cannot prove the age for ' + dropped.length + ' product' + (dropped.length > 1 ? 's' : '') + ', so the agent drops ' + (dropped.length > 1 ? 'them' : 'it') + ' before asking for the age proof. The store quoted the whole basket but never learns why a product was dropped or anything about the person.</p>' : '') + (ev.forced ? '<p>Wallet check skipped: the whole basket goes to the store.</p>' : '') + (ev.wallet ? '<p>Your wallet tells the agent nothing about you, so the whole basket goes to the store and your wallet answers its age request.</p>' : '') +
       '<table class="lines">' + ev.lines.map((l) => '<tr class="' + (dropped.some((d) => d.name === l.name) ? 'out' : '') + '"><td>' + l.qty + ' × ' + esc(l.name) + ageTag(l.minAge) + '</td><td>' + eur(l.price * l.qty) + '</td></tr>').join('') + '</table>', ev.ms);
   } else if (k === 'consent_needed') {
     const live = !!token;
