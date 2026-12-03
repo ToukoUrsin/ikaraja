@@ -2,7 +2,7 @@
 
 **Age-checked shopping between AI agents on Concordium.** A shopping agent buys drinks for a person from a store agent. Both agents prove who they are with Concordium Agent Registry badges and talk over A2A. The person signs consent to the exact order, the store asks one zero-knowledge age proof at the limit its items need (18+ or 20+, decided per product by Finnish law), and the agent pays over x402 with sponsored fees. The store anchors the proof request, the audit record and every refusal of an opened order on chain.
 
-Live demo: **https://hk-concordium-trusted-age.fly.dev**. Pick a demo persona and press *Send the agent*, or pick **You** to sign and prove with your own Concordium Wallet (Chrome extension, testnet).
+Live demo: **https://hk-concordium-trusted-age.fly.dev**. Pick a demo persona and press *Send the agent*, or pick **You** to sign and prove with your own Concordium Wallet (Chrome extension, testnet). Demo video (2:45): https://youtu.be/U3z956Mm6t8
 
 ## The number
 
