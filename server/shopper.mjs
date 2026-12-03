@@ -53,6 +53,8 @@ export function matchPlan(pl) {
   for (let it of pl.items) {
     const single = it.qty > 1;
     if (leftOut.has(norm(it.label))) continue; // the planner both planned it and left it out: leave it out
+    // "Aperol for spritz", "a white wine for fish": what it is for is not part of the product name
+    const name = it.label.replace(/\s+(for|to go with|with)\s+.*$/i, '') || it.label;
     const said = it.label + ' ' + (it.query || '');
     const dear = /most expensive|priciest|kallein/i.test(said);
     // "the cheapest vodka": the lowest price per litre among the near-best matches (miniatures score lower, so they drop out)
@@ -65,13 +67,15 @@ export function matchPlan(pl) {
     const brands = brandTerms(it.label + ' ' + (it.query || ''));
     // ...and a named kind of drink must be that kind ("non-alcoholic gin" may not become a spritz), and "two beers" is never a 20 l keg
     const kegOk = /keg|tynnyri|hana|bag.in.box|\bbox\b/i.test(it.label);
-    const ok = (p) => (p && hasBrand(p, brands) && kindOk(it.label, p) && (kegOk || !(p.volume > 5)) ? p : null);
+    // "non-alcoholic gin" may never become a real gin
+    const naOk = (p) => !/non.?alcoholic|alcohol.?free|alkoholiton|\b0[.,]?0?\s?%/i.test(it.label) || p.abv <= 0.5;
+    const ok = (p) => (p && hasBrand(p, brands) && kindOk(it.label, p) && naOk(p) && (kegOk || !(p.volume > 5)) ? p : null);
     // The planner's group is the strongest signal for generic asks ("alcohol-free sparkling" must stay alcohol-free), so stay
     // inside it first: (query, group), then (the user's words, group), then the group's best normal product; only then drop the group.
     // A brand is searched across all groups before the group fallback (Alko files Aperol under "ready to drink").
-    const hit = ok(search(it.query, { ...o, group: it.group, also: it.label })[0])
-      || (it.group ? ok(search(it.label, { ...o, group: it.group })[0]) : null)
-      || (brands.length ? search(it.label + ' ' + (it.query || ''), { ...o, limit: 30 }).find(ok) || null : null)
+    const hit = ok(search(it.query, { ...o, group: it.group, also: name })[0])
+      || (it.group ? ok(search(name, { ...o, group: it.group })[0]) : null)
+      || (brands.length ? search(name + ' ' + (it.query || ''), { ...o, limit: 30 }).find(ok) || null : null)
       || (it.group && !brands.length && !specific(it.label) && pl.source !== 'keywords' ? search('', { ...o, group: it.group })[0] : null)
       || (!it.group && !brands.length ? search(it.query || it.label, { ...o, also: it.label })[0] || search(it.label, o)[0] : null);
     if (hit && ok(hit)) lines.push({ label: it.label, id: hit.id, qty: it.qty, it, brands }); else unmatched.push(it.label);
