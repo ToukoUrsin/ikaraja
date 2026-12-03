@@ -5,7 +5,7 @@
 import express from 'express';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { SDK, grpc, signerFor, privKeyHex, withAccount, registerData, json, txHex, NETWORK, waitFinal } from './chain.mjs';
+import { SDK, grpc, signerFor, privKeyHex, withAccount, registerData, json, txHex, NETWORK, waitFinal, fetchRetry } from './chain.mjs';
 import { byId as products, publicProduct, search } from './catalogue.mjs';
 import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { ExactConcordiumScheme as Facilitator } from '@x402/concordium/exact/facilitator';
@@ -99,7 +99,7 @@ export function createStore({ baseUrl, naive = false }) {
     if (naive) {
       // Naive: the buyer card only has to carry a badge extension. Consent is not checked.
       let card = null;
-      try { card = await (await fetch(buyer_card_url, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
+      try { card = await (await fetchRetry(buyer_card_url)).json(); } catch {}
       const has = !!card?.capabilities?.extensions?.some((e) => e.uri === BADGE_URI);
       buyerChecks = [{ name: 'Buyer card carries a badge (naive check)', ok: has, detail: buyer_card_url }];
       if (!has) return no(403, 'buyer card has no badge', { checks: buyerChecks });

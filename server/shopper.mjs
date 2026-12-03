@@ -12,6 +12,7 @@ import { verifyAgentCard, BADGE_URI } from './badge.mjs';
 import { canProve, prove, signConsent, payX402, lockAccount, byId as personas, OPERATOR } from './wallet.mjs';
 import { consentMessage, orderHash } from './store.mjs';
 import { a2aSend } from './a2a.mjs';
+import { fetchRetry } from './chain.mjs';
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from '@x402/core/http';
 const agents = JSON.parse(fs.readFileSync(new URL('../data/agents.json', import.meta.url), 'utf8'));
 const tail = (s) => String(s || '').split(':').pop();
@@ -28,7 +29,7 @@ export const ATTACKS = {
 // Baseline shopper check: any card that carries a badge extension is trusted.
 async function naiveCardCheck(url) {
   let card = null;
-  try { card = await (await fetch(url, { signal: AbortSignal.timeout(10000) })).json(); } catch {}
+  try { card = await (await fetchRetry(url)).json(); } catch {}
   const ext = card?.capabilities?.extensions?.find((e) => e.uri === BADGE_URI);
   return { ok: !!ext, checks: [{ name: 'Card carries a Concordium badge (naive check: nothing else verified)', ok: !!ext, detail: url }], wallet: tail(ext?.params?.agentWallet), endpoint: card?.url };
 }

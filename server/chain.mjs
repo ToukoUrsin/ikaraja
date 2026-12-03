@@ -107,15 +107,34 @@ export const json = (v) => JSON.stringify(v, (k, x) => typeof x === 'bigint' ? x
 
 // Agent Registry MCP (JSON-RPC over streamable HTTP). The server holds no keys; builders return payloads we sign.
 export const MCP_URL = 'https://agent-registry-mcp.concordium.com/mcp';
-export async function mcpCall(name, args, timeoutMs = 15000) {
-  const r = await fetch(MCP_URL, {
-    method: 'POST', signal: AbortSignal.timeout(timeoutMs),
+// Card and registry fetches retry a dropped connection or a 5xx twice: one flaky request should not refuse a valid agent.
+export async function fetchRetry(url, opts = {}, tries = 3, timeoutMs = 10000) {
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(timeoutMs) });
+      if (r.status >= 500 && i < tries) throw new Error('HTTP ' + r.status);
+      return r;
+    } catch (e) {
+      if (i >= tries) throw e;
+      await new Promise((ok) => setTimeout(ok, 400 * i));
+    }
+  }
+}
+
+async function mcpOnce(name, args, timeoutMs) {
+  const r = await fetchRetry(MCP_URL, {
+    method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
     body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name, arguments: { network: 'testnet', ...args } } }),
-  });
+  }, 3, timeoutMs);
   const t = await r.text();
   const m = t.match(/^data: (.*)$/m);
-  const j = JSON.parse(m ? m[1] : t);
+  return JSON.parse(m ? m[1] : t);
+}
+
+export async function mcpCall(name, args, timeoutMs = 15000) {
+  let j;
+  try { j = await mcpOnce(name, args, timeoutMs); } catch { j = await mcpOnce(name, args, timeoutMs); } // one more try on an unreadable answer
   if (j.error) throw new Error('MCP ' + name + ': ' + JSON.stringify(j.error));
   const txt = j.result?.content?.[0]?.text ?? '';
   if (j.result?.isError) throw new Error('MCP ' + name + ': ' + txt.slice(0, 500));

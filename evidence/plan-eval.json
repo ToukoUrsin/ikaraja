@@ -1,7 +1,7 @@
 {
- "measured_at": "2026-12-03T00:28:23.212Z",
+ "measured_at": "2026-12-03T01:39:47.277Z",
  "base_url": "https://hk-concordium-trusted-age.fly.dev",
- "commit": "f6ea3be",
+ "commit": "ec6ec27",
  "tuned": {
   "requests": 30,
   "pass": 30
@@ -15,10 +15,10 @@
   "pass": 20
  },
  "strangers": {
-  "requests": 157,
-  "pass": 156
+  "requests": 159,
+  "pass": 158
  },
- "note": "Requests and expected categories written by the builder; one run each against the live planner. \"tuned\": the 30 requests used while fixing the planner and search. \"heldout\": 20 written afterwards and never tuned on. \"brands\": 20 brand and exact-product requests written after outside reviewers found swaps (their cases included); a pass needs the named brand, or nothing picked when Alko does not sell it as asked. \"strangers\": every drinks request the outside reviewers typed in judging rounds 1 to 6 (their words, the builder's expected baskets; see scripts/strangers.mjs), graded on product, quantity, size, origin, price cap, budget and what was left out.",
+ "note": "Requests and expected categories written by the builder; one run each against the live planner. \"tuned\": the 30 requests used while fixing the planner and search. \"heldout\": 20 written afterwards and never tuned on. \"brands\": 20 brand and exact-product requests written after outside reviewers found swaps (their cases included); a pass needs the named brand, or nothing picked when Alko does not sell it as asked. \"strangers\": every drinks request the outside reviewers typed in judging rounds 1 to 6, plus two misses reported in round 7 (their words, the builder's expected baskets; see scripts/strangers.mjs), graded on product, quantity, size, origin, price cap, budget and what was left out.",
  "results": [
   {
    "set": "brands",
@@ -82,7 +82,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka, 20+]"
+    "1 x Koskenkorva Viina 30% muovipullo [viina, 20+]"
    ],
    "left_out": []
   },
@@ -137,7 +137,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Captain Morgan [Tumma rommi, 20+]"
+    "1 x Captain Morgan White Rum [vaalea rommi, 20+]"
    ],
    "left_out": []
   },
@@ -261,7 +261,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Mylläri Golden Lager #1 tölkki [oluet]"
+    "6 x Mallaskoski Riverside Lager tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -340,7 +340,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina 30% muovipullo [viina]"
+    "1 x Koskenkorva Viina muovipullo [vodka]"
    ],
    "left_out": [],
    "budget": null,
@@ -393,7 +393,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "3 x Brilla! Prosecco Brut [kuohuviinit]"
+    "3 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -406,7 +406,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Pirkko Rosé 2025 kartonkitölkki [roseeviinit]",
+    "1 x Pop Up Season Organic Rosé 2023 kartonkitölkki [roseeviinit]",
     "2 x Hallonmäen Villi Aito Omenasiideri [siiderit]"
    ],
    "left_out": [],
@@ -459,7 +459,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Korvapuusti Kermalikööri [liköörit]"
+    "1 x Five Farms Cream Liqueur [liköörit]"
    ],
    "left_out": [],
    "budget": null,
@@ -486,7 +486,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Olutpaja XA Stout [oluet]"
+    "2 x Carabao Lager Beer [oluet]"
    ],
    "left_out": [
     "crisps"
@@ -506,7 +506,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "bottles of cognac"
+    "cognac bottles"
    ]
   },
   {
@@ -516,7 +516,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Olutpaja XA Stout [oluet]"
+    "6 x Mallaskoski Riverside Lager tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -558,7 +558,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Wine Art Sauvignon Blanc 2025 [valkoviinit]"
+    "1 x Hamina Tattoo Valkoviini 2025 [valkoviinit]"
    ],
    "left_out": [],
    "budget": null,
@@ -612,7 +612,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "12 x Mylläri Golden Lager #1 tölkki [oluet]"
+    "12 x Mallaskoski Riverside Lager tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -625,7 +625,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka]",
+    "1 x Koskenkorva Viina 30% muovipullo [viina]",
     "1 x Minttu Peppermint [liköörit]"
    ],
    "left_out": [],
@@ -652,7 +652,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "12 x Olutpaja XA Stout [oluet]"
+    "12 x Carabao Lager Beer [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -747,7 +747,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Crowmoor Extra Dry Apple tölkki [siiderit]",
+    "2 x Happy Joe Dry Apple Cider tölkki [siiderit]",
     "1 x Gibson's London Dry Gin muovipullo [ginit]"
    ],
    "left_out": [],
@@ -843,7 +843,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "12 x Olutpaja XA Stout [oluet]"
+    "12 x Mallaskoski Riverside Lager tölkki [oluet]"
    ],
    "left_out": [],
    "budget": null,
@@ -920,13 +920,39 @@
   },
   {
    "set": "strangers",
+   "text": "two bottles of dry Riesling",
+   "pass": true,
+   "why": [],
+   "source": "cache",
+   "basket": [
+    "2 x Von Buhl Bone Dry Riesling 2025 [valkoviinit, 0.75 l, 16.43 EUR]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "set": "strangers",
+   "text": "two beers",
+   "pass": true,
+   "why": [],
+   "source": "cache",
+   "basket": [
+    "2 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
+   ],
+   "left_out": [],
+   "budget": null,
+   "capped": []
+  },
+  {
+   "set": "strangers",
    "text": "a six-pack of Lapin Kulta and a bottle of Koskenkorva",
    "pass": true,
    "why": [],
    "source": "llm",
    "basket": [
     "6 x Lapin Kulta A tölkki [oluet, 0.33 l, 1.98 EUR]",
-    "1 x Koskenkorva Viina muovipullo [vodka, 0.5 l, 16.58 EUR]"
+    "1 x Koskenkorva Viina 30% muovipullo [viina, 0.5 l, 13.58 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -966,7 +992,7 @@
    "why": [],
    "source": "cache",
    "basket": [
-    "1 x Koskenkorva Viina muovipullo [vodka, 0.5 l, 16.58 EUR]"
+    "1 x Koskenkorva Viina 30% muovipullo [viina, 0.5 l, 13.58 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -992,7 +1018,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "3 x Olutpaja Vasen Ranta IPA [oluet, 0.5 l, 6.59 EUR]"
+    "3 x Thornbridge Day Maker Session IPA tölkki [oluet, 0.33 l, 2.99 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1084,7 +1110,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Brilla! Prosecco Brut [kuohuviinit, 0.75 l, 12.99 EUR]"
+    "1 x Flaureo Millesimato Prosecco Extra Dry 2025 [kuohuviinit, 0.75 l, 11.99 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1110,8 +1136,8 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Rum Nr. 7 Black muovipullo [Tumma rommi, 0.2 l, 8.59 EUR]",
-    "4 x Mylläri Golden Lager #1 tölkki [oluet, 0.44 l, 7.59 EUR]"
+    "1 x Propeller Dark Rum [Tumma rommi, 0.5 l, 17.59 EUR]",
+    "4 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
    ],
    "left_out": [],
    "budget": 40,
@@ -1125,7 +1151,7 @@
    "source": "llm",
    "basket": [
     "1 x Jaloviina * muovipullo [maustetut viinat, 0.5 l, 21.18 EUR]",
-    "6 x Olutpaja XA Stout [oluet, 0.5 l, 6.49 EUR]"
+    "6 x Carabao Lager Beer [oluet, 0.32 l, 3.29 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1157,7 +1183,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "Koskenkorva vodka bottles"
+    "Koskenkorva vodka"
    ]
   },
   {
@@ -1180,7 +1206,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Mylläri Golden Lager #1 tölkki [oluet, 0.44 l, 7.59 EUR]"
+    "2 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1339,7 +1365,7 @@
    "source": "llm",
    "basket": [
     "1 x Koskenkorva Viina 30% muovipullo [viina, 0.5 l, 13.58 EUR]",
-    "3 x Bavaria Wit Non-Alcoholic [alkoholittomat oluet, 0.33 l, 1.79 EUR]"
+    "3 x Suomenlinnan Ton Alkoholiton Lager tölkki [alkoholittomat oluet, 0.33 l, 2.24 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1418,11 +1444,14 @@
   {
    "set": "strangers",
    "text": "a bottle of rum for mojitos",
-   "pass": true,
-   "why": [],
+   "pass": false,
+   "why": [
+    "nothing matches \\[vaalea rommi\\]|white rum",
+    "extra: Papa's Pilar Sherry Cask Finished Rum"
+   ],
    "source": "llm",
    "basket": [
-    "1 x Captain Morgan White Rum [vaalea rommi, 0.7 l, 30.59 EUR]"
+    "1 x Papa's Pilar Sherry Cask Finished Rum [Tumma rommi, 0.7 l, 57.63 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1568,7 +1597,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Tsingtao Alcohol Free Lager [alkoholittomat oluet, 0.33 l, 1.69 EUR]"
+    "1 x Suomenlinnan Ton Alkoholiton Lager tölkki [alkoholittomat oluet, 0.33 l, 2.24 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1613,7 +1642,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "bottles of gin"
+    "gin bottles"
    ]
   },
   {
@@ -1637,7 +1666,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x A. Le Coq Gin Long Drink tölkki [long drink, 0.33 l, 2.32 EUR]",
+    "1 x Olvi Lonkero Greippi tölkki [long drink, 0.33 l, 1.99 EUR]",
     "1 x Jaloviina * muovipullo [maustetut viinat, 0.5 l, 21.18 EUR]"
    ],
    "left_out": [],
@@ -1677,7 +1706,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "2 x Happy Joe Dry Apple Cider tölkki [siiderit, 0.33 l, 2.69 EUR]",
+    "2 x Crowmoor Extra Dry Apple tölkki [siiderit, 0.33 l, 2.49 EUR]",
     "1 x Jaloviina * muovipullo [maustetut viinat, 0.5 l, 21.18 EUR]"
    ],
    "left_out": [],
@@ -1855,7 +1884,7 @@
    "basket": [
     "1 x Lithuanian Vodka Classic muovipullo [vodka, 0.5 l, 16.48 EUR]",
     "1 x Porto Cruz Tawny [portviinit, 0.75 l, 19.95 EUR]",
-    "1 x Korvapuusti Kermalikööri [liköörit, 0.5 l, 16.95 EUR]"
+    "1 x Five Farms Cream Liqueur [liköörit, 0.7 l, 38.49 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -1985,12 +2014,12 @@
   {
    "set": "strangers",
    "text": "do you sell akvavit?",
-   "pass": false,
-   "why": [
-    "nothing matches \\[akvaviitit\\]"
+   "pass": true,
+   "why": [],
+   "source": "llm",
+   "basket": [
+    "1 x Aalborg Jubilæums Akvavit muovipullo [akvaviitit, 0.5 l, 21.58 EUR]"
    ],
-   "source": "keywords",
-   "basket": [],
    "left_out": [],
    "budget": null,
    "capped": []
@@ -2044,7 +2073,7 @@
    "why": [],
    "source": "cache",
    "basket": [
-    "6 x Mylläri Golden Lager #1 tölkki [oluet, 0.44 l, 7.59 EUR]"
+    "6 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2203,7 +2232,7 @@
    "source": "llm",
    "basket": [
     "1 x Jägermeister [liköörit, 0.5 l, 24.99 EUR]",
-    "4 x Mylläri Golden Lager #1 tölkki [oluet, 0.44 l, 7.59 EUR]"
+    "4 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2256,7 +2285,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "6 x Olutpaja Vasen Ranta IPA [oluet, 0.5 l, 6.59 EUR]"
+    "6 x Thornbridge Day Maker Session IPA tölkki [oluet, 0.33 l, 2.99 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2307,9 +2336,9 @@
    "text": "two ciders",
    "pass": true,
    "why": [],
-   "source": "llm",
+   "source": "cache",
    "basket": [
-    "2 x Crowmoor Extra Dry Apple tölkki [siiderit, 0.33 l, 2.49 EUR]"
+    "2 x Happy Joe Dry Apple Cider tölkki [siiderit, 0.33 l, 2.69 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2323,7 +2352,7 @@
    "source": "llm",
    "basket": [
     "2 x Olvi Lonkero Greippi tölkki [long drink, 0.33 l, 1.99 EUR]",
-    "1 x Koskenkorva Vodka 37,5 % [vodka, 0.7 l, 25.99 EUR]"
+    "1 x Koskenkorva Viina muovipullo [vodka, 0.5 l, 16.58 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2468,7 +2497,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "3 x Koskenkorva Vodka 37,5 % [vodka, 0.7 l, 25.99 EUR]"
+    "3 x Koskenkorva Viina muovipullo [vodka, 0.5 l, 16.58 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2538,7 +2567,7 @@
    "why": [],
    "source": "cache",
    "basket": [
-    "1 x Koskenkorva Viina 30% muovipullo [viina, 0.5 l, 13.58 EUR]"
+    "1 x Koskenkorva Viina muovipullo [vodka, 0.5 l, 16.58 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2564,7 +2593,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Sandels 4,7% tölkki [oluet, 0.33 l, 1.33 EUR]"
+    "1 x Sandels Vahva Lager tölkki [oluet, 0.33 l, 2.69 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2604,7 +2633,7 @@
    "why": [],
    "source": "llm",
    "basket": [
-    "1 x Tsingtao Alcohol Free Lager [alkoholittomat oluet, 0.33 l, 1.69 EUR]"
+    "1 x Suomenlinnan Ton Alkoholiton Lager tölkki [alkoholittomat oluet, 0.33 l, 2.24 EUR]"
    ],
    "left_out": [],
    "budget": null,
@@ -2636,7 +2665,7 @@
    "left_out": [],
    "budget": null,
    "capped": [
-    "Moët champagne bottles"
+    "Moët champagne"
    ]
   },
   {
@@ -2700,7 +2729,7 @@
    "source": "llm",
    "basket": [
     "1 x Koskenkorva Vodka 37,5 % [vodka, 0.7 l, 25.99 EUR]",
-    "6 x Mylläri Golden Lager #1 tölkki [oluet, 0.44 l, 7.59 EUR]"
+    "6 x Mallaskoski Riverside Lager tölkki [oluet, 0.44 l, 2.19 EUR]"
    ],
    "left_out": [],
    "budget": null,

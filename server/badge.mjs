@@ -2,7 +2,7 @@
 // (MCP check_badge) for the on-chain record, and require: active agent, on-chain agent_uri == the URL we fetched,
 // on-chain metadata_hash == SHA-256 of the bytes we fetched. A copied badge on another URL fails.
 import crypto from 'node:crypto';
-import { mcpCall } from './chain.mjs';
+import { mcpCall, fetchRetry } from './chain.mjs';
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { keccak_256 } from '@noble/hashes/sha3';
 const ethAddress = (hex) => { const p = secp256k1.ProjectivePoint.fromHex(hex).toRawBytes(false); return '0x' + Buffer.from(keccak_256(p.subarray(1))).subarray(-20).toString('hex'); };
@@ -14,7 +14,7 @@ export async function verifyAgentCard(cardUrl) {
   const add = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); return !!ok; };
   let bytes, card;
   try {
-    const r = await fetch(cardUrl, { signal: AbortSignal.timeout(10000), headers: { accept: 'application/json' } });
+    const r = await fetchRetry(cardUrl, { headers: { accept: 'application/json' } });
     bytes = Buffer.from(await r.arrayBuffer());
     card = JSON.parse(bytes.toString('utf8'));
   } catch (e) {
