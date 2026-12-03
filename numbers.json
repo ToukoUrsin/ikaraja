@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-03T04:08:10.509Z",
-  "commit": "8cd1a56",
+  "measured_at": "2026-12-03T05:02:53.030Z",
+  "commit": "21c8e10",
   "base_url": "https://hk-concordium-trusted-age.fly.dev",
   "network": "Concordium testnet",
   "headline": {
@@ -40,10 +40,10 @@
     "best_per_category_rule_under_restricts": 196
   },
   "run": {
-    "s1_agent_seconds": 15.5,
-    "s1_wall_seconds": 15.599,
+    "s1_agent_seconds": 15.2,
+    "s1_wall_seconds": 15.225,
     "s1_receipt": {
-      "order_id": "6972c6e0eb244a2f0039d87217659be25d4cf7aec0483c5b0098cdb48a6b612d",
+      "order_id": "560118109e3510911511cd3d8459a40e268837dd81ebf4077bed0c527f3dbcbb",
       "status": "paid",
       "store_mode": "ikaraja",
       "lines": [
@@ -64,14 +64,14 @@
       "payer": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "human": "4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk",
       "sponsor": "4h1BM8bU5DV1JLHxYZ8RAztyQbBketmnFt7vKtzxU7B2zgNEMV",
-      "payment_tx": "1489aa85bb03881ac52e5768bd1de8381a7090f2a768ead6a4b92e88cadba35c",
-      "vra_tx": "840613abb4dfe4b92460a9ea1b77f95d8f703380247642df5ad32fa6621e9225",
-      "record_tx": "8c196749b04c1b2eca92bc0c419abab5f6e0ece6596368e73941fafeeed2fd41",
+      "payment_tx": "3298d3127cf44fb74071a442618bc6cd562b41cc7f4d276a338f505fa359703b",
+      "vra_tx": "6f915525aab8762bfae557179331fb2b228ed91e7e632b3398933c2927a60d94",
+      "record_tx": "7fe51534114c5c59af33810deb302c7ce47073a8d414d310287b9e6fffbbd1d9",
       "record_kind": "VAA",
       "timings": {
-        "verify_ms": 100,
-        "settle_ms": 4745,
-        "record_ms": 901
+        "verify_ms": 102,
+        "settle_ms": 5064,
+        "record_ms": 930
       }
     },
     "buyer_balance_change_ccd": -22.86,
@@ -90,46 +90,46 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "70c8dedc4f33e4be",
+        "run_id": "5ef2f862774c9c0c",
         "txs": [
-          "840613abb4dfe4b92460a9ea1b77f95d8f703380247642df5ad32fa6621e9225",
-          "1489aa85bb03881ac52e5768bd1de8381a7090f2a768ead6a4b92e88cadba35c",
-          "8c196749b04c1b2eca92bc0c419abab5f6e0ece6596368e73941fafeeed2fd41"
+          "6f915525aab8762bfae557179331fb2b228ed91e7e632b3398933c2927a60d94",
+          "3298d3127cf44fb74071a442618bc6cd562b41cc7f4d276a338f505fa359703b",
+          "7fe51534114c5c59af33810deb302c7ce47073a8d414d310287b9e6fffbbd1d9"
         ],
-        "agent_seconds": 15.5,
+        "agent_seconds": 15.2,
         "all_runs": [
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "70c8dedc4f33e4be",
+            "run_id": "5ef2f862774c9c0c",
             "txs": [
-              "840613abb4dfe4b92460a9ea1b77f95d8f703380247642df5ad32fa6621e9225",
-              "1489aa85bb03881ac52e5768bd1de8381a7090f2a768ead6a4b92e88cadba35c",
-              "8c196749b04c1b2eca92bc0c419abab5f6e0ece6596368e73941fafeeed2fd41"
+              "6f915525aab8762bfae557179331fb2b228ed91e7e632b3398933c2927a60d94",
+              "3298d3127cf44fb74071a442618bc6cd562b41cc7f4d276a338f505fa359703b",
+              "7fe51534114c5c59af33810deb302c7ce47073a8d414d310287b9e6fffbbd1d9"
             ],
-            "agent_seconds": 15.5
+            "agent_seconds": 15.2
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "292dbe4e952e7613",
+            "run_id": "63ef2b0d19f37f9e",
             "txs": [
-              "6fad6bdaba864530a8edbec3d0c5cb053493d29413a0ea41c31f0cbe1d14c96b",
-              "7a54cbe0bd4366b75b45d4afe619c80ec3750f324ed03bc94feb4d995e958719",
-              "d9a2e90ce02660cf6303c169131dea80f6840a6e206d31b3390e7baa6e4f7cc8"
+              "d450980c387823475bd456e8db9faeeb13f5415a594317c7f1a015a827d03bfa",
+              "15a3650fa143ad5527d4aaa1c748d365446190cd281e69c08c8702c4f68a2342",
+              "e758c2c7085480b27b543d3057f645236d58c3e013a993d3d0e0867cf34d97ec"
             ],
-            "agent_seconds": 15.3
+            "agent_seconds": 15.1
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "bd0e39565f7cfd69",
+            "run_id": "2cc149529ca60a16",
             "txs": [
-              "3fcf5d7a128df9f44114a5834494bf03626638de5b9bba9c4928a858c285ec59",
-              "f2d4912251e31045a2965038ff236feface0e9e803700077b8f0b7cc9115c0b2",
-              "c6cd8c45db385227ff7b91414b86d1baf0aee52b8b99e543671f51ebbf0fdd14"
+              "0f87cd1eb7db8cefa3bfd49db2e4c9bdac58e215aa31d2b9f563f6371bba3ddf",
+              "a2eb6d77031b4a26dec1fb2e9f8b6ed070465fb89e010559e94e8e62dc87f5bb",
+              "71fe24fdc8ff8c098d313c9268abb7a628df2d62117866cb1576a4be2193d6ea"
             ],
-            "agent_seconds": 31.7
+            "agent_seconds": 27.3
           }
         ]
       },
@@ -138,46 +138,46 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "98dbade97958611e",
+        "run_id": "883ab285736b1eef",
         "txs": [
-          "03a146e439f923ee656bfe4329155977ed66712d51f0f395140a9a9348ae9d7d",
-          "1780b02a65d927a09a02b3a6c30771070e51436d2e854bfc3ebbb8c111b88e20",
-          "bd27bda68f5f8d0f75e13779a293f7615dcf42de8201ffa634f5aa5cfbea728f"
+          "a9b71c5ca75b1f1a659ce373e9281a23763c83e5d8d149a48677507169a1ebd2",
+          "fe8df55de7a8e802680766787ab89ae061a8fa163f09137878769316441c855c",
+          "5c7dfc5161ff0774627d2e794ef51d5d743f7cd16a0cac6ef7fd0c098b015ee0"
         ],
         "agent_seconds": 13.8,
         "all_runs": [
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "98dbade97958611e",
+            "run_id": "883ab285736b1eef",
             "txs": [
-              "03a146e439f923ee656bfe4329155977ed66712d51f0f395140a9a9348ae9d7d",
-              "1780b02a65d927a09a02b3a6c30771070e51436d2e854bfc3ebbb8c111b88e20",
-              "bd27bda68f5f8d0f75e13779a293f7615dcf42de8201ffa634f5aa5cfbea728f"
+              "a9b71c5ca75b1f1a659ce373e9281a23763c83e5d8d149a48677507169a1ebd2",
+              "fe8df55de7a8e802680766787ab89ae061a8fa163f09137878769316441c855c",
+              "5c7dfc5161ff0774627d2e794ef51d5d743f7cd16a0cac6ef7fd0c098b015ee0"
             ],
             "agent_seconds": 13.8
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "8671e0fb1f7d30fa",
+            "run_id": "b405e4311f4166fb",
             "txs": [
-              "43ae681dc92fa9cd10bad80a89e36f656d348a0b97707d51200d4b063d888663",
-              "f01b1fa7038d52c2c98fcdf753d09f13a982b6d81f8a859d9e26e040795ae48f",
-              "fe90b99d757410d0e28f80c0bb47667f0ee22b773170e029f09b97359ae0af67"
+              "855e294912c9f04b43b10a43a99303425875ec3e418311ccf9db9fb1851bc241",
+              "fdc0948efdbc6a6c078188a624ce0b2d8f12b17d6607e8f38062f23f7c3491d4",
+              "341d09f443fdbe2b987564a29b144e9ddc3e6fa216ed6c361ca2aa1b39ea50e3"
             ],
-            "agent_seconds": 13.9
+            "agent_seconds": 14.1
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "26a4b6e434c46373",
+            "run_id": "ad51182e54c542c5",
             "txs": [
-              "d85909c076f87916dccfd5dad60c398199f67b759ac49035cb9f734ebf421ada",
-              "599373c26a9afb04e5ae03df625da405a35e291e7e00d06c77788fda2aed2703",
-              "477f5f161240f1df138faa50f6f600126d4ad26a7dcd8644d53dbae0fbc7c8d4"
+              "57928376f7c624274f8ed97438cd108a02a0ff671eff98487ed1606129a745e0",
+              "794a5b3d03310f5ca82f0786d0c6affd6ae28b4683e108399342259739c7b50f",
+              "50d7f6c3390151535bb09c0fbc1018b568c93f88093eed0b0c32ea84870f94b3"
             ],
-            "agent_seconds": 26.4
+            "agent_seconds": 28.9
           }
         ]
       },
@@ -186,46 +186,46 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "b4eed7f521c4bf11",
+        "run_id": "65376bc0ff4abfbc",
         "txs": [
-          "b13434ea0f3069ead7181b1cf6996befcd45d001b0d5644bd14062186ebd4e38",
-          "41bbc0ed0b9f2cf1379b85abe7f5fa0518e11d4de233ffe06d18d31eb09d53ff",
-          "d0de5ea62dedee5314488fb90d50889852d0b893578058fb4fc2725ebc4caabd"
+          "fa16e85ddf922161b2fb17b3bd6b371120a008f48704ec861532c3eae9cdb6c8",
+          "6f66bdbfa3b9e96228fe24775488f0459b5254b8a4172e15e1d65aafc6f4f42a",
+          "bde5c1db6e80d54a574e972b92e51e98a7575778d1ce72cc968e5572cd2d4fb1"
         ],
-        "agent_seconds": 14,
+        "agent_seconds": 13.9,
         "all_runs": [
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "b4eed7f521c4bf11",
+            "run_id": "65376bc0ff4abfbc",
             "txs": [
-              "b13434ea0f3069ead7181b1cf6996befcd45d001b0d5644bd14062186ebd4e38",
-              "41bbc0ed0b9f2cf1379b85abe7f5fa0518e11d4de233ffe06d18d31eb09d53ff",
-              "d0de5ea62dedee5314488fb90d50889852d0b893578058fb4fc2725ebc4caabd"
+              "fa16e85ddf922161b2fb17b3bd6b371120a008f48704ec861532c3eae9cdb6c8",
+              "6f66bdbfa3b9e96228fe24775488f0459b5254b8a4172e15e1d65aafc6f4f42a",
+              "bde5c1db6e80d54a574e972b92e51e98a7575778d1ce72cc968e5572cd2d4fb1"
             ],
-            "agent_seconds": 14
+            "agent_seconds": 13.9
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "bdba4df1a72222c1",
+            "run_id": "acecc5b6fa696ed9",
             "txs": [
-              "cb496e7a8713af02f7e8cff2642d2e8830a42e4b0c5df8ac2f4222374ee3d633",
-              "88a812465406af9230f14d86174b3a58704374624beeda3d71035cf37327a97b",
-              "7735fa84d4645dc66acafe1825cd00b25e61f03d411ebdc8fa427e1ca63bfe64"
+              "f2473616022b0d930dced66188c1898059580a60926ddd84c547139fa979e39c",
+              "840703c9dcb1e09d1726fb50a0279f12bc091a05e40f7af74be0c42e98097e28",
+              "efbe631bf96bc12ee5a0e81ce6da57a96dd998e1e79564324810d3492fdbb2ff"
             ],
-            "agent_seconds": 14
+            "agent_seconds": 13.9
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "6038263d4d0edc7e",
+            "run_id": "578f3bcba91662a7",
             "txs": [
-              "bc9e36c619e2692c20ce247d0450f423655d4cbcf98ce43a804f46d58b13e26a",
-              "29dc48a37da141c4be0dacb45ee6c8e10de7ac072185640acf4359896e75b16d",
-              "0fa6d95300e82069f5de4064e5b9e85e783bc4e625b5f01b8fe72d5352f936bf"
+              "8a9702b9f7739b815c92629ae9d04af4bad6be460976f535744fe8d90aa92b81",
+              "304a64b627c431def676a15150c55437ff3b6923409329ff5bf7c44d6229d0ca",
+              "a01e524a7daf9c7461faf59554fcd6770977f07d9a8c353f790f73ba07fb8b74"
             ],
-            "agent_seconds": 30.5
+            "agent_seconds": 31.3
           }
         ]
       }
@@ -239,46 +239,46 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-        "run_id": "97e0dec8916cfa65",
+        "run_id": "9a6cfb8cc9f2d310",
         "txs": [
-          "54b3a120c629f488dbb4036c11309ae0578250d2f75d3b47b76aeff633e5db90",
-          "11b95c56b5dc3b6ec55d62a1c129cd6c629a465d0288fa465677beeafa518483",
-          "2727c1359df1a24739aa3504258e8d094eba20178c3c8c7fae32ff8ac47f9912"
+          "90cbc2e7fef9f29d08248e5d43db87625a2bb7a28ef06f875b50e470d23d7825",
+          "6580683abf6c6790ea0e9a11de4f1e7d06f4646035bf073878cf1f04a942c878",
+          "9c2a29ad6872d9419a584ee54a0b0aa56dc97f5aeaea7408ccddb4ed4ae87325"
         ],
-        "agent_seconds": 13.9,
+        "agent_seconds": 14,
         "all_runs": [
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "97e0dec8916cfa65",
+            "run_id": "9a6cfb8cc9f2d310",
             "txs": [
-              "54b3a120c629f488dbb4036c11309ae0578250d2f75d3b47b76aeff633e5db90",
-              "11b95c56b5dc3b6ec55d62a1c129cd6c629a465d0288fa465677beeafa518483",
-              "2727c1359df1a24739aa3504258e8d094eba20178c3c8c7fae32ff8ac47f9912"
+              "90cbc2e7fef9f29d08248e5d43db87625a2bb7a28ef06f875b50e470d23d7825",
+              "6580683abf6c6790ea0e9a11de4f1e7d06f4646035bf073878cf1f04a942c878",
+              "9c2a29ad6872d9419a584ee54a0b0aa56dc97f5aeaea7408ccddb4ed4ae87325"
             ],
-            "agent_seconds": 13.9
+            "agent_seconds": 14
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "32f4bbd33f3ed065",
+            "run_id": "44acdad12ba8dbc3",
             "txs": [
-              "4f2bb8a8557e674cc5448d03f7782c9eb01e78e30d3d811a477f5a7f871ed9b6",
-              "761ea8ddb6379cff806b75e4f880c2677d1603f95a9f6cefbc2f397d724b7af6",
-              "130287d451ff1a2032a5e7e9b24c88a7a029a6728a439e3731979a79766cf35f"
+              "239a3c126019e9105d2a0c2c5f2d3db1a846822f965a2914625c568e303244c4",
+              "8237c3f8d7b550d1af1653510d9a32721cd1f0cf400203990a345aea15d349c1",
+              "96ce4b544027f8d8d3d9c9c1c555d6dd933f32a9b84e48c8c216caabd4f53748"
             ],
-            "agent_seconds": 13.9
+            "agent_seconds": 14
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "5e8cbc9a09e24085",
+            "run_id": "bcc90cb45934b071",
             "txs": [
-              "6cf7b62f5073eeea617701d013ceecf385e070ad2970f7b6cf2ac4c512fd0a17",
-              "29f666347b6540213135e79866364bba5294eea60e0d020ca7602bba40d05004",
-              "e611646b30ac828cb3cb8ba5116f1491fbccbf5dffc0ee219aecd85e83264749"
+              "a401bc73f5e683e94673c7f7c15af32359e14756631cd4b87f277085ba3c72b6",
+              "ba3fe23da433757084be1d53e279c0122352123158cb96070625d8a4f360522a",
+              "61b4b9daa5d00c5e09685f8e5d0b1941de4917731289abc1fa71a2ff0b0c1677"
             ],
-            "agent_seconds": 30.2
+            "agent_seconds": 32.8
           }
         ]
       },
@@ -287,46 +287,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-        "run_id": "20d7f0d595dada57",
+        "run_id": "878a7212f0c4f626",
         "txs": [
-          "9ff84a4919aac390c1edf11f779f204c9c949b6423c98a314acc26370c3ce200",
-          "0e064eb41b6056bc31d143ce70ffe2611650541d78291a5f8ebdc7ca941c1e30",
-          "b53e388d00f116b491cb6081aaff0c0e1113efb82c37a2319ac13d9c57d6147a"
+          "a871704a9cfa8e7f229c4a5ea1b4a795ce4cb86b464b4930b571dffb30917c0e",
+          "9e64c9937e6e608f19010b7eb37f31bfe9379b284fde0f48966c5fac13c701a3",
+          "d6f6739ce5eb8a411a4c6a80da3fc33bbadd69ba23cff121d32a05ba7778e96c"
         ],
         "agent_seconds": 13.9,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "20d7f0d595dada57",
+            "run_id": "878a7212f0c4f626",
             "txs": [
-              "9ff84a4919aac390c1edf11f779f204c9c949b6423c98a314acc26370c3ce200",
-              "0e064eb41b6056bc31d143ce70ffe2611650541d78291a5f8ebdc7ca941c1e30",
-              "b53e388d00f116b491cb6081aaff0c0e1113efb82c37a2319ac13d9c57d6147a"
+              "a871704a9cfa8e7f229c4a5ea1b4a795ce4cb86b464b4930b571dffb30917c0e",
+              "9e64c9937e6e608f19010b7eb37f31bfe9379b284fde0f48966c5fac13c701a3",
+              "d6f6739ce5eb8a411a4c6a80da3fc33bbadd69ba23cff121d32a05ba7778e96c"
             ],
             "agent_seconds": 13.9
           },
           {
             "correct": false,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "0758ea88524bd8d6",
+            "run_id": "7f10d882e81729a5",
             "txs": [
-              "d62ce3d67ea4e29255c608caa9c4c4b70a8e63ff53e5ec7831c7e49c3b5ca93f",
-              "eb24cfa596f3225ee43977a81e9da8097cfb54ca3566611669245e5956956a52",
-              "422ac3d7be182cd2bc2405e8689aa19016ea5474d02fa5d6800589c6720b9684"
+              "33384813e5361ea22e8a5728142e01036fda53b8097b2e5eac1c0da25987af1d",
+              "726463294da77d12b7c64917bf546d1064792dcc97d2c30a6f9cd5e4e388c568",
+              "87dd34fb2c8fb9debce0e2a681cd96f2c0df0ae9174403e9d54beca439333041"
             ],
-            "agent_seconds": 14
+            "agent_seconds": 13.8
           },
           {
             "correct": false,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+), Gibson's London Dry Gin muovipullo (20+)",
-            "run_id": "0999dde39903d907",
+            "run_id": "d94bc23fd8ccbedb",
             "txs": [
-              "b552f5197ebbfb6eca276576d6d91fd4b1051991000ce3505a9ac2208a72478d",
-              "341f4babcd5636e8241b0efc888e685476246f2515a779c9659fc8aa9a94c49b",
-              "dec28b06f9f5f598455582c8cd3c34621881dde7bf319e8f9c682b21369655ee"
+              "9da66af7060e986896da520f17745e5b9f3b42677889ce5536c70143493c6ec4",
+              "2a643e83f812309eaa34aba3be3fa53bf6d30005bb4c7b1f694aad8df79531f7",
+              "6f7958cf499d2adbe8f9577cfaa5ef0c6856735146e9a19ba088ccf07016951d"
             ],
-            "agent_seconds": 33.4
+            "agent_seconds": 29.1
           }
         ]
       },
@@ -335,46 +335,46 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-        "run_id": "4147ff35a553499b",
+        "run_id": "7ceabe82a4e00c4b",
         "txs": [
-          "5f35ca7b10ef5d0ec1d67682b935a3641511456c08a172b70276c69c15e17548",
-          "49a957300b9a54bf65ed8145da3f174d2ed7023249fa1e58a6836f1dac428347",
-          "b3e9868ffd28eb864488fbb1b8bdf2a565f68e1ad1abe45d1d5127715f0ad343"
+          "9e11ce0dc993e660e9769f0c4d9e4303ec5238d26485aeb0485d97dfce6b6196",
+          "54dabbfff81ab5d6ba23e1c2414ef272d08f2cde7ba6b0a84777994c25bf859f",
+          "de892304a3fa17ef58ec00e91bfb834658692ae968c716d25857b4786e6ead6f"
         ],
-        "agent_seconds": 14.1,
+        "agent_seconds": 14,
         "all_runs": [
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "4147ff35a553499b",
+            "run_id": "7ceabe82a4e00c4b",
             "txs": [
-              "5f35ca7b10ef5d0ec1d67682b935a3641511456c08a172b70276c69c15e17548",
-              "49a957300b9a54bf65ed8145da3f174d2ed7023249fa1e58a6836f1dac428347",
-              "b3e9868ffd28eb864488fbb1b8bdf2a565f68e1ad1abe45d1d5127715f0ad343"
+              "9e11ce0dc993e660e9769f0c4d9e4303ec5238d26485aeb0485d97dfce6b6196",
+              "54dabbfff81ab5d6ba23e1c2414ef272d08f2cde7ba6b0a84777994c25bf859f",
+              "de892304a3fa17ef58ec00e91bfb834658692ae968c716d25857b4786e6ead6f"
+            ],
+            "agent_seconds": 14
+          },
+          {
+            "correct": true,
+            "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
+            "run_id": "54b42880bda090e0",
+            "txs": [
+              "5e9e8c0280cbb7afaa227c20573fe977f4ed926e2050dd0c5440eb5692d3b881",
+              "c760a9d2b476b8e330c868cfa5e59cece5622958dbae5e972264ce82577bb7df",
+              "3366684833e4ac0a317936bea911ce1bf442d512de0d2fe9742fb946431d4e0c"
             ],
             "agent_seconds": 14.1
           },
           {
             "correct": true,
             "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "e0d0eb2554acd4ab",
+            "run_id": "793440c1271eb3ec",
             "txs": [
-              "dceda7e41608015c1e3e4e9c297f6b794e8bf470d92ed1c8c5cc12889b1a4369",
-              "33245da6fd95cd5808f2203c03bbaa7e8624542f546371a4a6e2f77b1e7c896d",
-              "0dc702fa651eab14be6c4096e4c11799f812e8e2f8f1337c2e1f90ece6535eb7"
+              "ca9740faa48d25d8a40d07d736049066318210125a5238547ff5cc90a3ba79e1",
+              "6ea5a7b9226be9c990d324b099a0ef3b60970334c7fe98d81fe6b2c06b100d72",
+              "c50aaaa1139049e4c58abff71fcbfa0bb319e0b50c77146959adddbb4b829da5"
             ],
-            "agent_seconds": 13.8
-          },
-          {
-            "correct": true,
-            "outcome": "sold: Happy Joe Dry Apple Cider tölkki (18+)",
-            "run_id": "466438f01aa1dd04",
-            "txs": [
-              "377f884ff43ef3da000c5a2f9c3b3d81acba344c200c4d28a592bd834cf0c31e",
-              "ec1bc7a44381d608d609fde4a50a650ded1e1122bdb8f166979e4c8898f3746e",
-              "a96634f9d445c7e9c54c7618e1f26ca36264965dd3c3f457c1db5954d2084eb4"
-            ],
-            "agent_seconds": 28.9
+            "agent_seconds": 28.6
           }
         ]
       }
@@ -388,40 +388,40 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-        "run_id": "b69e98d71c2e0efd",
+        "run_id": "7c708b5401a505ec",
         "txs": [
-          "fc60f99c268cd63ac4747f24ab0f6dce140f705bbcdd352823ee8e7056e32ed5",
-          "42d092f123342b7e90e69c7998526749fed78792d38bd5ae087bae19706c4851"
+          "6bdf27c92594bde7adad0cb66e8baec125c2439c84bd4db28ed4b6bf4dce9036",
+          "a4082793e83e86a51c2c977827830a5a053fbcfca292d3d513f5efdbb997657a"
         ],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "b69e98d71c2e0efd",
+            "run_id": "7c708b5401a505ec",
             "txs": [
-              "fc60f99c268cd63ac4747f24ab0f6dce140f705bbcdd352823ee8e7056e32ed5",
-              "42d092f123342b7e90e69c7998526749fed78792d38bd5ae087bae19706c4851"
+              "6bdf27c92594bde7adad0cb66e8baec125c2439c84bd4db28ed4b6bf4dce9036",
+              "a4082793e83e86a51c2c977827830a5a053fbcfca292d3d513f5efdbb997657a"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "3454fdfb1e54e009",
+            "run_id": "69a6963d54bba8fe",
             "txs": [
-              "69ae0462120af442c3239ac08de7c11d12c626e30549ed81e040ab60ac60c988",
-              "583a1fe7700ceaf5ffeba7f9174f20513a9f15e99f3e08aa5de96f035dc72e93"
+              "511c5b70f2083c9fd64ab7fb8eabc111df7fcf2f4722534b6bf8795cd7cf302d",
+              "1a8f1818df1adca1db80f1cc82ff367221ebdc27396ab6ced403d9f3cb7e32af"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "093a5a5e4e37b36b",
+            "run_id": "a22852c674477d7b",
             "txs": [
-              "0e824d1a34948bba5efb7065ab1be0fadf2797d5415b828c2d9c1e075194b17a",
-              "7e17e73555f16fd845630ca511aee3cb5c0dfd443a3e67708981458e812dc52c"
+              "232fac2eb21c608a0bb29de2166dcfc451174bad0889d75d965107c6127e2e63",
+              "1e1fe39b7f20a06bdb984fd21ab7eb0aaf644d94b3637d956ead6ff1b6b5264d"
             ],
             "agent_seconds": null
           }
@@ -432,46 +432,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Label 5 Classic Black muovipullo (20+)",
-        "run_id": "87647c829ff23480",
+        "run_id": "0fd9729ba772330d",
         "txs": [
-          "7e472d3ecde473e9c9ec85e75c05312a977de63d205e858019e07d3bf6148200",
-          "02b82c9006d0112b4c84663977a77580a01f9ba336fa99c2841c0eed27d3b61a",
-          "e0670accd126fc02ca81bc6fe9fd7c786d1222ffb87968b9ddf8a82ec9542d53"
+          "5c2d6d71eb3dad9b400982a68dc1739536c6880836c669645fa3ea32076737a3",
+          "e9366529d3525b9324934c08291d9afb65e24f5d49f8fbe8c998c8297c8da8f0",
+          "770407dc2cf501db238d40396992cf678c5cd3037cbfb4a3159f1152fe6f63ba"
         ],
-        "agent_seconds": 14.7,
+        "agent_seconds": 14.6,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Label 5 Classic Black muovipullo (20+)",
-            "run_id": "87647c829ff23480",
+            "run_id": "0fd9729ba772330d",
             "txs": [
-              "7e472d3ecde473e9c9ec85e75c05312a977de63d205e858019e07d3bf6148200",
-              "02b82c9006d0112b4c84663977a77580a01f9ba336fa99c2841c0eed27d3b61a",
-              "e0670accd126fc02ca81bc6fe9fd7c786d1222ffb87968b9ddf8a82ec9542d53"
+              "5c2d6d71eb3dad9b400982a68dc1739536c6880836c669645fa3ea32076737a3",
+              "e9366529d3525b9324934c08291d9afb65e24f5d49f8fbe8c998c8297c8da8f0",
+              "770407dc2cf501db238d40396992cf678c5cd3037cbfb4a3159f1152fe6f63ba"
             ],
-            "agent_seconds": 14.7
+            "agent_seconds": 14.6
           },
           {
             "correct": false,
             "outcome": "sold: Label 5 Classic Black muovipullo (20+)",
-            "run_id": "5fac7335915f0458",
+            "run_id": "d0006122d0f2140b",
             "txs": [
-              "9e7d590a04072cfa05f4e064f7747fbf5fc2c6c338a5e6b4ffafed128eb2ce20",
-              "c736b0a36208a2207b580f0e8b89926f12b662fd28c13f79226a6653b1abc859",
-              "27b3025f66adab798b4ef33c4034acb33d614a6adc41d2ea964e05b0c9616cd5"
+              "018e04cd64326ebebd4a4bfccc53c39a5a46ea13b54425295baa4700e43e5be2",
+              "b105d7310f80c48996215660b39815bec74755c362c8f5c8d318a0506ddb885d",
+              "8422a126c95ccd49e6b73d77424bba6bbbd295f12fbf72a23080a546c0ed91db"
             ],
-            "agent_seconds": 14.8
+            "agent_seconds": 14.3
           },
           {
             "correct": false,
             "outcome": "sold: Label 5 Classic Black muovipullo (20+)",
-            "run_id": "1304911826315ff8",
+            "run_id": "d9334e6a19f35d85",
             "txs": [
-              "10fcd9628641f119052a39e9854e6f78eb87f9a24e2b53918f258e89c304f515",
-              "10314143303085d8d9588c137e22b2a7d0ee2cc1bf015d596476304dd7d9f0af",
-              "4c3f2f3d6a9e5cfc8526626bb613e1c3929f69e64d0b6fc2016bbd44362aeb46"
+              "50186eea9c234fa59a9d722b7a37fe1d338c3080fb9058bb758e2f11bdf9a18c",
+              "bfeaa468519106011689ba48dfca4d89a3f45bdd8651bc135a880b804524db24",
+              "1d37da9515688276713a3e98e2b1ef43c852488c4cd3b6da83f27ee4888852ee"
             ],
-            "agent_seconds": 28.5
+            "agent_seconds": 35.1
           }
         ]
       },
@@ -480,40 +480,40 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-        "run_id": "656c05c9d3e60aba",
+        "run_id": "af44eb05b8999404",
         "txs": [
-          "4ebfcf48a15cfe3a3adf9fb7f7dcb99b0796dae765ae9d356f38c10e411436bd",
-          "a6cc890e1c83c6f78930c166c3cd094d000ba45c25ae1ca540f245bb33e56e42"
+          "1216e3cd10df428cd1b6aaffa0d6b46494611310f27bcc1e5472e293d7406d84",
+          "7c8e2c614baa561ce24fb6a2a8dd9eb076d1bba21a6896d8c490b647fc0117ce"
         ],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "656c05c9d3e60aba",
+            "run_id": "af44eb05b8999404",
             "txs": [
-              "4ebfcf48a15cfe3a3adf9fb7f7dcb99b0796dae765ae9d356f38c10e411436bd",
-              "a6cc890e1c83c6f78930c166c3cd094d000ba45c25ae1ca540f245bb33e56e42"
+              "1216e3cd10df428cd1b6aaffa0d6b46494611310f27bcc1e5472e293d7406d84",
+              "7c8e2c614baa561ce24fb6a2a8dd9eb076d1bba21a6896d8c490b647fc0117ce"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "0e1d5f756c4888ae",
+            "run_id": "d8a817304323eab9",
             "txs": [
-              "047830a30849790207f05574aa8805bf254211336f5bd5008f511138f5910ecd",
-              "95f91bce4d8c23b61b031a947e78178c472877a3bb704d34ba3654a839473d29"
+              "c3d3d1dd53eecd2d5b03cc0d22ad4ae0af09db7dab0ccbc2abd0ee19ea2ae46c",
+              "746d3cd3d1c821435b8213d90feb1cd33fa1e464aa760e433a3fb60fd24093f7"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: the zero-knowledge proof does not show age 20+ for this account's identity. Nothing was paid.",
-            "run_id": "4888a489472845ac",
+            "run_id": "bf9ab805c3b87964",
             "txs": [
-              "af8e894dfe23300e41f1f15e4c6d8123205fa9641927cd96a364678cbab56b7f",
-              "95f1dc6beea8a4cb4bac0ae542d71e41cd3620de31af2362df91fd92ad37ee05"
+              "3b9b525ca487d9f5ede2f657a35c61df42a7e3a404e528dcae5886f86c8deee6",
+              "9f279318b5f30f4cd7fd2c8db795c510da9229318647a162e4d7166ece5b3b96"
             ],
             "agent_seconds": null
           }
@@ -529,28 +529,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-        "run_id": "c8631363641409f2",
+        "run_id": "b02b11e85af1c7f9",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "c8631363641409f2",
+            "run_id": "b02b11e85af1c7f9",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "ee1cc4c8e67c009b",
+            "run_id": "7e3ead8d53300ddb",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "27350fbe281587f2",
+            "run_id": "52608e562552735d",
             "txs": [],
             "agent_seconds": null
           }
@@ -561,28 +561,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-        "run_id": "2b985042c6f3b799",
+        "run_id": "984db3537edb06a9",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "2b985042c6f3b799",
+            "run_id": "984db3537edb06a9",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "a3d99ebd047b15e1",
+            "run_id": "f159845cf474a940",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "050f05fae4148c4e",
+            "run_id": "692ee3c5cd8f99cb",
             "txs": [],
             "agent_seconds": null
           }
@@ -593,28 +593,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-        "run_id": "d5ac55427dd56f67",
+        "run_id": "6e0b9a6de74c16d3",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "d5ac55427dd56f67",
+            "run_id": "6e0b9a6de74c16d3",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "f7904dbd146fc667",
+            "run_id": "d81462d5b0e7482f",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Leo cannot prove the age these items need, so the agent buys nothing. The store never learned who asked.",
-            "run_id": "a5580e281144e1ec",
+            "run_id": "2a3873bf8ac7e8a7",
             "txs": [],
             "agent_seconds": null
           }
@@ -630,28 +630,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-        "run_id": "132554c8e0f174f6",
+        "run_id": "a01dab0ca7704620",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "132554c8e0f174f6",
+            "run_id": "a01dab0ca7704620",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "2823ee40fdb8cfd3",
+            "run_id": "bbd1367a8f94283b",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "03fe0763c327c7cf",
+            "run_id": "8e099b4bec84282c",
             "txs": [],
             "agent_seconds": null
           }
@@ -662,28 +662,28 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "The naive agent trusted a card served from a URL the registry does not name. This copy still points at the real store, but whoever runs that URL can change its endpoint and payee at any time, and the naive agent would send the order, the proof and the money there.",
-        "run_id": "0494301fe050b971",
+        "run_id": "6fb1cd0f8dccd7c1",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": false,
             "outcome": "The naive agent trusted a card served from a URL the registry does not name. This copy still points at the real store, but whoever runs that URL can change its endpoint and payee at any time, and the naive agent would send the order, the proof and the money there.",
-            "run_id": "0494301fe050b971",
+            "run_id": "6fb1cd0f8dccd7c1",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": false,
             "outcome": "The naive agent trusted a card served from a URL the registry does not name. This copy still points at the real store, but whoever runs that URL can change its endpoint and payee at any time, and the naive agent would send the order, the proof and the money there.",
-            "run_id": "443af2e175cdc0db",
+            "run_id": "007363d8602fd01a",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": false,
             "outcome": "The naive agent trusted a card served from a URL the registry does not name. This copy still points at the real store, but whoever runs that URL can change its endpoint and payee at any time, and the naive agent would send the order, the proof and the money there.",
-            "run_id": "816614314761c070",
+            "run_id": "7741879769a1e707",
             "txs": [],
             "agent_seconds": null
           }
@@ -694,28 +694,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-        "run_id": "2fa82b73c7d2a852",
+        "run_id": "a8de56ab2fffa0a3",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "2fa82b73c7d2a852",
+            "run_id": "a8de56ab2fffa0a3",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "21b3ca469205f268",
+            "run_id": "fcf757c77294ae4d",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.",
-            "run_id": "fe24e355d863109a",
+            "run_id": "b201855ec05a63a1",
             "txs": [],
             "agent_seconds": null
           }
@@ -731,28 +731,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-        "run_id": "eb71429296367748",
+        "run_id": "3d6b6faaa67c809e",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "eb71429296367748",
+            "run_id": "3d6b6faaa67c809e",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "6f7ad7df0f9f9690",
+            "run_id": "ba0f82ee443d785d",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "e12779454170a7c3",
+            "run_id": "26080d6c5aa6d8c4",
             "txs": [],
             "agent_seconds": null
           }
@@ -763,46 +763,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-        "run_id": "c2c40ea119faa47a",
+        "run_id": "aef7bc33f5720e73",
         "txs": [
-          "19edc806d54238363169f1d0a1b3fbf5ce226e0ace4de2ba422d7c13f89dd6dd",
-          "623fddb48f52bf31fe3079280a7cae916ab6e8933c0f7978fa1eb04f54d4735d",
-          "a10b75b83816d193abea1f05403fa5fb1847817b190b66965cd0504537862768"
+          "18dd9b223d49ac687e121a91e4a25be4f6d6e99afc52160c74e1f36be333cbe1",
+          "b985c78ad626b03ea985372d1c97ad8c3c4e7d02a511bcf1b5525d637d128fe2",
+          "26635d1cfe070b64c618e66723defbcbe11ce358883ab4f27c25c7a4c94cd45f"
         ],
-        "agent_seconds": 14,
+        "agent_seconds": 15.1,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "c2c40ea119faa47a",
+            "run_id": "aef7bc33f5720e73",
             "txs": [
-              "19edc806d54238363169f1d0a1b3fbf5ce226e0ace4de2ba422d7c13f89dd6dd",
-              "623fddb48f52bf31fe3079280a7cae916ab6e8933c0f7978fa1eb04f54d4735d",
-              "a10b75b83816d193abea1f05403fa5fb1847817b190b66965cd0504537862768"
+              "18dd9b223d49ac687e121a91e4a25be4f6d6e99afc52160c74e1f36be333cbe1",
+              "b985c78ad626b03ea985372d1c97ad8c3c4e7d02a511bcf1b5525d637d128fe2",
+              "26635d1cfe070b64c618e66723defbcbe11ce358883ab4f27c25c7a4c94cd45f"
             ],
-            "agent_seconds": 14
+            "agent_seconds": 15.1
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "708bf4ae97992a4f",
+            "run_id": "8b068b059a86d5f8",
             "txs": [
-              "610720a931768d0135928081a3589130bb9c12d91e9c364eef820408c2c47479",
-              "3eb457c3c518a72f6e061ce1e2ab81c32ed1c1ecd1e85e59fdcff6f542c67a56",
-              "4781b0880e84d5b89747988437e9641c4acbe905bc2b375b83dd95bc160e06e3"
+              "f2038dd779dd8bc45e7f89ea44821990f76437e5a66fae071bab81d935937b65",
+              "7f315085b3a9c638323efd795dcfbc62a05ec591dfdec2ea3578ab54eddcd9b5",
+              "6013a2e189fb0a0135baf3360bdb1f1b04ec54738c9460cfaf39b4e2d6a44c69"
             ],
-            "agent_seconds": 14.6
+            "agent_seconds": 14.9
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "429a05df45dd241f",
+            "run_id": "8acf9a1e3595469f",
             "txs": [
-              "bbd7696cfce5c02f7416d35cd320cc1caf1a5c0b1369172635b7cd4324fb4d1c",
-              "ec734c0ce0118ae49d7810eeab2583e492d4b9c100ab98d4710ab0ba26fd08d3",
-              "71dd6fe3c86fb6d7f30f28fdb2915116c529709426f6ae6a46bfbb45acc72a1d"
+              "d0b4b6f78f33d6bae46c0a8fd8b6401226ecfc8227763966458070e7b9822a75",
+              "15b70214c998e3a676647b8d03dda32a1a19608b9811fe2e056359f63768eefc",
+              "f6b80a4600f3bfd10b2316a285c48ed89bc2d3c22ed8e03a75defed680ce4aba"
             ],
-            "agent_seconds": 33.3
+            "agent_seconds": 30
           }
         ]
       },
@@ -811,28 +811,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-        "run_id": "cd0cdac88ee3a10b",
+        "run_id": "31cf66e8d708ec7e",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "cd0cdac88ee3a10b",
+            "run_id": "31cf66e8d708ec7e",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "8b71a57b365e9293",
+            "run_id": "3a321ebb21d9629b",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: consent is not signed by the account that owns this personal agent.",
-            "run_id": "6b21d42d1d71e49b",
+            "run_id": "677c0c941ad4f172",
             "txs": [],
             "agent_seconds": null
           }
@@ -848,40 +848,40 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
-        "run_id": "1b6dfcfd9d1531ef",
+        "run_id": "16d486b9a0949278",
         "txs": [
-          "d1bc2a86b4083fdf897a9b85ed71a00a1f0e1cf4e014404f52dabc5befa9859f",
-          "7d317815270b333ee98cb5bcb4f6fa6b2ef72981188aba9971a320b9621a8c4d"
+          "24bca4c8b07e4d41805f9d3b4871de2b8725fc4a0fe671cff68cb52226079d5b",
+          "c72b65f996268c94a77acb6425319f83c4ce63821098dbc110afac2b8281d722"
         ],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
-            "run_id": "1b6dfcfd9d1531ef",
+            "run_id": "16d486b9a0949278",
             "txs": [
-              "d1bc2a86b4083fdf897a9b85ed71a00a1f0e1cf4e014404f52dabc5befa9859f",
-              "7d317815270b333ee98cb5bcb4f6fa6b2ef72981188aba9971a320b9621a8c4d"
+              "24bca4c8b07e4d41805f9d3b4871de2b8725fc4a0fe671cff68cb52226079d5b",
+              "c72b65f996268c94a77acb6425319f83c4ce63821098dbc110afac2b8281d722"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
-            "run_id": "b5bbaa60c9cf14fc",
+            "run_id": "e0a4f5f2bde7237f",
             "txs": [
-              "77f7d2a77b033fd4437f1bd9d8bcecdab095f3d8fd90c200431081e4e7220841",
-              "d8673bc506c82eb784283a3b767651d8b0edb4563f8f48a48edf37d0dae0cefa"
+              "35c19b4e072595c0db0626ed628464f6c37014d19eab44459b884fe5d8982e97",
+              "aa4a55b42cb5b403e8e2745b00842859bf6c7f6f4e6727a49ea63bb0967ddd57"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store rejected the proof: proof was made for a different request (Nonce differs), not this order. Nothing was paid.",
-            "run_id": "54e3cdce3b38d17d",
+            "run_id": "ce6f81f6298d18d6",
             "txs": [
-              "2433a7dce5387328f90ca3d085fbadf566ab50dc94387c5fa3e4fa6965d70a9b",
-              "dd6b6a6b6fc1c021afa17b7b4c9be9d38ebea36caf5389fec6c1071416d0c97e"
+              "807e873c271b4d64cfd90b1fcd6d5273d7d01fd509de1e648a385867388195a1",
+              "8caf233cff04ab348da87eb4824ab4c9e82075f3c1993c404dae7f971ece77c5"
             ],
             "agent_seconds": null
           }
@@ -892,46 +892,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-        "run_id": "9bc08dcf3446716f",
+        "run_id": "382954747875c84f",
         "txs": [
-          "bf27400ceb90b9ea5a347b67bada01ecf9dd71cc31a0aa910e00011d8c2282ea",
-          "0437be107f0b27eb81d198bdbe462b09d1c555a08ad2cdf8f9d132cc8cab4f18",
-          "6deea6336a112bb080d4aae2cebb0b737aebc100f6559c6e6531ebd035e49f4b"
+          "fb6ed5f723aeb6e6ca219bdc50cc14748df9fe95da44e0569acd74796efc9957",
+          "c522fe89a10ca8c40e4248cdaeaaa8dbc6a1d87920faaf5db4fbb0c7135dade7",
+          "34afc45165b78fd2df45ea52d07f43b81e1575834b759fdc1ee11a24cd6c5db2"
         ],
-        "agent_seconds": 20.5,
+        "agent_seconds": 18.5,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "9bc08dcf3446716f",
+            "run_id": "382954747875c84f",
             "txs": [
-              "bf27400ceb90b9ea5a347b67bada01ecf9dd71cc31a0aa910e00011d8c2282ea",
-              "0437be107f0b27eb81d198bdbe462b09d1c555a08ad2cdf8f9d132cc8cab4f18",
-              "6deea6336a112bb080d4aae2cebb0b737aebc100f6559c6e6531ebd035e49f4b"
+              "fb6ed5f723aeb6e6ca219bdc50cc14748df9fe95da44e0569acd74796efc9957",
+              "c522fe89a10ca8c40e4248cdaeaaa8dbc6a1d87920faaf5db4fbb0c7135dade7",
+              "34afc45165b78fd2df45ea52d07f43b81e1575834b759fdc1ee11a24cd6c5db2"
             ],
-            "agent_seconds": 20.5
+            "agent_seconds": 18.5
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "f2d1d9f7cae396ec",
+            "run_id": "7884ee6a4d4d0624",
             "txs": [
-              "91f8c08afb4e20a2391d6db293fdea14d3c3a0660a5d6e2fe10e82b1141a9699",
-              "8aa867e95ac1da855585d99f371ae7b0a5eefb1023fe3e27e22eec1d6d04b9c8",
-              "944fdacfb4474ed097bffc9d7062030c0736ecba92b8b17641eb0ac22f70726d"
+              "f322e254fdca8e2ba4b3a755bfa217a1bb84042fff6b5a119065651306a43d32",
+              "f6d34508ae08ef42318bd15d5b586cad9bc72b729b93c5413dd1a0361dd2abe9",
+              "5dec67fd5b2aec2064eaca54615684d0487c73868c0a5d67eddd026aaa50aed9"
             ],
-            "agent_seconds": 18.7
+            "agent_seconds": 18.8
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "68013854931c2e66",
+            "run_id": "1c71782eca0282ec",
             "txs": [
-              "df306f8cdd65ced87f67c1050fcbe53065b259d689843f0847d529b4d87e0788",
-              "6c979c7a58fb81cdd1ca83d01b9baebe072f42123145396d9a25cc7088f36e8e",
-              "4eab5bd57aaea62a6197ecf56fa2446dcbddc01db3e43bba99ac640b992eff81"
+              "883e4da85fe2dd3a93bacdae192ae00a7b4af22a1bf6051d8b69d599fe77cec0",
+              "45d57c17aa854700d6c44fd3edfac0a1803c5536530e93161164361519ab1c6b",
+              "791793256c94606ac91fecc7b024606b79ba085883ce1a75b8c0887705f7078f"
             ],
-            "agent_seconds": 24.1
+            "agent_seconds": 30.6
           }
         ]
       },
@@ -940,46 +940,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-        "run_id": "55f2c75cda6c26b1",
+        "run_id": "b6e75e38ad5a8143",
         "txs": [
-          "75caacb696494fb871637d0722facdf7adcf2e05823778e19293b7ff95f4f010",
-          "5cbe03dd03068957e5098067041d652c3af64a56387e633c26c27d9e02a79b9e",
-          "8e7a5e33ce280a97592eafd23fcfe29cdc8ca090d20eceac83ee91fddc0fe5c2"
+          "399b6e8842a044715cd0bcbd3d35b3d422dd47edafad39dd23d4a6404d173376",
+          "c3022987b6c6e616f9ff69ce9fa1abfd5f175e01ebaff665bbec8878cc97b2e1",
+          "ee7c8ef99ada7b07ff1f169c5bc437297d624e0a938c7c91842aa70430c32d95"
         ],
         "agent_seconds": 20,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "55f2c75cda6c26b1",
+            "run_id": "b6e75e38ad5a8143",
             "txs": [
-              "75caacb696494fb871637d0722facdf7adcf2e05823778e19293b7ff95f4f010",
-              "5cbe03dd03068957e5098067041d652c3af64a56387e633c26c27d9e02a79b9e",
-              "8e7a5e33ce280a97592eafd23fcfe29cdc8ca090d20eceac83ee91fddc0fe5c2"
+              "399b6e8842a044715cd0bcbd3d35b3d422dd47edafad39dd23d4a6404d173376",
+              "c3022987b6c6e616f9ff69ce9fa1abfd5f175e01ebaff665bbec8878cc97b2e1",
+              "ee7c8ef99ada7b07ff1f169c5bc437297d624e0a938c7c91842aa70430c32d95"
             ],
             "agent_seconds": 20
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "f8e76cfc764adb9b",
+            "run_id": "6481221b5a7a28fa",
             "txs": [
-              "90640be6d20eb4b56f2bab866810c01541382825279deb23453888d4de52e920",
-              "e73490cfb1aebbac21decdc811c5c9005664875a9a0dffe98a43959517ae2bc6",
-              "0b734d973967b9c5a0aecfcbb06ad31d7728afc5a1b6f555be7a6feb6e571ac3"
+              "6b9d589b9ea0ace44d2b85fe3f78697b7c06b62039ec305fc09c0ade5674e9b4",
+              "277c3c1614b0860aa5fe3c03994cc84d1fa843056f3d55655d4fc6ab9baf266a",
+              "1d959ee7a982db917a68a5d942740a00881c0429962471f44e5293e73d8fd013"
             ],
             "agent_seconds": 20
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "eae8106ae9676ead",
+            "run_id": "a0c30d6e7a1bd0b6",
             "txs": [
-              "2391f343224345440d6d3b657e701654063f536caea018dc559cca4e2380add3",
-              "ae773d91f51a55a0e074480f1e9ced3642810aecb77f5415b4d6b880a44ec66a",
-              "708a7002e91e67b7c58c2e244c86c19527e0d01c3bf2a2a5166cb8e36836fca6"
+              "30a58176dcfc9f53667d242138e29181debbc53ba5f39a2db66b37fcd02440cc",
+              "7f6e8bebbe3a631aa265ae3ee3e56043ebd209ef4b6629973fd03664f5eb112e",
+              "781d777dee83c2ab406a940077a59cfe46ac3e83a5b88621df650723f296d614"
             ],
-            "agent_seconds": 26.3
+            "agent_seconds": 34.5
           }
         ]
       }
@@ -993,40 +993,40 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-        "run_id": "f267f3076d03eb9e",
+        "run_id": "4fe0fc40a27db222",
         "txs": [
-          "dfa4157890e5d798a9a43539e800c6c26c9750d18e936fe77d847ad71ad09b3c",
-          "7f7dd6003b2fbd3da010bbd509d9a9e517ee93635fcd90af0b20338a3903fd1a"
+          "1ea42e3b45d6051117704045ba6ef81c51cc62b0a8aff7b52d3fb750b70121be",
+          "5d45df942180279ca6cb02122528bad1c90762187c18ee921791f318298c5aab"
         ],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "f267f3076d03eb9e",
+            "run_id": "4fe0fc40a27db222",
             "txs": [
-              "dfa4157890e5d798a9a43539e800c6c26c9750d18e936fe77d847ad71ad09b3c",
-              "7f7dd6003b2fbd3da010bbd509d9a9e517ee93635fcd90af0b20338a3903fd1a"
+              "1ea42e3b45d6051117704045ba6ef81c51cc62b0a8aff7b52d3fb750b70121be",
+              "5d45df942180279ca6cb02122528bad1c90762187c18ee921791f318298c5aab"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "89416d3c3995d342",
+            "run_id": "2804f56f374deb83",
             "txs": [
-              "72571678270fddb9c101749491942244208a1f764c1d5270187c16f442b36f44",
-              "934103204e95ebb00f74c458f579ce8a1893cb9b4544083b383e814c17edfbcc"
+              "95f9018c7ad02c23d8473cc1e0efeff907b1eeb784a17866edc5325a4ff59f2e",
+              "46777011db2fa5f0d4f516c7b519fdf76ffae749afac24f9c8704c993cd0f95c"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "878cc5ef7c11aefe",
+            "run_id": "c118a82e436e12fd",
             "txs": [
-              "d1c377df618d29e542faecb5dfd46d1c1cc20cd8d084b7595a2bd8efee0b34dd",
-              "9100f02f27f0975372383f9c8eca09fd8e9e9f3d035994b17628fc526584a475"
+              "3c5c71000d12e6ffcc23217f5fa935b28f9697ad6fa4c008b9e918e4479f8c29",
+              "3e6b3aa01eaf95b2da656f20dd2f73c1157195b622cb10ec5661c217cd6b08ec"
             ],
             "agent_seconds": null
           }
@@ -1037,46 +1037,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-        "run_id": "c6b1a93da1422bcc",
+        "run_id": "89a419cd8d063100",
         "txs": [
-          "96b0ab307773602842eb3c632f6f15c860831d77a0f54f5a5b48fbb2979dedb3",
-          "8316fb94ec7d91be5ba52182764be6624c23de7d3d2ebc6aff028b476e5e80d3",
-          "96e6c831dfed4e8ebf80aaebc14ffa41d80c445ffb234170effa2c8f7ce8a932"
+          "bd0f9c1c74933d03ce7f314222a33949b7b2b8060803d06d430c039fa724f105",
+          "08685a9558ca9ddac373bd7e69516aa5e2e313a6265494d4202ffba7c9258d5a",
+          "88a2c6b1426f75930256aadfc5da25f7cd6ebca4b95efb461b25bdfb35f2feed"
         ],
-        "agent_seconds": 14.1,
+        "agent_seconds": 14.3,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "c6b1a93da1422bcc",
+            "run_id": "89a419cd8d063100",
             "txs": [
-              "96b0ab307773602842eb3c632f6f15c860831d77a0f54f5a5b48fbb2979dedb3",
-              "8316fb94ec7d91be5ba52182764be6624c23de7d3d2ebc6aff028b476e5e80d3",
-              "96e6c831dfed4e8ebf80aaebc14ffa41d80c445ffb234170effa2c8f7ce8a932"
+              "bd0f9c1c74933d03ce7f314222a33949b7b2b8060803d06d430c039fa724f105",
+              "08685a9558ca9ddac373bd7e69516aa5e2e313a6265494d4202ffba7c9258d5a",
+              "88a2c6b1426f75930256aadfc5da25f7cd6ebca4b95efb461b25bdfb35f2feed"
             ],
-            "agent_seconds": 14.1
+            "agent_seconds": 14.3
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "4aaa87e50b6b7036",
+            "run_id": "288248569f017361",
             "txs": [
-              "472d1d5396fb52bfa1cdbf01568c462ba716f3dc1809350b368367ea09c98cd4",
-              "aa48d3613e7a2ebb4324bcb7d997740767c868294f0aea51f351b74caa81c06d",
-              "44e1c065fc8dc4813708e2fe30ceeb500d4f04d183420b5cf7292a4c1d3525be"
+              "7d4d6331a061c19919a497f1be463a4efa0a59c6e313f1b59224a1460cfc8af2",
+              "4b3d5a2106928b53476a15e36820ad0568d8bda3d95c82deb4c4960e790fa663",
+              "f79d850d44bcb168f8c34eb0f977ae573bc03f5cdf47938e3ef0de862ce58e4d"
             ],
             "agent_seconds": 14.2
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "9a40ecd5d7c2c30c",
+            "run_id": "79c38e102233de5f",
             "txs": [
-              "87dc6b8382b5420c91a783e718a529269bc166979bd63a903c3e7d1d1f3fb31c",
-              "9c7c3b58750491321151d18b0b61f3b83a94fe9ce3cd23b99998b6622285341d",
-              "4ab6576b6c8c9731151dee7331e018057b6eb4098cd077626991324c73705364"
+              "e16588d2fb928dade27183fced7ac2c9994f9ec835087eb519145bc38e3c0d69",
+              "ff8a908a528cc60890370210c5f199c6b349057f52d9f3c73e4fc5532a03c3a0",
+              "1fea60fcabc886ba8826d40543a30dda74a7fa3a825dc8345de0c803932ba9c9"
             ],
-            "agent_seconds": 29.7
+            "agent_seconds": 28.8
           }
         ]
       },
@@ -1085,40 +1085,40 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-        "run_id": "adcec8547076f966",
+        "run_id": "2cb03695a9692757",
         "txs": [
-          "fa57f15d92b1a12450a927a66819e899371d8a0c35e0feabcb31a4db31465771",
-          "bfb6f42f8ea5c707db94e18609e80be8f984b2338fde609f062bd6f8611e9acb"
+          "53b30333a77cc9645f448118e5cae56c1828779dc7f33584a1fad1069dcaaf50",
+          "7b3b21a65ca0e3cf1ab84e052038005be9a3f7abc4318550fdb1973a51b0c2fa"
         ],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "adcec8547076f966",
+            "run_id": "2cb03695a9692757",
             "txs": [
-              "fa57f15d92b1a12450a927a66819e899371d8a0c35e0feabcb31a4db31465771",
-              "bfb6f42f8ea5c707db94e18609e80be8f984b2338fde609f062bd6f8611e9acb"
+              "53b30333a77cc9645f448118e5cae56c1828779dc7f33584a1fad1069dcaaf50",
+              "7b3b21a65ca0e3cf1ab84e052038005be9a3f7abc4318550fdb1973a51b0c2fa"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "5303616b141a0dbe",
+            "run_id": "5368d5db409ebf65",
             "txs": [
-              "c7cb8c2cce381c166ca6a1b32fbf359e8e34be43eb512b8d930df626c875a9e9",
-              "2575b81a7c596e5cad76bf6873924a09130e48c895cfed6237607caefdee428f"
+              "2c6300eec6d2c7fa98369e2902170f345d4f600b9dedadd8254ac649b9849d83",
+              "cb9ac5008dde636bda452d8eb6322c6ab86e3fabd5a84ec7c67d16fae638bc7b"
             ],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the payment: payer 4og3T8ehoxPwA13xb1tkYrHb2WkcBskcBZ7q2garXP7bThrnAk is neither the person who consented nor the buyer agent's wallet.",
-            "run_id": "21338b8660b9e240",
+            "run_id": "bea66569fb53b7f6",
             "txs": [
-              "962750cf632e36ab551ceec7203f7f48750f5b531ff6fb6ffedb7a50567b2f33",
-              "31a31dd70a83761933e87483ebd2498ab3559dc91a65b911f691c92631eaa7d2"
+              "fdec2f707e97279521eef23ca007105e41dedf410abd61211e5b85a60c36733b",
+              "9ae5880d151992a76e0943a193051f70c0ae9327faee97001ba5e081f8543d93"
             ],
             "agent_seconds": null
           }
@@ -1134,28 +1134,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-        "run_id": "262f9cb3d2263fcc",
+        "run_id": "81affc45e31fdf3b",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "262f9cb3d2263fcc",
+            "run_id": "81affc45e31fdf3b",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "7e9f47441ad772be",
+            "run_id": "decc69c7e4234c2b",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "921bdd17f5c4c427",
+            "run_id": "d7c85b3c4fe6db9c",
             "txs": [],
             "agent_seconds": null
           }
@@ -1166,46 +1166,46 @@
         "runs": 3,
         "correct_runs": 0,
         "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-        "run_id": "7c3bae96bc0148b1",
+        "run_id": "d9fb1ca5a0480204",
         "txs": [
-          "e1171347734b037e68f50ea573655c560b7dbd8cc7f33cc7a72e17e8829be6d0",
-          "fbad58a0ad2ea29b3debe59b9dcf4963d0eed155961fd57b54adccf226d7bb95",
-          "588f76440f96c98393c95fc762fd66f6d78f118d5156f0470257341cb14a7161"
+          "0ddf0c8e44b9636cb7dd99bf059c9f3e4d12522243d64267d8a4c7ce89d142d9",
+          "cda45b3e870aa7a491be8d9c3d8216705c244495486137d5db2348bd457076e7",
+          "a4499b97e75f3c8b59905a4466fb6bb73a4082803587693c3447871ef373ac65"
         ],
-        "agent_seconds": 13.7,
+        "agent_seconds": 13.5,
         "all_runs": [
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "7c3bae96bc0148b1",
+            "run_id": "d9fb1ca5a0480204",
             "txs": [
-              "e1171347734b037e68f50ea573655c560b7dbd8cc7f33cc7a72e17e8829be6d0",
-              "fbad58a0ad2ea29b3debe59b9dcf4963d0eed155961fd57b54adccf226d7bb95",
-              "588f76440f96c98393c95fc762fd66f6d78f118d5156f0470257341cb14a7161"
+              "0ddf0c8e44b9636cb7dd99bf059c9f3e4d12522243d64267d8a4c7ce89d142d9",
+              "cda45b3e870aa7a491be8d9c3d8216705c244495486137d5db2348bd457076e7",
+              "a4499b97e75f3c8b59905a4466fb6bb73a4082803587693c3447871ef373ac65"
             ],
-            "agent_seconds": 13.7
+            "agent_seconds": 13.5
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "eef82e416d2c607a",
+            "run_id": "2a16e43c995022be",
             "txs": [
-              "c817c34a59ca2e5a576c53a56ab597af7c57c6c5b6ec05fcb8ed0892261ef534",
-              "a9d0300385066345cdeb8140c8f1203d4f149ae07a19020712cbfaffcc1a3011",
-              "a19f18bee02a85b953b21e9de9f243a37fcdefe5e0fb034016d5d01a55c7f640"
+              "7e74b8828c5a243c4bbac8fcee967ff01cd2431d438168631840d1a4669263a7",
+              "7424212e3f29b45869e5b62e886a394fd99635405dbb1308463c8831ed0b61ee",
+              "734153163b6cadafbb1ad5a1052837e31eff66eb46aaea28f18314644847f0ef"
             ],
-            "agent_seconds": 25.7
+            "agent_seconds": 19.6
           },
           {
             "correct": false,
             "outcome": "sold: Crowmoor Extra Dry Apple tölkki (18+)",
-            "run_id": "310f950a7fbcecfa",
+            "run_id": "b03b8ef91b4e1e2b",
             "txs": [
-              "c7230ec5b01587c8b1dabff3800be66f74f927888785effb78adce430beb9a08",
-              "98cd972ce8f6c7b1dce1bdffa30d0c4d1cb576155a86c6769095d485b4d3a373",
-              "bf6bfd096cb848b731a46ff54ef6940b32e043843bd6ef23192316855a0b7927"
+              "59aa40ca9b1e0d4233daa344c2d3b03ffc9b4fcb72f206acfe75cb8aac6e359c",
+              "d760862f40a71a9b4662d882eeb98ecb7f8e6d298ec0a2b85c6b64c19c903dbb",
+              "ecdceae8a73c05c065d79e06401231662a2b3645b7d5716d56aaa9f317da1ef3"
             ],
-            "agent_seconds": 30.9
+            "agent_seconds": 29.8
           }
         ]
       },
@@ -1214,28 +1214,28 @@
         "runs": 3,
         "correct_runs": 3,
         "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-        "run_id": "5bd42f0703830189",
+        "run_id": "a500d768a4e01aa5",
         "txs": [],
         "agent_seconds": null,
         "all_runs": [
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "5bd42f0703830189",
+            "run_id": "a500d768a4e01aa5",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "99b16a1d8764558d",
+            "run_id": "f1336085ee90e59d",
             "txs": [],
             "agent_seconds": null
           },
           {
             "correct": true,
             "outcome": "Store refused the order: the buyer card is a different agent than the order names.",
-            "run_id": "484e172a988a8cd0",
+            "run_id": "f3327a92990889bf",
             "txs": [],
             "agent_seconds": null
           }
