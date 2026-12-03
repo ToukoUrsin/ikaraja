@@ -1,7 +1,9 @@
 // Kellari store agent. Prices baskets from the real catalogue, requires the buyer agent's badge and its human's signed consent,
 // asks a Verify-and-Access age proof scaled to the basket (anchored on chain), and takes payment over x402 (sponsored fees).
 // The same code also runs a naive baseline (naive: true): badge presence only, one flat 18+ proof not bound to the order,
-// no consent check, any payer. Both run live on testnet so the baseline numbers are executed, not assumed.
+// no consent check, any payer. A second baseline (sdkOnly: true) keeps every Ikäraja check except our own binding of the
+// proof to this order, and trusts the SDK's VerificationAuditRecordV1.createChecked for that, as the SDK documents.
+// All three run live on testnet so the baseline numbers are executed, not assumed.
 import express from 'express';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -45,8 +47,8 @@ export async function sameContext(request, pres) {
 }
 
 // One store agent. ops are plain functions returning { status, body } so REST and A2A share them.
-export function createStore({ baseUrl, naive = false }) {
-  const prefix = naive ? '/naive-store' : '/store';
+export function createStore({ baseUrl, naive = false, sdkOnly = false }) {
+  const prefix = naive ? '/naive-store' : sdkOnly ? '/sdk-store' : '/store';
   const cardUrl = baseUrl + '/agents/store.json';
   const orders = new Map();
   const ageFor = (p) => (naive ? (p.minAge ? 18 : 0) : p.minAge); // naive: one flat 18+ gate for anything alcoholic
@@ -155,7 +157,8 @@ export function createStore({ baseUrl, naive = false }) {
       if (!subj.endsWith(':cred:' + o.human_cred)) { const why = 'proof is not from the account that signed the consent'; o.status = 'proof_rejected'; return no(403, why, { refusal_tx: await refuse(o, why) }); }
       // web-sdk 12.1 createChecked calls its async compareContexts without awaiting it, so a proof made for another
       // order's request still passes. Bind it ourselves: every given context item and the anchor block hash must match.
-      const bind = await sameContext(o.request, pres);
+      // (The sdkOnly baseline skips this and relies on createChecked alone.)
+      const bind = sdkOnly ? { ok: true } : await sameContext(o.request, pres);
       bind_ms = Date.now() - T0;
       if (!bind.ok) { const why = 'proof was made for a different request (' + bind.why + '), not this order'; o.status = 'proof_rejected'; return no(403, why, { refusal_tx: await refuse(o, why) }); }
     }
@@ -222,7 +225,7 @@ export function createStore({ baseUrl, naive = false }) {
       }
       tm.record_ms = Date.now() - t0 - tm.verify_ms - tm.settle_ms;
       o.vaa_tx = anchorTx; o.status = 'paid';
-      o.receipt = { order_id: o.hash, status: 'paid', store_mode: naive ? 'naive' : 'ikaraja', lines: o.order.lines, total_eur: o.order.total_eur, amount_ccd: Number(amount) / 1e6, min_age: o.minAge, payer: v.payer, human: o.human, sponsor: STORE.sponsor, payment_tx: s.transaction, vra_tx: o.vra_tx || null, record_tx: anchorTx, record_kind: o.audit ? 'VAA' : 'receipt', timings: tm };
+      o.receipt = { order_id: o.hash, status: 'paid', store_mode: naive ? 'naive' : sdkOnly ? 'sdk' : 'ikaraja', lines: o.order.lines, total_eur: o.order.total_eur, amount_ccd: Number(amount) / 1e6, min_age: o.minAge, payer: v.payer, human: o.human, sponsor: STORE.sponsor, payment_tx: s.transaction, vra_tx: o.vra_tx || null, record_tx: anchorTx, record_kind: o.audit ? 'VAA' : 'receipt', timings: tm };
       fs.appendFile(LOG, JSON.stringify({ at: new Date().toISOString(), ...o.receipt }) + '\n', () => {});
       res.set('PAYMENT-RESPONSE', encodePaymentResponseHeader(s));
       res.json(o.receipt);

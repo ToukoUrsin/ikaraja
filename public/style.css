@@ -40,6 +40,9 @@ legend{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:10px;p
 .chip{min-height:40px;padding:8px 14px}
 .chip:hover{border-color:var(--ink-3);color:var(--ink)}
 .seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg.mode{grid-template-columns:repeat(3,minmax(0,1fr))}
+footer a,.fact a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+.hint.cap{margin:8px 0 0}
 .seg label{cursor:pointer}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:block;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fbfaf6;font-weight:600}
@@ -116,5 +119,5 @@ footer{max-width:760px;margin:0 auto;padding:26px 20px 40px;font-size:13.5px;col
   .personas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
   .persona{padding:10px 9px}
   .persona span{font-size:12px}
-  .seg{grid-template-columns:minmax(0,1fr)}
+  .seg,.seg.mode{grid-template-columns:minmax(0,1fr)}
 }

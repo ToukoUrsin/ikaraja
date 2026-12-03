@@ -25,6 +25,7 @@ const ready = (async () => {
 })();
 app.use(async (req, res, next) => { try { await ready; next(); } catch (e) { res.status(503).json({ error: 'starting up failed: ' + e.message }); } }, api);
 // Malformed JSON and other errors answer in JSON, not an HTML stack page.
+app.use((req, res) => { if (req.accepts(['html', 'json']) === 'html') return res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Ikäraja</title><body style="font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 20px;color:#15171A;background:#F4F2EE"><h1 style="font-size:22px">Nothing here</h1><p><a href="/" style="color:inherit">Back to Ikäraja</a></p>'); res.status(404).json({ error: 'Not found.' }); });
 app.use((err, req, res, next) => { if (res.headersSent) return next(err); res.status(err.status || 500).json({ error: err.type === 'entity.parse.failed' ? 'The request body is not valid JSON.' : String(err.message || err) }); });
 
 // Simple per-IP limiter: every order opened costs the store a testnet transaction, so nobody gets to spam them.
@@ -45,12 +46,15 @@ function mount({ INTERNAL: internal, createStore, STORE, a2aRouter, runShopper, 
 INTERNAL = internal;
 const store = createStore({ baseUrl: BASE_URL });
 const naive = createStore({ baseUrl: BASE_URL, naive: true });
+const sdkOnly = createStore({ baseUrl: BASE_URL, sdkOnly: true });
 const orderLimit = limiter(40, 60 * 60 * 1000);
-api.post(['/store/orders', '/naive-store/orders', '/a2a/store', '/a2a/naive-store'], orderLimit);
+api.post(['/store/orders', '/naive-store/orders', '/sdk-store/orders', '/a2a/store', '/a2a/naive-store', '/a2a/sdk-store'], orderLimit);
 api.use('/store', store.router);
 api.use('/naive-store', naive.router);
+api.use('/sdk-store', sdkOnly.router);
 api.use('/a2a/store', a2aRouter(store));
 api.use('/a2a/naive-store', a2aRouter(naive));
+api.use('/a2a/sdk-store', a2aRouter(sdkOnly));
 
 const numbers = (() => { try { return JSON.parse(fs.readFileSync(new URL('../numbers.json', import.meta.url), 'utf8')); } catch { return null; } })();
 const card = (slug) => ({ card: BASE_URL + '/agents/' + slug + '.json', badge: agents[slug].token_address, token_id: agents[slug].token_id });
@@ -88,7 +92,7 @@ api.post('/api/runs', express.json({ limit: '10kb' }), runLimit, async (req, res
   if (!t) return res.status(400).json({ error: 'Tell the agent what to buy.' });
   if (t.length > 300) return res.status(400).json({ error: 'Keep it under 300 characters.' });
   if (!['store', 'impostor'].includes(which)) return res.status(400).json({ error: 'Unknown store agent.' });
-  if (!['ikaraja', 'naive'].includes(mode)) return res.status(400).json({ error: 'Unknown store mode.' });
+  if (!['ikaraja', 'naive', 'sdk'].includes(mode)) return res.status(400).json({ error: 'Unknown store mode.' });
   if (attack && !ATTACKS[attack]) return res.status(400).json({ error: 'Unknown attack.' });
   if (wallet && attack) return res.status(400).json({ error: 'Attacks run with the demo personas, not your own wallet.' });
   if (wallet) {

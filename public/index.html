@@ -45,11 +45,13 @@
       <div class="seg mode" role="radiogroup" aria-label="Store checks">
         <label><input type="radio" name="mode" value="ikaraja" checked><span>Ikäraja checks<small>badge, consent, per-item age, binding</small></span></label>
         <label><input type="radio" name="mode" value="naive"><span>Naive baseline<small>badge present, flat 18+, nothing bound</small></span></label>
+        <label><input type="radio" name="mode" value="sdk"><span>SDK check only<small>all of Ikäraja except our own proof-to-order binding</small></span></label>
       </div>
       <label class="pick" for="attack">Attack<select id="attack" name="attack"></select></label>
       <label class="check"><input type="checkbox" id="force"> Skip the wallet's own age check and send the whole basket</label>
     </fieldset>
     <button class="go" id="go" type="submit">Send the agent</button>
+    <p class="hint cap">Public demo: one order may spend up to €150 of shared test CCD.</p>
     <p class="err" id="formErr" role="alert" hidden></p>
   </form>
 

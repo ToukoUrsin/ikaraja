@@ -121,7 +121,7 @@ export async function runShopper({ text, persona = null, account = null, mode = 
   step('verify_store', { ok: store.ok, checks: store.checks, badge: store.badge, owner: store.owner, card: storeCardUrl, mode });
   if (!store.ok) return step('stop', { reason: 'Refused: this store agent failed the Concordium badge check, so the agent will not send it your data or money.' });
   if (mode === 'naive' && /impostor/.test(storeCardUrl)) return step('stop', { trusted: true, reason: 'The naive agent trusted a card served from a URL the registry does not name. This copy still points at the real store, but whoever runs that URL can change its endpoint and payee at any time, and the naive agent would send the order, the proof and the money there.' });
-  const endpoint = mode === 'naive' ? baseUrl + '/a2a/naive-store' : store.endpoint;
+  const endpoint = mode === 'naive' ? baseUrl + '/a2a/naive-store' : mode === 'sdk' ? baseUrl + '/a2a/sdk-store' : store.endpoint;
   const call = (skill, input) => a2aSend(endpoint, skill, input, ctx);
 
   // Quote (A2A message/send, skill quote_basket)
